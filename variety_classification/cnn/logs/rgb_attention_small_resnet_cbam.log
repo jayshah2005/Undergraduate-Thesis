@@ -1,0 +1,7 @@
+rgb_attention_small_resnet_cbam: 998 leaves, 3 bands, canvas 212
+seed 0: 5 folds, median best epoch 24, 292 s
+seed 1: 5 folds, median best epoch 25, 307 s
+seed 2: 5 folds, median best epoch 24, 306 s
+seed 3: 5 folds, median best epoch 28, 322 s
+seed 4: 5 folds, median best epoch 23, 273 s
+[done] results/rgb_attention_small_resnet_cbam

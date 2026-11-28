@@ -1,0 +1,7 @@
+all_lr0.0003: 998 leaves, 204 bands, canvas 212
+seed 0: 5 folds, median best epoch 43, 671 s
+seed 1: 5 folds, median best epoch 23, 532 s
+seed 2: 5 folds, median best epoch 22, 444 s
+seed 3: 5 folds, median best epoch 38, 601 s
+seed 4: 5 folds, median best epoch 16, 464 s
+[done] results/all_lr0.0003

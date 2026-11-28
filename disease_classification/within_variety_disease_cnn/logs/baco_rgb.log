@@ -1,0 +1,9 @@
+baco_rgb: 248 leaves, 3 bands, canvas 212
+Balanced accuracy of the 5-seed ensemble (mean P >= 0.5) over the held-out rows (0.5 = chance). CNN and baseline train on the same 3 rows; checkpoints are chosen on a fourth, and test scores choose nothing.
+leafroll (107 + / 141 −): baseline bal. acc. 0.427; R1 0.52 R2 0.48 R3 0.38 R4 0.36 R5 0.51
+leafroll | mean pooling: bal. acc. 0.464 (+0.037 vs baseline); seeds 0.59 0.50 0.44 0.43 0.50; R1 0.42 R2 0.38 R3 0.50 R4 0.39 R5 0.50; median best epoch 3; 56 s
+leafroll | attention pooling: bal. acc. 0.428 (+0.001 vs baseline); seeds 0.50 0.52 0.44 0.45 0.44; R1 0.43 R2 0.50 R3 0.50 R4 0.39 R5 0.40; median best epoch 2; 58 s
+red_blotch (135 + / 113 −): baseline bal. acc. 0.559; R1 0.48 R2 0.45 R3 0.54 R4 0.70 R5 0.50
+red_blotch | mean pooling: bal. acc. 0.526 (-0.033 vs baseline); seeds 0.52 0.51 0.53 0.51 0.54; R1 0.57 R2 0.50 R3 0.40 R4 0.58 R5 0.53; median best epoch 8; 68 s
+red_blotch | attention pooling: bal. acc. 0.536 (-0.023 vs baseline); seeds 0.51 0.56 0.52 0.52 0.56; R1 0.59 R2 0.47 R3 0.43 R4 0.58 R5 0.52; median best epoch 9; 74 s
+[done] results/baco_rgb. For intervals, tables and figures: report_within_variety.py --bands rgb

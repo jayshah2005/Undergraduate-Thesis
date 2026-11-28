@@ -1,0 +1,7 @@
+chardonnay_lr0.003_wd0.1_small_resnet: 250 leaves, 204 bands, canvas 212
+Balanced accuracy of the 5-seed ensemble (mean P >= 0.5) over the held-out rows (0.5 = chance). CNN and baseline train on the same 3 rows; checkpoints are chosen on a fourth, and test scores choose nothing.
+leafroll (122 + / 128 −): baseline bal. acc. 0.533; R1 0.48 R2 0.51 R3 0.65 R4 0.38 R5 0.62
+leafroll | mean pooling: bal. acc. 0.573 (+0.040 vs baseline); seeds 0.57 0.53 0.55 0.52 0.55; R1 0.54 R2 0.55 R3 0.47 R4 0.49 R5 0.56; median best epoch 10; 240 s
+red_blotch (88 + / 162 −): baseline bal. acc. 0.597; R1 0.49 R2 0.45 R3 0.79 R4 0.51 R5 0.70
+red_blotch | mean pooling: bal. acc. 0.594 (-0.002 vs baseline); seeds 0.53 0.60 0.62 0.58 0.60; R1 0.54 R2 0.58 R3 0.79 R4 0.51 R5 0.50; median best epoch 9; 262 s
+[done] results/chardonnay_lr0.003_wd0.1_small_resnet. For intervals, tables and figures: tuning_grid/score_grid.py (repo root)

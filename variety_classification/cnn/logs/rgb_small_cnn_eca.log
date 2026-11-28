@@ -1,0 +1,7 @@
+rgb_small_cnn_eca: 998 leaves, 3 bands, canvas 212
+seed 0: 5 folds, median best epoch 40, 138 s
+seed 1: 5 folds, median best epoch 38, 149 s
+seed 2: 5 folds, median best epoch 34, 138 s
+seed 3: 5 folds, median best epoch 36, 132 s
+seed 4: 5 folds, median best epoch 43, 150 s
+[done] results/rgb_small_cnn_eca

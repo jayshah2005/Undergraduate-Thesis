@@ -1,0 +1,7 @@
+baco_lr0.0003_wd0.1: 248 leaves, 204 bands, canvas 212
+Balanced accuracy of the 5-seed ensemble (mean P >= 0.5) over the held-out rows (0.5 = chance). CNN and baseline train on the same 3 rows; checkpoints are chosen on a fourth, and test scores choose nothing.
+leafroll (107 + / 141 −): baseline bal. acc. 0.438; R1 0.46 R2 0.49 R3 0.43 R4 0.38 R5 0.54
+leafroll | mean pooling: bal. acc. 0.540 (+0.102 vs baseline); seeds 0.57 0.54 0.46 0.45 0.57; R1 0.50 R2 0.37 R3 0.50 R4 0.49 R5 0.48; median best epoch 5; 122 s
+red_blotch (135 + / 113 −): baseline bal. acc. 0.548; R1 0.52 R2 0.49 R3 0.52 R4 0.62 R5 0.52
+red_blotch | mean pooling: bal. acc. 0.536 (-0.012 vs baseline); seeds 0.50 0.53 0.50 0.49 0.51; R1 0.54 R2 0.50 R3 0.51 R4 0.60 R5 0.50; median best epoch 5; 109 s
+[done] results/baco_lr0.0003_wd0.1. For intervals, tables and figures: tuning_grid/score_grid.py (repo root)

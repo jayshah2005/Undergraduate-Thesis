@@ -1,0 +1,7 @@
+all_wd0.1: 998 leaves, 204 bands, canvas 212
+seed 0: 5 folds, median best epoch 20, 475 s
+seed 1: 5 folds, median best epoch 15, 410 s
+seed 2: 5 folds, median best epoch 24, 554 s
+seed 3: 5 folds, median best epoch 31, 570 s
+seed 4: 5 folds, median best epoch 12, 410 s
+[done] results/all_wd0.1

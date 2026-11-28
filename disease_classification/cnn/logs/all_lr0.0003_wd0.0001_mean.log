@@ -1,0 +1,7 @@
+all_lr0.0003_wd0.0001: 998 leaves, 204 bands, canvas 212
+Balanced accuracy of the 5-seed ensemble (mean P >= 0.5) over the held-out rows (0.5 = chance). CNN and baseline train on the same 3 rows; checkpoints are chosen on a fourth, and test scores choose nothing.
+leafroll (255 + / 493 −, left out Cab Franc): baseline bal. acc. 0.587; R1 0.57 R2 0.64 R3 0.63 R4 0.49 R5 0.63; Baco 0.44 Chardonnay 0.47 Vidal 0.50
+leafroll | mean pooling: bal. acc. 0.619 (+0.032 vs baseline); seeds 0.61 0.59 0.62 0.55 0.63; R1 0.61 R2 0.70 R3 0.56 R4 0.52 R5 0.61; Baco 0.59 Chardonnay 0.48 Vidal 0.45; median best epoch 16; 470 s
+red_blotch (637 + / 361 −): baseline bal. acc. 0.663; R1 0.68 R2 0.66 R3 0.67 R4 0.64 R5 0.68; Baco 0.47 Cab Franc 0.67 Chardonnay 0.54 Vidal 0.49
+red_blotch | mean pooling: bal. acc. 0.692 (+0.029 vs baseline); seeds 0.68 0.67 0.67 0.67 0.68; R1 0.67 R2 0.68 R3 0.72 R4 0.69 R5 0.71; Baco 0.49 Cab Franc 0.53 Chardonnay 0.57 Vidal 0.51; median best epoch 9; 532 s
+[done] results/all_lr0.0003_wd0.0001. For intervals, tables and figures: tuning_grid/score_grid.py (repo root)
