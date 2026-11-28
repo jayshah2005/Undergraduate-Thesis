@@ -18,6 +18,11 @@ of heads: the 4 variety heads summed, red blotch, leafroll, and all six. The fir
 scores that compare with the single-task models; the last is the single model. Training stops when
 none of the four has improved for 15 epochs (or at 80).
 
+Tuning grid (../tuning_grid/): --lr and --weight-decay (AdamW), --sgd-lr and --sgd-weight-decay (SGD) and
+--dropout train another setting into its own folder (e.g. results/small_cnn_adamw_dropout0.25_lr0.003,
+results/small_cnn_sgd_lr0.01_wd5e-05); --seeds and --folds train only some (seed, fold) runs, since the
+grid tries every setting with seed 0 first.
+
 Usage (from this folder; one job at a time: the 998 leaves take about 27 GB on the GPU)::
 
     ../.venv/bin/python -u run_moo.py --network small_resnet --optimizer adamw --method ls
@@ -102,6 +107,7 @@ class Config:
     pooling: str = "attention"
     optimizer: str = "adamw"
     sgd_lr: float | None = None                         # SGD only; chosen on the validation rows
+    sgd_weight_decay: float = SGD_WEIGHT_DECAY          # SGD only
 
 
 assert (Config.max_epochs, Config.patience, Config.dropout) == (80, 15, 0.5), "not the disease CNN's settings"
@@ -189,7 +195,7 @@ def make_optimizer(model: nn.Module, cfg: Config) -> torch.optim.Optimizer:
     if cfg.optimizer == "adamw":
         return torch.optim.AdamW(model.parameters(), lr=cfg.lr, weight_decay=cfg.weight_decay)
     assert cfg.sgd_lr is not None, "SGD needs a learning rate (--select-lr first)"
-    return torch.optim.SGD(model.parameters(), lr=cfg.sgd_lr, momentum=SGD_MOMENTUM, weight_decay=SGD_WEIGHT_DECAY)
+    return torch.optim.SGD(model.parameters(), lr=cfg.sgd_lr, momentum=SGD_MOMENTUM, weight_decay=cfg.sgd_weight_decay)
 
 
 def train_fold(d: dict, y: torch.Tensor, valid: torch.Tensor, split, seed: int, method: str, cfg: Config) -> dict:
@@ -290,9 +296,31 @@ def code_hashes(method: str) -> dict[str, str]:
     return hashes
 
 
-def results_dir(network: str, optimizer: str, bands: str, smoke: bool = False) -> Path:
-    """results/<network>_<optimizer>[_rgb] (under results/smoke/ for a smoke run)."""
-    name = f"{network}_{optimizer}" + ("_rgb" if bands == "rgb" else "")
+def grid_suffix(lr: float = Config.lr, weight_decay: float = Config.weight_decay,
+                dropout: float = Config.dropout) -> str:
+    """Folder suffix of a tuning-grid setting: each value that differs from the plan's ("" for the plan's runs).
+
+    Same order and format as the disease runs' folders (disease_classification/cnn/run_experiments.results_root).
+    """
+    return (("" if dropout == Config.dropout else f"_dropout{dropout:g}")
+            + ("" if lr == Config.lr else f"_lr{lr:g}")
+            + ("" if weight_decay == Config.weight_decay else f"_wd{weight_decay:g}"))
+
+
+def sgd_grid_suffix(sgd_lr: float | None = None, sgd_weight_decay: float = SGD_WEIGHT_DECAY,
+                    dropout: float = Config.dropout) -> str:
+    """Folder suffix of an SGD tuning-grid setting ("" for the plan's SGD runs, whose rate --select-lr chose).
+
+    The rate is always in a grid folder's name: SGD has no default rate.
+    """
+    return (("" if dropout == Config.dropout else f"_dropout{dropout:g}")
+            + ("" if sgd_lr is None else f"_lr{sgd_lr:g}")
+            + ("" if sgd_weight_decay == SGD_WEIGHT_DECAY else f"_wd{sgd_weight_decay:g}"))
+
+
+def results_dir(network: str, optimizer: str, bands: str, smoke: bool = False, suffix: str = "") -> Path:
+    """results/<network>_<optimizer>[_rgb][<grid suffix>] (under results/smoke/ for a smoke run)."""
+    name = f"{network}_{optimizer}" + ("_rgb" if bands == "rgb" else "") + suffix
     return RESULTS / "smoke" / name if smoke else RESULTS / name
 
 
@@ -367,20 +395,42 @@ def main() -> None:
     ap.add_argument("--select-lr", action="store_true", help="choose SGD's learning rate on the validation rows")
     ap.add_argument("--sgd-lr-from", default="self",
                     help="whose sgd_lr_<method>.json to use: self (this method's own, the default) or another method")
+    ap.add_argument("--lr", type=float, default=Config.lr,
+                    help="AdamW learning rate (tuning grid); a non-default value adds _lr<value> to the folder")
+    ap.add_argument("--weight-decay", type=float, default=Config.weight_decay,
+                    help="AdamW weight decay (tuning grid); a non-default value adds _wd<value> to the folder")
+    ap.add_argument("--dropout", type=float, default=Config.dropout,
+                    help="dropout before the heads (tuning grid); a non-default value adds _dropout<value> "
+                         "to the folder")
+    ap.add_argument("--sgd-lr", type=float,
+                    help="SGD learning rate (tuning grid), instead of the rate --select-lr chose; adds _lr<value>")
+    ap.add_argument("--sgd-weight-decay", type=float, default=SGD_WEIGHT_DECAY,
+                    help="SGD weight decay (tuning grid); a non-default value adds _wd<value> to the folder")
+    ap.add_argument("--seeds", type=int, nargs="+", choices=list(SEEDS), default=list(SEEDS),
+                    help="seeds to train (the tuning grid tries each setting with seed 0 first)")
+    ap.add_argument("--folds", type=int, nargs="+", choices=range(5), default=list(range(5)),
+                    help="test folds to train")
     ap.add_argument("--smoke", action="store_true", help="1 seed, fold 0, 2 epochs, into results/smoke/")
     args = ap.parse_args()
+    if args.optimizer == "sgd" and (args.lr, args.weight_decay) != (Config.lr, Config.weight_decay):
+        ap.error("--lr and --weight-decay are AdamW's; SGD takes --sgd-lr and --sgd-weight-decay")
+    if args.optimizer == "adamw" and (args.sgd_lr is not None or args.sgd_weight_decay != SGD_WEIGHT_DECAY):
+        ap.error("--sgd-lr and --sgd-weight-decay are SGD's")
     if args.select_lr:
         select_lr(args)
         return
 
-    out = results_dir(args.network, args.optimizer, args.bands, args.smoke)
-    sgd_lr = None
-    if args.optimizer == "sgd":
+    suffix = (grid_suffix(args.lr, args.weight_decay, args.dropout) if args.optimizer == "adamw"
+              else sgd_grid_suffix(args.sgd_lr, args.sgd_weight_decay, args.dropout))
+    out = results_dir(args.network, args.optimizer, args.bands, args.smoke, suffix)
+    sgd_lr = args.sgd_lr
+    if args.optimizer == "sgd" and sgd_lr is None:
         src = args.method if args.sgd_lr_from == "self" else args.sgd_lr_from
         lr_file = results_dir(args.network, "sgd", "all", args.smoke) / f"sgd_lr_{src}.json"   # chosen on 204 bands
         sgd_lr = json.loads(lr_file.read_text())["chosen_lr"]
-    cfg = Config(backbone=args.network, optimizer=args.optimizer, sgd_lr=sgd_lr)
-    seeds, folds = SEEDS, range(5)
+    cfg = Config(backbone=args.network, optimizer=args.optimizer, sgd_lr=sgd_lr, lr=args.lr,
+                 weight_decay=args.weight_decay, dropout=args.dropout, sgd_weight_decay=args.sgd_weight_decay)
+    seeds, folds = tuple(args.seeds), sorted(args.folds)
     if args.smoke:
         cfg, seeds, folds = replace(cfg, max_epochs=2), (0,), range(1)
     d, y, valid, fold_ids = setup(args)

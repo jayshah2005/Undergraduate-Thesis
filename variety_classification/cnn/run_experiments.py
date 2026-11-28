@@ -210,10 +210,16 @@ def invariance_check(d: dict, bands: torch.Tensor, norm: str, backbone: str = DE
                    for p in ((8, 0, 8, 0), (16, 16, 16, 16), (0, 32, 0, 32)))
 
 
-def run_name(bands: str, augment: bool = True, backbone: str = DEFAULT_BACKBONE, pooling: str = "mean") -> str:
-    """Results folder of one run: the bands, plus _no_augmentation when trained without rotations and flips,
-    plus _attention for attention pooling, plus _<backbone> for a backbone other than the default."""
-    return (bands + ("" if augment else "_no_augmentation") + ("" if pooling == "mean" else f"_{pooling}")
+def run_name(bands: str, augment: bool = True, backbone: str = DEFAULT_BACKBONE, pooling: str = "mean",
+             lr: float = TrainConfig.lr, weight_decay: float = TrainConfig.weight_decay,
+             dropout: float = TrainConfig.dropout) -> str:
+    """Results folder of one run: the bands, plus _dropout/_lr/_wd<value> for a tuning-grid setting, plus
+    _no_augmentation when trained without rotations and flips, plus _attention for attention pooling, plus
+    _<backbone> for a backbone other than the default."""
+    grid = (("" if dropout == TrainConfig.dropout else f"_dropout{dropout:g}")
+            + ("" if lr == TrainConfig.lr else f"_lr{lr:g}")
+            + ("" if weight_decay == TrainConfig.weight_decay else f"_wd{weight_decay:g}"))
+    return (bands + grid + ("" if augment else "_no_augmentation") + ("" if pooling == "mean" else f"_{pooling}")
             + ("" if backbone == DEFAULT_BACKBONE else f"_{backbone}"))
 
 
@@ -305,13 +311,20 @@ def main() -> None:
     ap.add_argument("--pooling", choices=("mean", "attention"), default=TrainConfig.pooling,
                     help="pool leaf positions by a plain mean or by gated attention; attention adds _attention "
                          "to the folder name")
+    ap.add_argument("--lr", type=float, default=TrainConfig.lr,
+                    help="AdamW learning rate (tuning grid); a non-default value adds _lr<value> to the folder name")
+    ap.add_argument("--weight-decay", type=float, default=TrainConfig.weight_decay,
+                    help="AdamW weight decay (tuning grid); a non-default value adds _wd<value> to the folder name")
+    ap.add_argument("--dropout", type=float, default=TrainConfig.dropout,
+                    help="dropout before the last layer (tuning grid); a non-default value adds _dropout<value>")
     args = ap.parse_args()
 
     cfg = Config(args.bands)
     tc = TrainConfig(max_epochs=3, patience=3) if args.smoke else TrainConfig()
-    tc = replace(tc, augment=not args.no_augmentation, backbone=args.backbone, pooling=args.pooling)
+    tc = replace(tc, augment=not args.no_augmentation, backbone=args.backbone, pooling=args.pooling, lr=args.lr,
+                 weight_decay=args.weight_decay, dropout=args.dropout)
     seeds, folds = ((0,), (0,)) if args.smoke else (SEEDS, range(5))
-    name = run_name(cfg.bands, tc.augment, tc.backbone, tc.pooling)
+    name = run_name(cfg.bands, tc.augment, tc.backbone, tc.pooling, tc.lr, tc.weight_decay, tc.dropout)
     root = (RESULTS / "smoke" if args.smoke else RESULTS) / name
     log = get_logger("variety_cnn", log_file=None if args.smoke else LOGS / f"{name}.log")
     run(cfg, tc, root, log, seeds, folds)

@@ -1,6 +1,9 @@
 """Load one mean spectrum per vine from vine_hsi.h5."""
 from __future__ import annotations
 
+import json
+import os
+import shutil
 from pathlib import Path
 
 import h5py
@@ -15,6 +18,9 @@ MEANS_PATH = CACHE_DIR / "leaf_means.npz"
 FEATURES_PATH = CACHE_DIR / "leaf_features.npz"
 RGB_NM = {"R": 640.0, "G": 550.0, "B": 460.0}  # pseudo-RGB: the band nearest each centre
 META_PATH = CACHE_DIR / "meta.parquet"
+# Every leaf cube uncompressed (~16 GB), written by build_cube_cache. The HDF5 is gzip-compressed, and
+# decompressing all 998 leaves on one core takes ~40 s per training job while the GPU waits.
+CUBE_CACHE = CACHE_DIR / "cubes"
 
 
 def _leaf_pixels(cube: np.ndarray) -> np.ndarray:
@@ -214,28 +220,104 @@ def load_leaf_sizes() -> tuple[pd.DataFrame, np.ndarray]:
     return meta, sizes
 
 
-def load_cubes(variety: str) -> tuple[pd.DataFrame, list[np.ndarray]]:
+def _read_cube(g: h5py.Group) -> np.ndarray:
+    """Read one leaf's cube from the HDF5, as load_cubes returns it.
+
+    :param g: The leaf's HDF5 group.
+    :type g: h5py.Group
+    :return: (204, lines, samples) float32 reflectance, C-contiguous, background exactly 0.
+    :rtype: np.ndarray
+    """
+    # Why NumPy: h5py gives ndarrays. Bands first, as torch convolutions expect (C, H, W).
+    cube = np.asarray(g["cube"], dtype=np.float32).transpose(1, 0, 2)
+    return np.ascontiguousarray(np.nan_to_num(cube, nan=0.0))
+
+
+def _h5_key() -> dict:
+    """Size and modification time of the HDF5. The cube cache is used only while both match.
+
+    :return: {"h5_bytes": ..., "h5_mtime_ns": ...}.
+    :rtype: dict
+    """
+    st = H5_PATH.stat()
+    return {"h5_bytes": st.st_size, "h5_mtime_ns": st.st_mtime_ns}
+
+
+def _cube_cache_ok(cache: Path) -> bool:
+    """Check whether a cube cache folder was built from the current HDF5.
+
+    :param cache: The folder build_cube_cache wrote.
+    :type cache: Path
+    :return: True if its manifest matches the HDF5's size and modification time.
+    :rtype: bool
+    """
+    f = cache / "manifest.json"
+    return f.exists() and json.loads(f.read_text()).get("key") == _h5_key()
+
+
+def build_cube_cache(cache: Path = CUBE_CACHE) -> int:
+    """Write every leaf cube, uncompressed, to <cache>/<variety>/<row>/<vine>.npy.
+
+    The files go to a temporary folder first. Each one is read back and compared bit for bit with
+    the HDF5 read. Only when every leaf matches does the folder, manifest included, replace
+    the old cache. A job that starts meanwhile reads the HDF5 as before.
+
+    :param cache: Where the cache lives (default cache/cubes).
+    :type cache: Path
+    :return: The number of leaves written.
+    :rtype: int
+    :raises RuntimeError: if a file read back differs from the HDF5.
+    """
+    tmp = cache.with_name(cache.name + ".tmp")
+    shutil.rmtree(tmp, ignore_errors=True)
+    n = 0
+    with h5py.File(H5_PATH, "r") as h5:
+        for variety in (k for k in h5.keys() if isinstance(h5[k], h5py.Group)):   # skips "wavelengths"
+            for row_name in h5[variety].keys():
+                for vine_name in h5[variety][row_name].keys():
+                    a = _read_cube(h5[variety][row_name][vine_name])
+                    f = tmp / variety / row_name / f"{vine_name}.npy"
+                    f.parent.mkdir(parents=True, exist_ok=True)
+                    np.save(f, a)
+                    b = np.load(f)
+                    if not (b.dtype == a.dtype and b.shape == a.shape and b.flags.c_contiguous
+                            and np.array_equal(a.view(np.uint32), b.view(np.uint32))):
+                        raise RuntimeError(f"cube cache differs from the HDF5 at {variety}/{row_name}/{vine_name}")
+                    n += 1
+    (tmp / "manifest.json").write_text(json.dumps({"key": _h5_key(), "leaves": n}) + "\n")
+    shutil.rmtree(cache, ignore_errors=True)
+    os.replace(tmp, cache)
+    return n
+
+
+def load_cubes(variety: str, cache: Path | None = None) -> tuple[pd.DataFrame, list[np.ndarray]]:
     """Load every whole-leaf cube of one variety, in the same row order as load_dataset.
+
+    The cubes come from the uncompressed cube cache when it was built from the current HDF5
+    (the same arrays, bit for bit), otherwise from the HDF5. Labels always come from the HDF5.
 
     n: the number of vines of this variety.
     lines, samples: spatial size of each cube (different for every leaf).
 
     :param variety: Variety name as in the HDF5, e.g. "Chardonnay".
     :type variety: str
+    :param cache: Cube cache folder (default CUBE_CACHE).
+    :type cache: Path | None
     :return: meta (n rows: path, row, vine, red_blotch, leafroll3) and n cubes, each
         (204, lines, samples) float32 reflectance with background exactly 0.
     :rtype: tuple
     """
     if not H5_PATH.exists():
         raise FileNotFoundError(f"dataset not found: {H5_PATH}")
+    cache = CUBE_CACHE if cache is None else cache
+    cached = _cube_cache_ok(cache)
     rows, cubes = [], []
     with h5py.File(H5_PATH, "r") as h5:
         for row_name in h5[variety].keys():
             for vine_name in h5[variety][row_name].keys():
                 g = h5[variety][row_name][vine_name]
-                # Why NumPy: h5py gives ndarrays. Bands first, as torch convolutions expect (C, H, W).
-                cube = np.asarray(g["cube"], dtype=np.float32).transpose(1, 0, 2)
-                cubes.append(np.ascontiguousarray(np.nan_to_num(cube, nan=0.0)))
+                f = cache / variety / row_name / f"{vine_name}.npy"
+                cubes.append(np.load(f) if cached and f.exists() else _read_cube(g))
                 rows.append({
                     "path": f"{variety}/{row_name}/{vine_name}",
                     "row": str(g.attrs.get("row", row_name)),

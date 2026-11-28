@@ -68,6 +68,18 @@ The comparisons:
 training rows, turned into P with the same class weighting as the losses; it uses no spectrum. A pooled model has
 to beat it to show more than the varieties' different disease rates. Within one variety it is exactly chance.
 
+## Extra: tuning grid (added 2026-11-26, after the 204-band results)
+
+Not one of the comparisons above. Each model is also trained with every AdamW learning rate {3e-4, 1e-3, 3e-3}
+× weight decay {1e-4, 1e-2, 1e-1} × dropout {0.25, 0.5}. That covers disease within and pooled, MOO (all 8
+methods, AdamW) and variety, on the small CNN and the small ResNet. Each test row takes the setting with the
+lowest validation loss on its own validation row (single-task: 5-seed mean; MOO: seed 0, then the winner's
+other 4 seeds), so the test rows choose nothing. The tuned models are compared with the plan's setting and
+with logistic regression by the same two-part rule. MOO with SGD has its own grid for all 8 methods: the 5 SGD
+rates below × weight decay {5e-5, 5e-4, 5e-3} × dropout {0.25, 0.5}. It replaces the SGD rate selection below,
+which averages over folds and so lets each test row help choose its own rate. On RGB, the best SGD method and
+LS are rerun with their 204-band choices. Details: [tuning_grid/README.md](tuning_grid/README.md).
+
 ## SGD (MOO)
 
 Momentum 0.9, weight decay 5e-4, constant learning rate. Each method gets its own rate, chosen for each network on

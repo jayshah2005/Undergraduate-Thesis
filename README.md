@@ -64,7 +64,7 @@ Shared code, in [`helpers/`](helpers/):
 
 | file | what it is |
 |---|---|
-| `data.py` | leaf mean spectra (cached in `cache/`), whole-leaf cubes, leaf sizes, and which camera image each leaf came from |
+| `data.py` | leaf mean spectra (cached in `cache/`), whole-leaf cubes, leaf sizes, and which camera image each leaf came from. The cubes load from an uncompressed copy in `cache/cubes/` (3 s instead of 34 s for all 998 leaves). Build it with `.venv/bin/python -c "from helpers.data import build_cube_cache; build_cube_cache()"`, and rebuild it after any change to `vine_hsi.h5`; until then the cubes are read from the HDF5 again |
 | `pca_common.py` | SNV, PCA, the R² test, variety names and colours |
 | `cnn_common.py` | masked batch norm, mask erosion, canvas padding, augmentation, leaf pooling for the whole-leaf CNNs |
 | `backbones.py` | the CNN backbones (own small CNN, small ResNet), chosen with `--backbone` |

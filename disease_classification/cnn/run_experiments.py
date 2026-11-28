@@ -126,14 +126,17 @@ def invariance_check(d: dict, backbone: str = DEFAULT_BACKBONE) -> dict:
 
 def results_root(smoke: bool, dropout: float = TrainConfig.dropout, variety: str = DEFAULT_POOL,
                  augment: bool = True, bands: str = "all", results: Path = RESULTS,
-                 backbone: str = DEFAULT_BACKBONE) -> Path:
+                 backbone: str = DEFAULT_BACKBONE, lr: float = TrainConfig.lr,
+                 weight_decay: float = TrainConfig.weight_decay) -> Path:
     """Folder for one run's results, named like the baseline's (e.g. all, baco_chardonnay_vidal_rgb, vidal).
 
-    Smoke runs, RGB-only runs, another dropout, runs without augmentation and other backbones are
-    kept apart, e.g. all_rgb_no_augmentation or vidal_small_resnet. results is the results/ folder
-    of the calling script.
+    Smoke runs, RGB-only runs, another dropout, learning rate or weight decay (the tuning grid), runs
+    without augmentation and other backbones are kept apart, e.g. all_rgb_no_augmentation,
+    vidal_dropout0.25_lr0.003_wd0.1_small_resnet. results is the results/ folder of the calling script.
     """
     name = results_name(variety, bands) + ("" if dropout == TrainConfig.dropout else f"_dropout{dropout:g}")
+    name += "" if lr == TrainConfig.lr else f"_lr{lr:g}"
+    name += "" if weight_decay == TrainConfig.weight_decay else f"_wd{weight_decay:g}"
     name += "" if augment else "_no_augmentation"
     name += "" if backbone == DEFAULT_BACKBONE else f"_{backbone}"
     return results / "smoke" / name if smoke else results / name
@@ -269,7 +272,10 @@ def report_command(args: argparse.Namespace) -> str:
     """The report.py command that gives this run's intervals, tables and figures.
 
     Every other backbone's rows appear in the default run's report, so there is no --backbone flag.
+    Runs of the tuning grid (another learning rate or weight decay) are scored by tuning_grid/score_grid.py.
     """
+    if args.lr != TrainConfig.lr or args.weight_decay != TrainConfig.weight_decay:
+        return "tuning_grid/score_grid.py (repo root)"
     flags = f"--variety {args.variety}"
     flags += " --bands rgb" if args.bands == "rgb" else ""
     flags += f" --dropout {args.dropout:g}" if args.dropout != TrainConfig.dropout else ""
@@ -402,6 +408,10 @@ def parse_args(choices: list[str], default, description: str) -> argparse.Namesp
     ap.add_argument("--smoke", action="store_true", help="test row R1, seed 0, 3 epochs, into results/smoke/")
     ap.add_argument("--dropout", type=float, default=TrainConfig.dropout,
                     help="dropout before the last linear layer; a non-default value adds _dropout<value> to the folder")
+    ap.add_argument("--lr", type=float, default=TrainConfig.lr,
+                    help="AdamW learning rate; a non-default value adds _lr<value> to the folder")
+    ap.add_argument("--weight-decay", type=float, default=TrainConfig.weight_decay,
+                    help="AdamW weight decay; a non-default value adds _wd<value> to the folder")
     ap.add_argument("--no-augmentation", action="store_true",
                     help="train without rotations and flips; adds _no_augmentation to the folder name")
     ap.add_argument("--backbone", choices=list(BACKBONES), default=DEFAULT_BACKBONE,
@@ -416,7 +426,8 @@ def parse_args(choices: list[str], default, description: str) -> argparse.Namesp
 def run_settings(args: argparse.Namespace) -> tuple[TrainConfig, tuple, range]:
     """Training settings, seeds and folds for the parsed flags (a smoke run is 1 fold, 1 seed, 3 epochs)."""
     cfg = TrainConfig(max_epochs=3, patience=3) if args.smoke else TrainConfig()
-    cfg = replace(cfg, dropout=args.dropout, augment=not args.no_augmentation, backbone=args.backbone)
+    cfg = replace(cfg, dropout=args.dropout, lr=args.lr, weight_decay=args.weight_decay,
+                  augment=not args.no_augmentation, backbone=args.backbone)
     seeds, folds = ((0,), range(1)) if args.smoke else (SEEDS, range(5))
     return cfg, seeds, folds
 
@@ -425,7 +436,7 @@ def main() -> None:
     """Train one pool of varieties (default: all 998 leaves) and log each model's test balanced accuracy."""
     args = parse_args(list(POOLS), DEFAULT_POOL, "which varieties to pool into one model; results go to results/<pool>/")
     root = results_root(args.smoke, args.dropout, args.variety, not args.no_augmentation, args.bands,
-                        backbone=args.backbone)
+                        backbone=args.backbone, lr=args.lr, weight_decay=args.weight_decay)
     log = get_logger(f"disease_cnn_{root.name}",
                      log_file=None if args.smoke else LOGS / f"{log_name(root, args.pooling)}.log")
     cfg, seeds, folds = run_settings(args)
