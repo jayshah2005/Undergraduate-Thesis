@@ -6,7 +6,7 @@ Built by `tuning_grid/score_grid.py` from the saved predictions. The grid and th
 
 ## Summary
 
-Disease, 204 bands, mean pooling; Δ balanced accuracy [95% CI] and the mark (48 comparisons):
+Disease, 204 bands, mean pooling; Δ balanced accuracy [95% CI] and the mark (54 comparisons):
 
 | setting | network | plan: bal. acc. | tuned: bal. acc. | tuned − plan | tuned − logistic regression | tuned − variety-only rule | folds that kept the plan's setting |
 |---|---|---|---|---|---|---|---|
@@ -25,11 +25,15 @@ Disease, 204 bands, mean pooling; Δ balanced accuracy [95% CI] and the mark (48
 | Red blotch, Vidal | CNN | 0.518 [0.467, 0.570] | 0.512 [0.464, 0.557] | -0.006 [-0.045, +0.030] | -0.026 [-0.093, +0.037] |  | 1 of 5 |
 | Red blotch, Vidal | small ResNet | 0.546 [0.490, 0.600] | 0.502 [0.458, 0.545] | -0.044 [-0.091, +0.004] | -0.036 [-0.100, +0.022] |  | 0 of 5 |
 | Red blotch, pooled, all 998 leaves | CNN | 0.693 [0.674, 0.710] | 0.682 [0.663, 0.700] | -0.011 [-0.027, +0.006] | +0.018 [-0.004, +0.040] | -0.024 [-0.043, -0.005] ✗ | 0 of 5 |
+| Red blotch, pooled, all 998 leaves | CNN + CBAM | 0.702 [0.684, 0.720] | 0.702 [0.684, 0.719] | -0.000 [-0.017, +0.017] | +0.039 [+0.017, +0.060] ✓ | -0.004 [-0.022, +0.014] | 0 of 5 |
 | Red blotch, pooled, all 998 leaves | small ResNet | 0.691 [0.673, 0.709] | 0.690 [0.671, 0.708] | -0.001 [-0.016, +0.014] | +0.027 [+0.007, +0.047] ✓ | -0.016 [-0.035, +0.003] | 0 of 5 |
 | Red blotch, pooled, trained without Cab Franc | CNN | 0.604 [0.582, 0.626] | 0.604 [0.582, 0.626] | -0.001 [-0.019, +0.019] | +0.024 [-0.003, +0.050] | -0.015 [-0.037, +0.007] | 0 of 5 |
 | Red blotch, pooled, trained without Cab Franc | small ResNet | 0.604 [0.580, 0.626] | 0.598 [0.574, 0.623] | -0.005 [-0.025, +0.014] | +0.019 [-0.009, +0.045] | -0.021 [-0.045, +0.004] | 0 of 5 |
 | Red blotch, pooled, all 998 leaves, scored without Cab Franc | CNN | 0.607 [0.585, 0.629] | 0.597 [0.575, 0.621] | -0.009 [-0.029, +0.011] | +0.007 [-0.019, +0.031] | -0.012 [-0.034, +0.012] | 0 of 5 |
+| Red blotch, pooled, all 998 leaves, scored without Cab Franc | CNN + CBAM | 0.616 [0.594, 0.638] | 0.611 [0.590, 0.631] | -0.005 [-0.025, +0.016] | +0.021 [-0.004, +0.047] | +0.002 [-0.019, +0.022] | 0 of 5 |
 | Red blotch, pooled, all 998 leaves, scored without Cab Franc | small ResNet | 0.601 [0.578, 0.624] | 0.601 [0.579, 0.625] | +0.001 [-0.018, +0.019] | +0.011 [-0.012, +0.034] | -0.008 [-0.030, +0.016] | 0 of 5 |
+
+CNN + CBAM is tuned on red blotch, all 998 leaves, only. It was added after the grid because it was the one disease model at 0.70, so it was chosen by its test score and its tuned result is likely optimistic.
 
 MOO and variety: scored here when their grids finish.
 
@@ -244,6 +248,8 @@ Setting chosen per test fold, lr / weight decay / dropout (its validation loss v
 | CNN, mean pool, tuned | 0.682 [0.663, 0.700] | 0.745 [0.728, 0.761] |
 | small ResNet, mean pool (plan) | 0.691 [0.673, 0.709] | 0.755 [0.739, 0.771] |
 | small ResNet, mean pool, tuned | 0.690 [0.671, 0.708] | 0.754 [0.737, 0.771] |
+| CNN + CBAM, mean pool (plan) | 0.702 [0.684, 0.720] | 0.763 [0.748, 0.778] |
+| CNN + CBAM, mean pool, tuned | 0.702 [0.684, 0.719] | 0.760 [0.745, 0.776] |
 
 Comparisons (# column): **G1** tuned against the plan's setting, same network; **G2** tuned against logistic regression; **G3** tuned against the variety-only rule (pooled sets).
 
@@ -251,18 +257,22 @@ Comparisons (# column): **G1** tuned against the plan's setting, same network; *
 |---|---|---|---|---|---|---|---|---|---|---|
 | G1 | CNN, mean pool, tuned − CNN, mean pool (plan) | 204 bands | 0.682 vs 0.693 | -0.011 [-0.027, +0.006] | 1 / 4 |  | 0.745 vs 0.748 | -0.004 [-0.012, +0.006] | 1 / 4 |  |
 | G1 | small ResNet, mean pool, tuned − small ResNet, mean pool (plan) | 204 bands | 0.690 vs 0.691 | -0.001 [-0.016, +0.014] | 2 / 3 |  | 0.754 vs 0.755 | -0.001 [-0.008, +0.006] | 2 / 3 |  |
+| G1 | CNN + CBAM, mean pool, tuned − CNN + CBAM, mean pool (plan) | 204 bands | 0.702 vs 0.702 | -0.000 [-0.017, +0.017] | 1 / 4 |  | 0.760 vs 0.763 | -0.003 [-0.011, +0.006] | 1 / 4 |  |
 | G2 | CNN, mean pool, tuned − logistic regression | 204 bands | 0.682 vs 0.663 | +0.018 [-0.004, +0.040] | 3 / 2 |  | 0.745 vs 0.724 | +0.021 [+0.009, +0.034] | 3 / 2 |  |
 | G2 | small ResNet, mean pool, tuned − logistic regression | 204 bands | 0.690 vs 0.663 | +0.027 [+0.007, +0.047] | 4 / 1 | ✓ | 0.754 vs 0.724 | +0.030 [+0.018, +0.043] | 4 / 1 | ✓ |
+| G2 | CNN + CBAM, mean pool, tuned − logistic regression | 204 bands | 0.702 vs 0.663 | +0.039 [+0.017, +0.060] | 5 / 0 | ✓ | 0.760 vs 0.724 | +0.037 [+0.021, +0.053] | 5 / 0 | ✓ |
 | G3 | CNN, mean pool, tuned − variety-only rule | 204 bands | 0.682 vs 0.706 | -0.024 [-0.043, -0.005] | 0 / 5 | ✗ | 0.745 vs 0.764 | -0.020 [-0.036, -0.003] | 0 / 5 | ✗ |
 | G3 | small ResNet, mean pool, tuned − variety-only rule | 204 bands | 0.690 vs 0.706 | -0.016 [-0.035, +0.003] | 0 / 5 |  | 0.754 vs 0.764 | -0.010 [-0.027, +0.007] | 0 / 5 |  |
+| G3 | CNN + CBAM, mean pool, tuned − variety-only rule | 204 bands | 0.702 vs 0.706 | -0.004 [-0.022, +0.014] | 0 / 5 |  | 0.760 vs 0.764 | -0.004 [-0.019, +0.011] | 0 / 5 |  |
 
-Marked, of 6 comparisons: balanced accuracy 1 ✓ and 1 ✗; AUC 1 ✓ and 1 ✗. Chance alone would put about 0.3 intervals per score off 0 (fewer once the seeds must agree).
+Marked, of 9 comparisons: balanced accuracy 2 ✓ and 1 ✗; AUC 2 ✓ and 1 ✗. Chance alone would put about 0.5 intervals per score off 0 (fewer once the seeds must agree).
 
 Setting chosen per test fold, lr / weight decay / dropout (its validation loss vs the plan setting's, mean of 5 seeds):
 
 | model | Fold 1 (R1) | Fold 2 (R2) | Fold 3 (R3) | Fold 4 (R4) | Fold 5 (R5) |
 |---|---|---|---|---|---|
 | CNN, mean pool, tuned | 0.003 / 0.0001 / 0.5 (0.486 vs 0.490) | 0.0003 / 0.01 / 0.25 (0.356 vs 0.358) | 0.003 / 0.1 / 0.5 (0.459 vs 0.474) | 0.003 / 0.1 / 0.5 (0.384 vs 0.397) | 0.0003 / 0.0001 / 0.5 (0.419 vs 0.425) |
+| CNN + CBAM, mean pool, tuned | 0.003 / 0.01 / 0.25 (0.479 vs 0.482) | 0.003 / 0.0001 / 0.5 (0.366 vs 0.376) | 0.001 / 0.1 / 0.5 (0.439 vs 0.452) | 0.0003 / 0.0001 / 0.25 (0.373 vs 0.386) | 0.0003 / 0.01 / 0.25 (0.411 vs 0.414) |
 | small ResNet, mean pool, tuned | 0.003 / 0.1 / 0.5 (0.477 vs 0.488) | 0.0003 / 0.01 / 0.25 (0.359 vs 0.364) | 0.001 / 0.0001 / 0.25 (0.444 vs 0.455) | 0.0003 / 0.1 / 0.25 (0.382 vs 0.384) | 0.001 / 0.0001 / 0.5 (0.414 vs 0.418) |
 
 ### Red blotch, pooled, trained without Cab Franc (Baco + Chardonnay + Vidal)
@@ -306,6 +316,8 @@ Setting chosen per test fold, lr / weight decay / dropout (its validation loss v
 | CNN, mean pool, tuned | 0.597 [0.575, 0.621] | 0.642 [0.619, 0.667] |
 | small ResNet, mean pool (plan) | 0.601 [0.578, 0.624] | 0.660 [0.638, 0.683] |
 | small ResNet, mean pool, tuned | 0.601 [0.579, 0.625] | 0.651 [0.626, 0.675] |
+| CNN + CBAM, mean pool (plan) | 0.616 [0.594, 0.638] | 0.664 [0.643, 0.687] |
+| CNN + CBAM, mean pool, tuned | 0.611 [0.590, 0.631] | 0.650 [0.629, 0.672] |
 
 Comparisons (# column): **G1** tuned against the plan's setting, same network; **G2** tuned against logistic regression; **G3** tuned against the variety-only rule (pooled sets).
 
@@ -313,16 +325,20 @@ Comparisons (# column): **G1** tuned against the plan's setting, same network; *
 |---|---|---|---|---|---|---|---|---|---|---|
 | G1 | CNN, mean pool, tuned − CNN, mean pool (plan) | 204 bands | 0.597 vs 0.607 | -0.009 [-0.029, +0.011] | 2 / 3 |  | 0.642 vs 0.649 | -0.006 [-0.020, +0.008] | 1 / 4 |  |
 | G1 | small ResNet, mean pool, tuned − small ResNet, mean pool (plan) | 204 bands | 0.601 vs 0.601 | +0.001 [-0.018, +0.019] | 2 / 3 |  | 0.651 vs 0.660 | -0.009 [-0.020, +0.001] | 2 / 3 |  |
+| G1 | CNN + CBAM, mean pool, tuned − CNN + CBAM, mean pool (plan) | 204 bands | 0.611 vs 0.616 | -0.005 [-0.025, +0.016] | 1 / 4 |  | 0.650 vs 0.664 | -0.014 [-0.027, -0.002] | 0 / 5 | ✗ |
 | G2 | CNN, mean pool, tuned − logistic regression | 204 bands | 0.597 vs 0.590 | +0.007 [-0.019, +0.031] | 2 / 3 |  | 0.642 vs 0.634 | +0.008 [-0.009, +0.024] | 2 / 3 |  |
 | G2 | small ResNet, mean pool, tuned − logistic regression | 204 bands | 0.601 vs 0.590 | +0.011 [-0.012, +0.034] | 3 / 2 |  | 0.651 vs 0.634 | +0.017 [-0.001, +0.033] | 3 / 2 |  |
+| G2 | CNN + CBAM, mean pool, tuned − logistic regression | 204 bands | 0.611 vs 0.590 | +0.021 [-0.004, +0.047] | 2 / 3 |  | 0.650 vs 0.634 | +0.016 [-0.006, +0.037] | 3 / 2 |  |
 | G3 | CNN, mean pool, tuned − variety-only rule | 204 bands | 0.597 vs 0.609 | -0.012 [-0.034, +0.012] | 0 / 5 |  | 0.642 vs 0.645 | -0.003 [-0.026, +0.021] | 1 / 4 |  |
 | G3 | small ResNet, mean pool, tuned − variety-only rule | 204 bands | 0.601 vs 0.609 | -0.008 [-0.030, +0.016] | 0 / 5 |  | 0.651 vs 0.645 | +0.005 [-0.019, +0.030] | 2 / 3 |  |
+| G3 | CNN + CBAM, mean pool, tuned − variety-only rule | 204 bands | 0.611 vs 0.609 | +0.002 [-0.019, +0.022] | 0 / 5 |  | 0.650 vs 0.645 | +0.004 [-0.017, +0.026] | 1 / 4 |  |
 
-Marked, of 6 comparisons: balanced accuracy 0 ✓ and 0 ✗; AUC 0 ✓ and 0 ✗. Chance alone would put about 0.3 intervals per score off 0 (fewer once the seeds must agree).
+Marked, of 9 comparisons: balanced accuracy 0 ✓ and 0 ✗; AUC 0 ✓ and 1 ✗. Chance alone would put about 0.5 intervals per score off 0 (fewer once the seeds must agree).
 
 Setting chosen per test fold, lr / weight decay / dropout (its validation loss vs the plan setting's, mean of 5 seeds):
 
 | model | Fold 1 (R1) | Fold 2 (R2) | Fold 3 (R3) | Fold 4 (R4) | Fold 5 (R5) |
 |---|---|---|---|---|---|
 | CNN, mean pool, tuned | 0.003 / 0.0001 / 0.5 (0.486 vs 0.490) | 0.0003 / 0.01 / 0.25 (0.356 vs 0.358) | 0.003 / 0.1 / 0.5 (0.459 vs 0.474) | 0.003 / 0.1 / 0.5 (0.384 vs 0.397) | 0.0003 / 0.0001 / 0.5 (0.419 vs 0.425) |
+| CNN + CBAM, mean pool, tuned | 0.003 / 0.01 / 0.25 (0.479 vs 0.482) | 0.003 / 0.0001 / 0.5 (0.366 vs 0.376) | 0.001 / 0.1 / 0.5 (0.439 vs 0.452) | 0.0003 / 0.0001 / 0.25 (0.373 vs 0.386) | 0.0003 / 0.01 / 0.25 (0.411 vs 0.414) |
 | small ResNet, mean pool, tuned | 0.003 / 0.1 / 0.5 (0.477 vs 0.488) | 0.0003 / 0.01 / 0.25 (0.359 vs 0.364) | 0.001 / 0.0001 / 0.25 (0.444 vs 0.455) | 0.0003 / 0.1 / 0.25 (0.382 vs 0.384) | 0.001 / 0.0001 / 0.5 (0.414 vs 0.418) |

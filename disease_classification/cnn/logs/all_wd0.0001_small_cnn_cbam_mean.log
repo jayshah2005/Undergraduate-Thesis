@@ -1,0 +1,5 @@
+all_wd0.0001_small_cnn_cbam: 998 leaves, 204 bands, canvas 212
+Balanced accuracy of the 5-seed ensemble (mean P >= 0.5) over the held-out rows (0.5 = chance). CNN and baseline train on the same 3 rows; checkpoints are chosen on a fourth, and test scores choose nothing.
+red_blotch (637 + / 361 −): baseline bal. acc. 0.663; R1 0.68 R2 0.66 R3 0.67 R4 0.64 R5 0.68; Baco 0.47 Cab Franc 0.67 Chardonnay 0.54 Vidal 0.49
+red_blotch | mean pooling: bal. acc. 0.691 (+0.028 vs baseline); seeds 0.67 0.70 0.66 0.68 0.66; R1 0.61 R2 0.69 R3 0.71 R4 0.70 R5 0.71; Baco 0.47 Cab Franc 0.54 Chardonnay 0.57 Vidal 0.58; median best epoch 14; 858 s
+[done] results/all_wd0.0001_small_cnn_cbam. For intervals, tables and figures: tuning_grid/score_grid.py (repo root)
