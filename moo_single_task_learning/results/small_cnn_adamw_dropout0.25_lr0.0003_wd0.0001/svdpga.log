@@ -1,0 +1,11 @@
+[2026-11-29 20:14:32] small_cnn_adamw_dropout0.25_lr0.0003_wd0.0001 svdpga: 998 leaves, 204 bands, canvas 212, padding check 4.4e-16
+[2026-11-29 20:15:23] svdpga seed 0 fold 0: best epochs variety 1, red_blotch 7, leafroll 1, all 1 of 22, 51 s
+[2026-11-29 20:17:30] svdpga seed 0 fold 1: best epochs variety 32, red_blotch 38, leafroll 39, all 32 of 54, 127 s
+[2026-11-29 20:20:37] svdpga seed 0 fold 2: best epochs variety 77, red_blotch 62, leafroll 6, all 77 of 80, 187 s
+[2026-11-29 20:23:45] svdpga seed 0 fold 3: best epochs variety 64, red_blotch 54, leafroll 41, all 77 of 80, 187 s
+[2026-11-29 20:24:58] svdpga seed 0 fold 4: best epochs variety 10, red_blotch 8, leafroll 16, all 10 of 31, 73 s
+[2026-11-29 22:58:11] small_cnn_adamw_dropout0.25_lr0.0003_wd0.0001 svdpga: 998 leaves, 204 bands, canvas 212, padding check 4.4e-16
+[2026-11-29 23:01:18] svdpga seed 1 fold 3: best epochs variety 31, red_blotch 72, leafroll 58, all 31 of 80, 187 s
+[2026-11-29 23:02:50] svdpga seed 2 fold 3: best epochs variety 24, red_blotch 20, leafroll 24, all 24 of 39, 92 s
+[2026-11-29 23:04:14] svdpga seed 3 fold 3: best epochs variety 13, red_blotch 16, leafroll 21, all 13 of 36, 84 s
+[2026-11-29 23:06:32] svdpga seed 4 fold 3: best epochs variety 44, red_blotch 32, leafroll 19, all 44 of 59, 138 s

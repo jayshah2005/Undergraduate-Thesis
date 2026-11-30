@@ -4,3 +4,12 @@
 [2026-11-28 23:27:30] ls seed 0 fold 2: best epochs variety 78, red_blotch 39, leafroll 3, all 78 of 80, 75 s
 [2026-11-28 23:28:15] ls seed 0 fold 3: best epochs variety 25, red_blotch 33, leafroll 6, all 25 of 48, 45 s
 [2026-11-28 23:29:26] ls seed 0 fold 4: best epochs variety 60, red_blotch 41, leafroll 16, all 60 of 75, 71 s
+[2026-11-29 00:41:05] small_cnn_adamw_lr0.0003 ls: 998 leaves, 204 bands, canvas 212, padding check 4.4e-16
+[2026-11-29 00:41:34] ls seed 1 fold 1: best epochs variety 15, red_blotch 15, leafroll 15, all 15 of 30, 28 s
+[2026-11-29 00:42:50] ls seed 1 fold 4: best epochs variety 40, red_blotch 62, leafroll 55, all 68 of 80, 76 s
+[2026-11-29 00:44:00] ls seed 2 fold 1: best epochs variety 60, red_blotch 10, leafroll 42, all 60 of 75, 71 s
+[2026-11-29 00:44:43] ls seed 2 fold 4: best epochs variety 29, red_blotch 7, leafroll 22, all 29 of 44, 42 s
+[2026-11-29 00:45:29] ls seed 3 fold 1: best epochs variety 34, red_blotch 24, leafroll 18, all 34 of 49, 47 s
+[2026-11-29 00:46:10] ls seed 3 fold 4: best epochs variety 17, red_blotch 11, leafroll 28, all 17 of 43, 41 s
+[2026-11-29 00:47:14] ls seed 4 fold 1: best epochs variety 53, red_blotch 27, leafroll 49, all 53 of 68, 63 s
+[2026-11-29 00:48:06] ls seed 4 fold 4: best epochs variety 40, red_blotch 39, leafroll 11, all 40 of 55, 52 s

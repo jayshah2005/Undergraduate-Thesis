@@ -10,7 +10,7 @@ import numpy as np
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-from moo_stage2 import MAX_DEFER, OUT, ROOT, defer, put_first, run_jobs  # noqa: E402
+from moo_stage2 import MAX_DEFER, OUT, ROOT, defer, portable, put_first, run_jobs  # noqa: E402
 import run_moo  # noqa: E402  (on the path through moo_stage2)
 
 
@@ -59,7 +59,7 @@ def main() -> None:
         chosen = np.array(json.loads((OUT / f"moo_sgd_{args.network}_{m}.json").read_text())["chosen_index"])
         jobs += run_jobs(args.network, m, "sgd", chosen, "0 1 2 3 4", bands="rgb", skip_plan=False)
     (OUT / f"moo_sgd_rgb_{args.network}.json").write_text(json.dumps(
-        {"network": args.network, "best_method": best, "mean_chosen_val_loss_all": scores, "queued": jobs},
+        {"network": args.network, "best_method": best, "mean_chosen_val_loss_all": scores, "queued": portable(jobs)},
         indent=1) + "\n")
     put_first(args.pending, jobs)
     print(f"[rgb] sgd {args.network}: best method {best}; {len(jobs)} jobs queued", flush=True)

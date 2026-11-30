@@ -156,6 +156,17 @@ def defer(pending: Path, job: str, missing: str) -> str:
     return f"waiting for {missing}; put back after the next job"
 
 
+def portable(jobs: list[str]) -> list[str]:
+    """Queue lines with paths relative to the repo, for the records that go to GitHub (no home folder in them).
+
+    :param jobs: Shell commands from :func:`run_jobs`.
+    :type jobs: list[str]
+    :return: The same commands, ROOT stripped.
+    :rtype: list[str]
+    """
+    return [j.replace(f"{ROOT}/", "") for j in jobs]
+
+
 def record(network: str, method: str, optimizer: str, losses: np.ndarray, chosen: np.ndarray,
            jobs: list[str]) -> dict:
     """What stage 2 chose and queued, for results/moo_<optimizer>_<network>_<method>.json.
@@ -172,7 +183,7 @@ def record(network: str, method: str, optimizer: str, losses: np.ndarray, chosen
             "chosen": {c: [label(settings[chosen[k, j]]) for k in FOLDS] for j, c in enumerate(run_moo.CHECKPOINTS)},
             "chosen_index": chosen.tolist(),
             "seed0_val_loss": {label(s): losses[i].tolist() for i, s in enumerate(settings)},
-            "queued": jobs}
+            "queued": portable(jobs)}
 
 
 def main() -> None:
