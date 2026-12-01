@@ -4,7 +4,7 @@ Built by `make_results.py` from the saved predictions; the plan, fixed before th
 
 **How to read it.** Each score is the seed ensemble (the mean probability of 5 seeds; logistic regression and the variety-only rule are one fit) on the held-out rows, with a 95% interval from 2000 resamples of leaves within each row × class (× variety when pooled). Balanced accuracy: chance 0.5 for a disease, 0.25 for variety. AUC: chance 0.5. Each comparison A − B is paired (the same resamples for both models). It gets ✓ (A better) or ✗ (A worse) only when its 95% interval excludes 0 **and** A beats (or loses to) B in at least 4 of the 5 seeds trained separately (seed s against seed s; a CNN seed against the one logistic-regression fit). Two single fits (logistic regression 204 bands − RGB) have only the interval and the sign. Unmarked rows are ties within the noise.
 
-**Not finished yet (76 models; left out of every table and count):** CNN + CBAM, attention pool (RGB); CNN + CBAM, mean pool (RGB); CNN + ECA, attention pool (RGB); CNN + ECA, mean pool (RGB); CNN, attention pool (RGB); CNN, mean pool (RGB); six-head CNN, AdamW, LS (204 bands); six-head CNN, AdamW, LS (RGB); six-head CNN, AdamW, MGDA (204 bands); six-head CNN, AdamW, MGDA (RGB); six-head CNN, AdamW, MGDA-GN (204 bands); six-head CNN, AdamW, MGDA-GN (RGB); six-head CNN, AdamW, MGDA-LGN (204 bands); six-head CNN, AdamW, MGDA-LGN (RGB); six-head CNN, AdamW, MGDA-LN (204 bands); six-head CNN, AdamW, MGDA-LN (RGB); six-head CNN, AdamW, OSNMF-PGA (204 bands); six-head CNN, AdamW, OSNMF-PGA (RGB); six-head CNN, AdamW, SVD-PGA (204 bands); six-head CNN, AdamW, SVD-PGA (RGB); six-head CNN, AdamW, UPGrad (204 bands); six-head CNN, AdamW, UPGrad (RGB); six-head CNN, SGD, LS (204 bands); six-head CNN, SGD, LS (RGB); six-head CNN, SGD, MGDA (204 bands); six-head CNN, SGD, MGDA (RGB); six-head CNN, SGD, MGDA-GN (204 bands); six-head CNN, SGD, MGDA-GN (RGB); six-head CNN, SGD, MGDA-LGN (204 bands); six-head CNN, SGD, MGDA-LGN (RGB); six-head CNN, SGD, MGDA-LN (204 bands); six-head CNN, SGD, MGDA-LN (RGB); six-head CNN, SGD, OSNMF-PGA (204 bands); six-head CNN, SGD, OSNMF-PGA (RGB); six-head CNN, SGD, SVD-PGA (204 bands); six-head CNN, SGD, SVD-PGA (RGB); six-head CNN, SGD, UPGrad (204 bands); six-head CNN, SGD, UPGrad (RGB); six-head small ResNet, AdamW, LS (204 bands); six-head small ResNet, AdamW, LS (RGB); six-head small ResNet, AdamW, MGDA (204 bands); six-head small ResNet, AdamW, MGDA (RGB); six-head small ResNet, AdamW, MGDA-GN (204 bands); six-head small ResNet, AdamW, MGDA-GN (RGB); six-head small ResNet, AdamW, MGDA-LGN (204 bands); six-head small ResNet, AdamW, MGDA-LGN (RGB); six-head small ResNet, AdamW, MGDA-LN (204 bands); six-head small ResNet, AdamW, MGDA-LN (RGB); six-head small ResNet, AdamW, OSNMF-PGA (204 bands); six-head small ResNet, AdamW, OSNMF-PGA (RGB); six-head small ResNet, AdamW, SVD-PGA (204 bands); six-head small ResNet, AdamW, SVD-PGA (RGB); six-head small ResNet, AdamW, UPGrad (204 bands); six-head small ResNet, AdamW, UPGrad (RGB); six-head small ResNet, SGD, LS (204 bands); six-head small ResNet, SGD, LS (RGB); six-head small ResNet, SGD, MGDA (204 bands); six-head small ResNet, SGD, MGDA (RGB); six-head small ResNet, SGD, MGDA-GN (204 bands); six-head small ResNet, SGD, MGDA-GN (RGB); six-head small ResNet, SGD, MGDA-LGN (204 bands); six-head small ResNet, SGD, MGDA-LGN (RGB); six-head small ResNet, SGD, MGDA-LN (204 bands); six-head small ResNet, SGD, MGDA-LN (RGB); six-head small ResNet, SGD, OSNMF-PGA (204 bands); six-head small ResNet, SGD, OSNMF-PGA (RGB); six-head small ResNet, SGD, SVD-PGA (204 bands); six-head small ResNet, SGD, SVD-PGA (RGB); six-head small ResNet, SGD, UPGrad (204 bands); six-head small ResNet, SGD, UPGrad (RGB); small ResNet + CBAM, attention pool (RGB); small ResNet + CBAM, mean pool (RGB); small ResNet + ECA, attention pool (RGB); small ResNet + ECA, mean pool (RGB); small ResNet, attention pool (RGB); small ResNet, mean pool (RGB).
+**Not finished yet (60 models; left out of every table and count):** CNN + CBAM, attention pool (RGB); CNN + CBAM, mean pool (RGB); CNN + ECA, attention pool (RGB); CNN + ECA, mean pool (RGB); CNN, attention pool (RGB); CNN, mean pool (RGB); six-head CNN, AdamW, LS (RGB); six-head CNN, AdamW, MGDA (RGB); six-head CNN, AdamW, MGDA-GN (RGB); six-head CNN, AdamW, MGDA-LGN (RGB); six-head CNN, AdamW, MGDA-LN (RGB); six-head CNN, AdamW, OSNMF-PGA (RGB); six-head CNN, AdamW, SVD-PGA (RGB); six-head CNN, AdamW, UPGrad (RGB); six-head CNN, SGD, LS (204 bands); six-head CNN, SGD, LS (RGB); six-head CNN, SGD, MGDA (204 bands); six-head CNN, SGD, MGDA (RGB); six-head CNN, SGD, MGDA-GN (204 bands); six-head CNN, SGD, MGDA-GN (RGB); six-head CNN, SGD, MGDA-LGN (204 bands); six-head CNN, SGD, MGDA-LGN (RGB); six-head CNN, SGD, MGDA-LN (204 bands); six-head CNN, SGD, MGDA-LN (RGB); six-head CNN, SGD, OSNMF-PGA (204 bands); six-head CNN, SGD, OSNMF-PGA (RGB); six-head CNN, SGD, SVD-PGA (204 bands); six-head CNN, SGD, SVD-PGA (RGB); six-head CNN, SGD, UPGrad (204 bands); six-head CNN, SGD, UPGrad (RGB); six-head small ResNet, AdamW, LS (RGB); six-head small ResNet, AdamW, MGDA (RGB); six-head small ResNet, AdamW, MGDA-GN (RGB); six-head small ResNet, AdamW, MGDA-LGN (RGB); six-head small ResNet, AdamW, MGDA-LN (RGB); six-head small ResNet, AdamW, OSNMF-PGA (RGB); six-head small ResNet, AdamW, SVD-PGA (RGB); six-head small ResNet, AdamW, UPGrad (RGB); six-head small ResNet, SGD, LS (204 bands); six-head small ResNet, SGD, LS (RGB); six-head small ResNet, SGD, MGDA (204 bands); six-head small ResNet, SGD, MGDA (RGB); six-head small ResNet, SGD, MGDA-GN (204 bands); six-head small ResNet, SGD, MGDA-GN (RGB); six-head small ResNet, SGD, MGDA-LGN (204 bands); six-head small ResNet, SGD, MGDA-LGN (RGB); six-head small ResNet, SGD, MGDA-LN (204 bands); six-head small ResNet, SGD, MGDA-LN (RGB); six-head small ResNet, SGD, OSNMF-PGA (204 bands); six-head small ResNet, SGD, OSNMF-PGA (RGB); six-head small ResNet, SGD, SVD-PGA (204 bands); six-head small ResNet, SGD, SVD-PGA (RGB); six-head small ResNet, SGD, UPGrad (204 bands); six-head small ResNet, SGD, UPGrad (RGB); small ResNet + CBAM, attention pool (RGB); small ResNet + CBAM, mean pool (RGB); small ResNet + ECA, attention pool (RGB); small ResNet + ECA, mean pool (RGB); small ResNet, attention pool (RGB); small ResNet, mean pool (RGB).
 
 ## Contents
 
@@ -40,6 +40,9 @@ Built by `make_results.py` from the saved predictions; the plan, fixed before th
 
 | # | comparison | rows | chance (1 in 20) | bal. acc. ✓ | bal. acc. ✗ | AUC ✓ | AUC ✗ |
 |---|---|---|---|---|---|---|---|
+| 1b | against the variety-only rule (pooled sets) | 48 | 2.4 | 0 | 29 | 3 | 8 |
+| 5a | each aggregator against LS, same network, optimizer and bands | 56 | 2.8 | 3 | 15 | 7 | 21 |
+| 6 | six-head LS (AdamW) against the single-task model, same network, attention pooling | 8 | 0.4 | 2 | 0 | 1 | 0 |
 
 ### Every marked comparison
 
@@ -386,7 +389,68 @@ Disease:
 
 MOO:
 
-No comparison is marked.
+| setting | # | A − B | bands | Δ bal. acc. [95% CI] | Δ AUC [95% CI] |
+|---|---|---|---|---|---|
+| Variety (4 classes), all 998 leaves | 5a | six-head CNN, AdamW, MGDA-GN − six-head CNN, AdamW, LS | 204 bands | -0.048 [-0.065, -0.033] ✗ | -0.015 [-0.019, -0.012] ✗ |
+| Variety (4 classes), all 998 leaves | 5a | six-head CNN, AdamW, MGDA-LN − six-head CNN, AdamW, LS | 204 bands | -0.035 [-0.048, -0.023] ✗ | -0.007 [-0.010, -0.004] ✗ |
+| Variety (4 classes), all 998 leaves | 5a | six-head CNN, AdamW, MGDA-LGN − six-head CNN, AdamW, LS | 204 bands | -0.017 [-0.030, -0.003] ✗ | -0.010 [-0.013, -0.007] ✗ |
+| Variety (4 classes), all 998 leaves | 5a | six-head CNN, AdamW, SVD-PGA − six-head CNN, AdamW, LS | 204 bands | -0.021 [-0.037, -0.006] ✗ | -0.018 [-0.025, -0.012] ✗ |
+| Variety (4 classes), all 998 leaves | 5a | six-head CNN, AdamW, OSNMF-PGA − six-head CNN, AdamW, LS | 204 bands | -0.016 [-0.030, -0.001] ✗ | -0.013 [-0.017, -0.009] ✗ |
+| Variety (4 classes), all 998 leaves | 5a | six-head small ResNet, AdamW, MGDA − six-head small ResNet, AdamW, LS | 204 bands | -0.030 [-0.044, -0.015] ✗ | -0.021 [-0.024, -0.018] ✗ |
+| Variety (4 classes), all 998 leaves | 5a | six-head small ResNet, AdamW, MGDA-GN − six-head small ResNet, AdamW, LS | 204 bands | -0.042 [-0.057, -0.029] ✗ | -0.031 [-0.035, -0.027] ✗ |
+| Variety (4 classes), all 998 leaves | 5a | six-head small ResNet, AdamW, MGDA-LN − six-head small ResNet, AdamW, LS | 204 bands | -0.040 [-0.053, -0.027] ✗ | -0.010 [-0.013, -0.006] ✗ |
+| Variety (4 classes), all 998 leaves | 5a | six-head small ResNet, AdamW, MGDA-LGN − six-head small ResNet, AdamW, LS | 204 bands | -0.027 [-0.040, -0.013] ✗ | -0.017 [-0.021, -0.013] ✗ |
+| Variety (4 classes), all 998 leaves | 5a | six-head small ResNet, AdamW, SVD-PGA − six-head small ResNet, AdamW, LS | 204 bands | -0.090 [-0.104, -0.076] ✗ | -0.025 [-0.030, -0.020] ✗ |
+| Variety (4 classes), all 998 leaves | 5a | six-head small ResNet, AdamW, OSNMF-PGA − six-head small ResNet, AdamW, LS | 204 bands | -0.022 [-0.035, -0.009] ✗ | -0.023 [-0.028, -0.019] ✗ |
+| Variety (4 classes), all 998 leaves | 6 | six-head small ResNet, AdamW, LS − small ResNet, attention pool | 204 bands | +0.011 [+0.002, +0.020] ✓ | +0.001 [-0.002, +0.003]  |
+| Leafroll, Baco + Chardonnay + Vidal (Cab Franc masked) | 5a | six-head CNN, AdamW, MGDA-LGN − six-head CNN, AdamW, LS | 204 bands | -0.027 [-0.048, -0.007]  | -0.021 [-0.031, -0.010] ✗ |
+| Leafroll, Baco + Chardonnay + Vidal (Cab Franc masked) | 5a | six-head small ResNet, AdamW, MGDA − six-head small ResNet, AdamW, LS | 204 bands | +0.024 [+0.006, +0.041]  | +0.023 [+0.013, +0.034] ✓ |
+| Leafroll, Baco + Chardonnay + Vidal (Cab Franc masked) | 5a | six-head small ResNet, AdamW, MGDA-GN − six-head small ResNet, AdamW, LS | 204 bands | +0.020 [+0.002, +0.038] ✓ | +0.040 [+0.031, +0.050] ✓ |
+| Leafroll, Baco + Chardonnay + Vidal (Cab Franc masked) | 5a | six-head small ResNet, AdamW, MGDA-LN − six-head small ResNet, AdamW, LS | 204 bands | +0.019 [+0.002, +0.035] ✓ | +0.040 [+0.031, +0.050] ✓ |
+| Leafroll, Baco + Chardonnay + Vidal (Cab Franc masked) | 5a | six-head small ResNet, AdamW, SVD-PGA − six-head small ResNet, AdamW, LS | 204 bands | +0.031 [+0.014, +0.047] ✓ | +0.040 [+0.031, +0.049] ✓ |
+| Leafroll, Baco + Chardonnay + Vidal (Cab Franc masked) | 5a | six-head small ResNet, AdamW, UPGrad − six-head small ResNet, AdamW, LS | 204 bands | +0.010 [-0.006, +0.026]  | +0.035 [+0.026, +0.043] ✓ |
+| Leafroll, Baco + Chardonnay + Vidal (Cab Franc masked) | 6 | six-head CNN, AdamW, LS − CNN, attention pool | 204 bands | +0.027 [+0.004, +0.047] ✓ | +0.052 [+0.032, +0.071] ✓ |
+| Leafroll, Baco + Chardonnay + Vidal (Cab Franc masked) | 1b | six-head CNN, AdamW, LS − variety-only rule | 204 bands | -0.054 [-0.071, -0.038] ✗ | +0.023 [+0.011, +0.036] ✓ |
+| Leafroll, Baco + Chardonnay + Vidal (Cab Franc masked) | 1b | six-head CNN, AdamW, MGDA − variety-only rule | 204 bands | -0.072 [-0.086, -0.058] ✗ | +0.012 [-0.000, +0.023]  |
+| Leafroll, Baco + Chardonnay + Vidal (Cab Franc masked) | 1b | six-head CNN, AdamW, MGDA-GN − variety-only rule | 204 bands | -0.055 [-0.068, -0.042] ✗ | +0.030 [+0.018, +0.042]  |
+| Leafroll, Baco + Chardonnay + Vidal (Cab Franc masked) | 1b | six-head CNN, AdamW, MGDA-LN − variety-only rule | 204 bands | -0.048 [-0.064, -0.032] ✗ | +0.017 [+0.004, +0.029]  |
+| Leafroll, Baco + Chardonnay + Vidal (Cab Franc masked) | 1b | six-head CNN, AdamW, MGDA-LGN − variety-only rule | 204 bands | -0.082 [-0.096, -0.067] ✗ | +0.003 [-0.010, +0.015]  |
+| Leafroll, Baco + Chardonnay + Vidal (Cab Franc masked) | 1b | six-head CNN, AdamW, SVD-PGA − variety-only rule | 204 bands | -0.047 [-0.063, -0.029] ✗ | +0.021 [+0.006, +0.035]  |
+| Leafroll, Baco + Chardonnay + Vidal (Cab Franc masked) | 1b | six-head CNN, AdamW, OSNMF-PGA − variety-only rule | 204 bands | -0.065 [-0.079, -0.050] ✗ | +0.019 [+0.007, +0.030]  |
+| Leafroll, Baco + Chardonnay + Vidal (Cab Franc masked) | 1b | six-head CNN, AdamW, UPGrad − variety-only rule | 204 bands | -0.058 [-0.071, -0.044] ✗ | +0.019 [+0.007, +0.031]  |
+| Leafroll, Baco + Chardonnay + Vidal (Cab Franc masked) | 1b | six-head small ResNet, AdamW, LS − variety-only rule | 204 bands | -0.066 [-0.074, -0.057] ✗ | -0.009 [-0.021, +0.003]  |
+| Leafroll, Baco + Chardonnay + Vidal (Cab Franc masked) | 1b | six-head small ResNet, AdamW, MGDA − variety-only rule | 204 bands | -0.041 [-0.056, -0.026] ✗ | +0.014 [+0.002, +0.026]  |
+| Leafroll, Baco + Chardonnay + Vidal (Cab Franc masked) | 1b | six-head small ResNet, AdamW, MGDA-GN − variety-only rule | 204 bands | -0.046 [-0.061, -0.030] ✗ | +0.032 [+0.020, +0.043] ✓ |
+| Leafroll, Baco + Chardonnay + Vidal (Cab Franc masked) | 1b | six-head small ResNet, AdamW, MGDA-LN − variety-only rule | 204 bands | -0.046 [-0.062, -0.031] ✗ | +0.031 [+0.018, +0.044]  |
+| Leafroll, Baco + Chardonnay + Vidal (Cab Franc masked) | 1b | six-head small ResNet, AdamW, MGDA-LGN − variety-only rule | 204 bands | -0.059 [-0.078, -0.039] ✗ | +0.013 [-0.003, +0.029]  |
+| Leafroll, Baco + Chardonnay + Vidal (Cab Franc masked) | 1b | six-head small ResNet, AdamW, SVD-PGA − variety-only rule | 204 bands | -0.035 [-0.051, -0.020] ✗ | +0.031 [+0.018, +0.043] ✓ |
+| Leafroll, Baco + Chardonnay + Vidal (Cab Franc masked) | 1b | six-head small ResNet, AdamW, OSNMF-PGA − variety-only rule | 204 bands | -0.058 [-0.065, -0.052] ✗ | +0.016 [+0.006, +0.026]  |
+| Leafroll, Baco + Chardonnay + Vidal (Cab Franc masked) | 1b | six-head small ResNet, AdamW, UPGrad − variety-only rule | 204 bands | -0.056 [-0.071, -0.041] ✗ | +0.026 [+0.013, +0.038]  |
+| Red blotch, all 998 leaves | 5a | six-head CNN, AdamW, OSNMF-PGA − six-head CNN, AdamW, LS | 204 bands | +0.010 [-0.005, +0.025]  | +0.013 [+0.006, +0.021] ✓ |
+| Red blotch, all 998 leaves | 5a | six-head small ResNet, AdamW, MGDA − six-head small ResNet, AdamW, LS | 204 bands | -0.006 [-0.021, +0.008]  | -0.008 [-0.015, -0.001] ✗ |
+| Red blotch, all 998 leaves | 5a | six-head small ResNet, AdamW, MGDA-GN − six-head small ResNet, AdamW, LS | 204 bands | -0.011 [-0.026, +0.003]  | -0.009 [-0.016, -0.003] ✗ |
+| Red blotch, all 998 leaves | 5a | six-head small ResNet, AdamW, MGDA-LN − six-head small ResNet, AdamW, LS | 204 bands | -0.019 [-0.034, -0.005] ✗ | -0.013 [-0.020, -0.006] ✗ |
+| Red blotch, all 998 leaves | 5a | six-head small ResNet, AdamW, OSNMF-PGA − six-head small ResNet, AdamW, LS | 204 bands | -0.027 [-0.044, -0.011] ✗ | -0.010 [-0.017, -0.004] ✗ |
+| Red blotch, all 998 leaves | 1b | six-head CNN, AdamW, LS − variety-only rule | 204 bands | -0.020 [-0.033, -0.006] ✗ | -0.010 [-0.020, -0.001] ✗ |
+| Red blotch, all 998 leaves | 1b | six-head CNN, AdamW, MGDA − variety-only rule | 204 bands | -0.022 [-0.034, -0.008] ✗ | -0.014 [-0.023, -0.004] ✗ |
+| Red blotch, all 998 leaves | 1b | six-head CNN, AdamW, MGDA-LN − variety-only rule | 204 bands | -0.013 [-0.024, -0.001] ✗ | +0.001 [-0.008, +0.010]  |
+| Red blotch, all 998 leaves | 1b | six-head small ResNet, AdamW, MGDA − variety-only rule | 204 bands | -0.017 [-0.030, -0.004] ✗ | -0.012 [-0.023, -0.002] ✗ |
+| Red blotch, all 998 leaves | 1b | six-head small ResNet, AdamW, MGDA-GN − variety-only rule | 204 bands | -0.022 [-0.033, -0.012] ✗ | -0.013 [-0.021, -0.005] ✗ |
+| Red blotch, all 998 leaves | 1b | six-head small ResNet, AdamW, MGDA-LN − variety-only rule | 204 bands | -0.030 [-0.042, -0.019] ✗ | -0.017 [-0.026, -0.008] ✗ |
+| Red blotch, all 998 leaves | 1b | six-head small ResNet, AdamW, OSNMF-PGA − variety-only rule | 204 bands | -0.038 [-0.053, -0.023] ✗ | -0.014 [-0.025, -0.005] ✗ |
+| Red blotch, all 998 leaves | 1b | six-head small ResNet, AdamW, UPGrad − variety-only rule | 204 bands | -0.011 [-0.025, +0.004]  | -0.009 [-0.017, -0.001] ✗ |
+| Red blotch, all 998 leaves, scored without Cab Franc | 5a | six-head CNN, AdamW, OSNMF-PGA − six-head CNN, AdamW, LS | 204 bands | +0.005 [-0.015, +0.024]  | +0.019 [+0.008, +0.030] ✓ |
+| Red blotch, all 998 leaves, scored without Cab Franc | 5a | six-head small ResNet, AdamW, MGDA − six-head small ResNet, AdamW, LS | 204 bands | +0.008 [-0.010, +0.026]  | -0.010 [-0.020, -0.000] ✗ |
+| Red blotch, all 998 leaves, scored without Cab Franc | 5a | six-head small ResNet, AdamW, MGDA-GN − six-head small ResNet, AdamW, LS | 204 bands | -0.037 [-0.054, -0.019] ✗ | -0.013 [-0.023, -0.003] ✗ |
+| Red blotch, all 998 leaves, scored without Cab Franc | 5a | six-head small ResNet, AdamW, MGDA-LN − six-head small ResNet, AdamW, LS | 204 bands | -0.033 [-0.050, -0.015] ✗ | -0.022 [-0.033, -0.012] ✗ |
+| Red blotch, all 998 leaves, scored without Cab Franc | 5a | six-head small ResNet, AdamW, OSNMF-PGA − six-head small ResNet, AdamW, LS | 204 bands | -0.034 [-0.054, -0.014]  | -0.014 [-0.024, -0.005] ✗ |
+| Red blotch, all 998 leaves, scored without Cab Franc | 5a | six-head small ResNet, AdamW, UPGrad − six-head small ResNet, AdamW, LS | 204 bands | -0.002 [-0.020, +0.015]  | -0.010 [-0.019, -0.002] ✗ |
+| Red blotch, all 998 leaves, scored without Cab Franc | 1b | six-head CNN, AdamW, LS − variety-only rule | 204 bands | -0.029 [-0.047, -0.013] ✗ | -0.005 [-0.018, +0.008]  |
+| Red blotch, all 998 leaves, scored without Cab Franc | 1b | six-head CNN, AdamW, MGDA-GN − variety-only rule | 204 bands | -0.022 [-0.043, -0.002] ✗ | -0.007 [-0.025, +0.009]  |
+| Red blotch, all 998 leaves, scored without Cab Franc | 1b | six-head CNN, AdamW, OSNMF-PGA − variety-only rule | 204 bands | -0.024 [-0.040, -0.008] ✗ | +0.014 [+0.000, +0.028]  |
+| Red blotch, all 998 leaves, scored without Cab Franc | 1b | six-head small ResNet, AdamW, MGDA-GN − variety-only rule | 204 bands | -0.046 [-0.059, -0.033] ✗ | -0.012 [-0.024, +0.001]  |
+| Red blotch, all 998 leaves, scored without Cab Franc | 1b | six-head small ResNet, AdamW, MGDA-LN − variety-only rule | 204 bands | -0.042 [-0.056, -0.028] ✗ | -0.020 [-0.035, -0.007] ✗ |
+| Red blotch, all 998 leaves, scored without Cab Franc | 1b | six-head small ResNet, AdamW, OSNMF-PGA − variety-only rule | 204 bands | -0.043 [-0.060, -0.026] ✗ | -0.013 [-0.027, +0.001]  |
 
 ## Variety
 
@@ -1643,14 +1707,14 @@ SGD learning rate chosen per method on 204 bands (seed 0, every fold, lowest mea
 | logistic regression | 0.885 [0.870, 0.900] | 0.985 [0.981, 0.988] | 0.675 [0.649, 0.702] | 0.864 [0.848, 0.880] |
 | CNN, attention pool | 0.885 [0.873, 0.897] | 0.986 [0.983, 0.988] | 0.903 [0.886, 0.919] | 0.986 [0.983, 0.990] |
 | small ResNet, attention pool | 0.895 [0.885, 0.905] | 0.984 [0.981, 0.987] | 0.904 [0.887, 0.920] | 0.988 [0.984, 0.991] |
-| six-head CNN, AdamW, LS | pending | pending | pending | pending |
-| six-head CNN, AdamW, MGDA | pending | pending | pending | pending |
-| six-head CNN, AdamW, MGDA-GN | pending | pending | pending | pending |
-| six-head CNN, AdamW, MGDA-LN | pending | pending | pending | pending |
-| six-head CNN, AdamW, MGDA-LGN | pending | pending | pending | pending |
-| six-head CNN, AdamW, SVD-PGA | pending | pending | pending | pending |
-| six-head CNN, AdamW, OSNMF-PGA | pending | pending | pending | pending |
-| six-head CNN, AdamW, UPGrad | pending | pending | pending | pending |
+| six-head CNN, AdamW, LS | 0.880 [0.868, 0.891] | 0.982 [0.980, 0.985] | pending | pending |
+| six-head CNN, AdamW, MGDA | 0.888 [0.873, 0.902] | 0.982 [0.978, 0.986] | pending | pending |
+| six-head CNN, AdamW, MGDA-GN | 0.832 [0.816, 0.848] | 0.967 [0.963, 0.971] | pending | pending |
+| six-head CNN, AdamW, MGDA-LN | 0.845 [0.831, 0.859] | 0.976 [0.972, 0.979] | pending | pending |
+| six-head CNN, AdamW, MGDA-LGN | 0.863 [0.847, 0.877] | 0.972 [0.968, 0.976] | pending | pending |
+| six-head CNN, AdamW, SVD-PGA | 0.859 [0.845, 0.873] | 0.964 [0.957, 0.971] | pending | pending |
+| six-head CNN, AdamW, OSNMF-PGA | 0.864 [0.851, 0.878] | 0.969 [0.965, 0.974] | pending | pending |
+| six-head CNN, AdamW, UPGrad | 0.897 [0.885, 0.908] | 0.983 [0.981, 0.986] | pending | pending |
 | six-head CNN, SGD, LS | pending | pending | pending | pending |
 | six-head CNN, SGD, MGDA | pending | pending | pending | pending |
 | six-head CNN, SGD, MGDA-GN | pending | pending | pending | pending |
@@ -1659,14 +1723,14 @@ SGD learning rate chosen per method on 204 bands (seed 0, every fold, lowest mea
 | six-head CNN, SGD, SVD-PGA | pending | pending | pending | pending |
 | six-head CNN, SGD, OSNMF-PGA | pending | pending | pending | pending |
 | six-head CNN, SGD, UPGrad | pending | pending | pending | pending |
-| six-head small ResNet, AdamW, LS | pending | pending | pending | pending |
-| six-head small ResNet, AdamW, MGDA | pending | pending | pending | pending |
-| six-head small ResNet, AdamW, MGDA-GN | pending | pending | pending | pending |
-| six-head small ResNet, AdamW, MGDA-LN | pending | pending | pending | pending |
-| six-head small ResNet, AdamW, MGDA-LGN | pending | pending | pending | pending |
-| six-head small ResNet, AdamW, SVD-PGA | pending | pending | pending | pending |
-| six-head small ResNet, AdamW, OSNMF-PGA | pending | pending | pending | pending |
-| six-head small ResNet, AdamW, UPGrad | pending | pending | pending | pending |
+| six-head small ResNet, AdamW, LS | 0.906 [0.895, 0.917] | 0.985 [0.982, 0.987] | pending | pending |
+| six-head small ResNet, AdamW, MGDA | 0.876 [0.862, 0.890] | 0.964 [0.959, 0.968] | pending | pending |
+| six-head small ResNet, AdamW, MGDA-GN | 0.864 [0.850, 0.878] | 0.954 [0.949, 0.959] | pending | pending |
+| six-head small ResNet, AdamW, MGDA-LN | 0.866 [0.853, 0.879] | 0.975 [0.971, 0.979] | pending | pending |
+| six-head small ResNet, AdamW, MGDA-LGN | 0.879 [0.864, 0.893] | 0.968 [0.963, 0.973] | pending | pending |
+| six-head small ResNet, AdamW, SVD-PGA | 0.816 [0.801, 0.831] | 0.960 [0.954, 0.965] | pending | pending |
+| six-head small ResNet, AdamW, OSNMF-PGA | 0.884 [0.872, 0.897] | 0.962 [0.956, 0.967] | pending | pending |
+| six-head small ResNet, AdamW, UPGrad | 0.907 [0.896, 0.918] | 0.982 [0.979, 0.985] | pending | pending |
 | six-head small ResNet, SGD, LS | pending | pending | pending | pending |
 | six-head small ResNet, SGD, MGDA | pending | pending | pending | pending |
 | six-head small ResNet, SGD, MGDA-GN | pending | pending | pending | pending |
@@ -1675,6 +1739,29 @@ SGD learning rate chosen per method on 204 bands (seed 0, every fold, lowest mea
 | six-head small ResNet, SGD, SVD-PGA | pending | pending | pending | pending |
 | six-head small ResNet, SGD, OSNMF-PGA | pending | pending | pending | pending |
 | six-head small ResNet, SGD, UPGrad | pending | pending | pending | pending |
+
+Comparisons (# column): **5a** each aggregator against LS, same network, optimizer and bands; **6** six-head LS (AdamW) against the single-task model, same network, attention pooling.
+
+| # | A − B | bands | bal. acc. A vs B | Δ [95% CI] | seeds A > B / A < B |  | AUC A vs B | Δ [95% CI] | seeds A > B / A < B |  |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 5a | six-head CNN, AdamW, MGDA − six-head CNN, AdamW, LS | 204 bands | 0.888 vs 0.880 | +0.008 [-0.007, +0.022] | 1 / 4 |  | 0.982 vs 0.982 | -0.000 [-0.003, +0.003] | 0 / 5 |  |
+| 5a | six-head CNN, AdamW, MGDA-GN − six-head CNN, AdamW, LS | 204 bands | 0.832 vs 0.880 | -0.048 [-0.065, -0.033] | 0 / 5 | ✗ | 0.967 vs 0.982 | -0.015 [-0.019, -0.012] | 0 / 5 | ✗ |
+| 5a | six-head CNN, AdamW, MGDA-LN − six-head CNN, AdamW, LS | 204 bands | 0.845 vs 0.880 | -0.035 [-0.048, -0.023] | 0 / 5 | ✗ | 0.976 vs 0.982 | -0.007 [-0.010, -0.004] | 0 / 5 | ✗ |
+| 5a | six-head CNN, AdamW, MGDA-LGN − six-head CNN, AdamW, LS | 204 bands | 0.863 vs 0.880 | -0.017 [-0.030, -0.003] | 0 / 5 | ✗ | 0.972 vs 0.982 | -0.010 [-0.013, -0.007] | 0 / 5 | ✗ |
+| 5a | six-head CNN, AdamW, SVD-PGA − six-head CNN, AdamW, LS | 204 bands | 0.859 vs 0.880 | -0.021 [-0.037, -0.006] | 0 / 5 | ✗ | 0.964 vs 0.982 | -0.018 [-0.025, -0.012] | 0 / 5 | ✗ |
+| 5a | six-head CNN, AdamW, OSNMF-PGA − six-head CNN, AdamW, LS | 204 bands | 0.864 vs 0.880 | -0.016 [-0.030, -0.001] | 0 / 5 | ✗ | 0.969 vs 0.982 | -0.013 [-0.017, -0.009] | 0 / 5 | ✗ |
+| 5a | six-head CNN, AdamW, UPGrad − six-head CNN, AdamW, LS | 204 bands | 0.897 vs 0.880 | +0.017 [+0.007, +0.027] | 2 / 3 |  | 0.983 vs 0.982 | +0.001 [-0.001, +0.003] | 4 / 1 |  |
+| 5a | six-head small ResNet, AdamW, MGDA − six-head small ResNet, AdamW, LS | 204 bands | 0.876 vs 0.906 | -0.030 [-0.044, -0.015] | 0 / 5 | ✗ | 0.964 vs 0.985 | -0.021 [-0.024, -0.018] | 0 / 5 | ✗ |
+| 5a | six-head small ResNet, AdamW, MGDA-GN − six-head small ResNet, AdamW, LS | 204 bands | 0.864 vs 0.906 | -0.042 [-0.057, -0.029] | 0 / 5 | ✗ | 0.954 vs 0.985 | -0.031 [-0.035, -0.027] | 0 / 5 | ✗ |
+| 5a | six-head small ResNet, AdamW, MGDA-LN − six-head small ResNet, AdamW, LS | 204 bands | 0.866 vs 0.906 | -0.040 [-0.053, -0.027] | 0 / 5 | ✗ | 0.975 vs 0.985 | -0.010 [-0.013, -0.006] | 0 / 5 | ✗ |
+| 5a | six-head small ResNet, AdamW, MGDA-LGN − six-head small ResNet, AdamW, LS | 204 bands | 0.879 vs 0.906 | -0.027 [-0.040, -0.013] | 0 / 5 | ✗ | 0.968 vs 0.985 | -0.017 [-0.021, -0.013] | 0 / 5 | ✗ |
+| 5a | six-head small ResNet, AdamW, SVD-PGA − six-head small ResNet, AdamW, LS | 204 bands | 0.816 vs 0.906 | -0.090 [-0.104, -0.076] | 0 / 5 | ✗ | 0.960 vs 0.985 | -0.025 [-0.030, -0.020] | 0 / 5 | ✗ |
+| 5a | six-head small ResNet, AdamW, OSNMF-PGA − six-head small ResNet, AdamW, LS | 204 bands | 0.884 vs 0.906 | -0.022 [-0.035, -0.009] | 0 / 5 | ✗ | 0.962 vs 0.985 | -0.023 [-0.028, -0.019] | 0 / 5 | ✗ |
+| 5a | six-head small ResNet, AdamW, UPGrad − six-head small ResNet, AdamW, LS | 204 bands | 0.907 vs 0.906 | +0.001 [-0.009, +0.010] | 2 / 3 |  | 0.982 vs 0.985 | -0.003 [-0.005, -0.001] | 2 / 3 |  |
+| 6 | six-head CNN, AdamW, LS − CNN, attention pool | 204 bands | 0.880 vs 0.885 | -0.005 [-0.013, +0.003] | 3 / 2 |  | 0.982 vs 0.986 | -0.003 [-0.005, -0.002] | 3 / 2 |  |
+| 6 | six-head small ResNet, AdamW, LS − small ResNet, attention pool | 204 bands | 0.906 vs 0.895 | +0.011 [+0.002, +0.020] | 4 / 1 | ✓ | 0.985 vs 0.984 | +0.001 [-0.002, +0.003] | 3 / 2 |  |
+
+Marked, of 16 comparisons: balanced accuracy 1 ✓ and 11 ✗; AUC 0 ✓ and 11 ✗. Chance alone would put about 0.8 intervals per score off 0 (fewer once the seeds must agree).
 
 ### Leafroll, Baco + Chardonnay + Vidal (Cab Franc masked)
 
@@ -1684,14 +1771,14 @@ SGD learning rate chosen per method on 204 bands (seed 0, every fold, lowest mea
 | variety-only rule | 0.676 [0.676, 0.676] | 0.652 [0.652, 0.652] | 0.676 [0.676, 0.676] | 0.652 [0.652, 0.652] |
 | CNN, attention pool | 0.595 [0.576, 0.616] | 0.624 [0.603, 0.644] | 0.615 [0.590, 0.638] | 0.614 [0.589, 0.639] |
 | small ResNet, attention pool | 0.611 [0.590, 0.635] | 0.661 [0.640, 0.682] | 0.630 [0.606, 0.652] | 0.633 [0.609, 0.656] |
-| six-head CNN, AdamW, LS | pending | pending | pending | pending |
-| six-head CNN, AdamW, MGDA | pending | pending | pending | pending |
-| six-head CNN, AdamW, MGDA-GN | pending | pending | pending | pending |
-| six-head CNN, AdamW, MGDA-LN | pending | pending | pending | pending |
-| six-head CNN, AdamW, MGDA-LGN | pending | pending | pending | pending |
-| six-head CNN, AdamW, SVD-PGA | pending | pending | pending | pending |
-| six-head CNN, AdamW, OSNMF-PGA | pending | pending | pending | pending |
-| six-head CNN, AdamW, UPGrad | pending | pending | pending | pending |
+| six-head CNN, AdamW, LS | 0.622 [0.606, 0.639] | 0.675 [0.663, 0.688] | pending | pending |
+| six-head CNN, AdamW, MGDA | 0.604 [0.590, 0.618] | 0.664 [0.652, 0.675] | pending | pending |
+| six-head CNN, AdamW, MGDA-GN | 0.621 [0.609, 0.634] | 0.682 [0.670, 0.694] | pending | pending |
+| six-head CNN, AdamW, MGDA-LN | 0.628 [0.613, 0.644] | 0.669 [0.656, 0.681] | pending | pending |
+| six-head CNN, AdamW, MGDA-LGN | 0.595 [0.581, 0.610] | 0.655 [0.642, 0.667] | pending | pending |
+| six-head CNN, AdamW, SVD-PGA | 0.630 [0.613, 0.647] | 0.673 [0.658, 0.687] | pending | pending |
+| six-head CNN, AdamW, OSNMF-PGA | 0.611 [0.597, 0.626] | 0.671 [0.659, 0.682] | pending | pending |
+| six-head CNN, AdamW, UPGrad | 0.618 [0.605, 0.632] | 0.671 [0.659, 0.683] | pending | pending |
 | six-head CNN, SGD, LS | pending | pending | pending | pending |
 | six-head CNN, SGD, MGDA | pending | pending | pending | pending |
 | six-head CNN, SGD, MGDA-GN | pending | pending | pending | pending |
@@ -1700,14 +1787,14 @@ SGD learning rate chosen per method on 204 bands (seed 0, every fold, lowest mea
 | six-head CNN, SGD, SVD-PGA | pending | pending | pending | pending |
 | six-head CNN, SGD, OSNMF-PGA | pending | pending | pending | pending |
 | six-head CNN, SGD, UPGrad | pending | pending | pending | pending |
-| six-head small ResNet, AdamW, LS | pending | pending | pending | pending |
-| six-head small ResNet, AdamW, MGDA | pending | pending | pending | pending |
-| six-head small ResNet, AdamW, MGDA-GN | pending | pending | pending | pending |
-| six-head small ResNet, AdamW, MGDA-LN | pending | pending | pending | pending |
-| six-head small ResNet, AdamW, MGDA-LGN | pending | pending | pending | pending |
-| six-head small ResNet, AdamW, SVD-PGA | pending | pending | pending | pending |
-| six-head small ResNet, AdamW, OSNMF-PGA | pending | pending | pending | pending |
-| six-head small ResNet, AdamW, UPGrad | pending | pending | pending | pending |
+| six-head small ResNet, AdamW, LS | 0.611 [0.603, 0.619] | 0.643 [0.631, 0.655] | pending | pending |
+| six-head small ResNet, AdamW, MGDA | 0.635 [0.620, 0.650] | 0.666 [0.654, 0.678] | pending | pending |
+| six-head small ResNet, AdamW, MGDA-GN | 0.630 [0.615, 0.646] | 0.683 [0.672, 0.695] | pending | pending |
+| six-head small ResNet, AdamW, MGDA-LN | 0.630 [0.614, 0.645] | 0.683 [0.670, 0.696] | pending | pending |
+| six-head small ResNet, AdamW, MGDA-LGN | 0.617 [0.598, 0.637] | 0.665 [0.649, 0.681] | pending | pending |
+| six-head small ResNet, AdamW, SVD-PGA | 0.641 [0.625, 0.656] | 0.683 [0.670, 0.695] | pending | pending |
+| six-head small ResNet, AdamW, OSNMF-PGA | 0.618 [0.611, 0.624] | 0.668 [0.658, 0.678] | pending | pending |
+| six-head small ResNet, AdamW, UPGrad | 0.620 [0.605, 0.635] | 0.678 [0.665, 0.690] | pending | pending |
 | six-head small ResNet, SGD, LS | pending | pending | pending | pending |
 | six-head small ResNet, SGD, MGDA | pending | pending | pending | pending |
 | six-head small ResNet, SGD, MGDA-GN | pending | pending | pending | pending |
@@ -1716,6 +1803,45 @@ SGD learning rate chosen per method on 204 bands (seed 0, every fold, lowest mea
 | six-head small ResNet, SGD, SVD-PGA | pending | pending | pending | pending |
 | six-head small ResNet, SGD, OSNMF-PGA | pending | pending | pending | pending |
 | six-head small ResNet, SGD, UPGrad | pending | pending | pending | pending |
+
+Comparisons (# column): **1b** against the variety-only rule (pooled sets); **5a** each aggregator against LS, same network, optimizer and bands; **6** six-head LS (AdamW) against the single-task model, same network, attention pooling.
+
+| # | A − B | bands | bal. acc. A vs B | Δ [95% CI] | seeds A > B / A < B |  | AUC A vs B | Δ [95% CI] | seeds A > B / A < B |  |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 5a | six-head CNN, AdamW, MGDA − six-head CNN, AdamW, LS | 204 bands | 0.604 vs 0.622 | -0.017 [-0.034, -0.001] | 2 / 3 |  | 0.664 vs 0.675 | -0.012 [-0.021, -0.002] | 2 / 3 |  |
+| 5a | six-head CNN, AdamW, MGDA-GN − six-head CNN, AdamW, LS | 204 bands | 0.621 vs 0.622 | -0.000 [-0.017, +0.017] | 3 / 2 |  | 0.682 vs 0.675 | +0.007 [-0.004, +0.017] | 3 / 2 |  |
+| 5a | six-head CNN, AdamW, MGDA-LN − six-head CNN, AdamW, LS | 204 bands | 0.628 vs 0.622 | +0.007 [-0.013, +0.027] | 3 / 2 |  | 0.669 vs 0.675 | -0.006 [-0.018, +0.005] | 1 / 4 |  |
+| 5a | six-head CNN, AdamW, MGDA-LGN − six-head CNN, AdamW, LS | 204 bands | 0.595 vs 0.622 | -0.027 [-0.048, -0.007] | 2 / 3 |  | 0.655 vs 0.675 | -0.021 [-0.031, -0.010] | 0 / 5 | ✗ |
+| 5a | six-head CNN, AdamW, SVD-PGA − six-head CNN, AdamW, LS | 204 bands | 0.630 vs 0.622 | +0.008 [-0.009, +0.026] | 2 / 3 |  | 0.673 vs 0.675 | -0.003 [-0.013, +0.008] | 2 / 3 |  |
+| 5a | six-head CNN, AdamW, OSNMF-PGA − six-head CNN, AdamW, LS | 204 bands | 0.611 vs 0.622 | -0.011 [-0.028, +0.005] | 3 / 2 |  | 0.671 vs 0.675 | -0.005 [-0.014, +0.004] | 1 / 4 |  |
+| 5a | six-head CNN, AdamW, UPGrad − six-head CNN, AdamW, LS | 204 bands | 0.618 vs 0.622 | -0.003 [-0.017, +0.010] | 3 / 2 |  | 0.671 vs 0.675 | -0.005 [-0.012, +0.003] | 1 / 4 |  |
+| 5a | six-head small ResNet, AdamW, MGDA − six-head small ResNet, AdamW, LS | 204 bands | 0.635 vs 0.611 | +0.024 [+0.006, +0.041] | 3 / 2 |  | 0.666 vs 0.643 | +0.023 [+0.013, +0.034] | 4 / 1 | ✓ |
+| 5a | six-head small ResNet, AdamW, MGDA-GN − six-head small ResNet, AdamW, LS | 204 bands | 0.630 vs 0.611 | +0.020 [+0.002, +0.038] | 4 / 1 | ✓ | 0.683 vs 0.643 | +0.040 [+0.031, +0.050] | 5 / 0 | ✓ |
+| 5a | six-head small ResNet, AdamW, MGDA-LN − six-head small ResNet, AdamW, LS | 204 bands | 0.630 vs 0.611 | +0.019 [+0.002, +0.035] | 4 / 1 | ✓ | 0.683 vs 0.643 | +0.040 [+0.031, +0.050] | 4 / 1 | ✓ |
+| 5a | six-head small ResNet, AdamW, MGDA-LGN − six-head small ResNet, AdamW, LS | 204 bands | 0.617 vs 0.611 | +0.006 [-0.012, +0.026] | 4 / 1 |  | 0.665 vs 0.643 | +0.022 [+0.009, +0.033] | 3 / 2 |  |
+| 5a | six-head small ResNet, AdamW, SVD-PGA − six-head small ResNet, AdamW, LS | 204 bands | 0.641 vs 0.611 | +0.031 [+0.014, +0.047] | 5 / 0 | ✓ | 0.683 vs 0.643 | +0.040 [+0.031, +0.049] | 5 / 0 | ✓ |
+| 5a | six-head small ResNet, AdamW, OSNMF-PGA − six-head small ResNet, AdamW, LS | 204 bands | 0.618 vs 0.611 | +0.007 [-0.003, +0.017] | 5 / 0 |  | 0.668 vs 0.643 | +0.025 [+0.016, +0.034] | 3 / 2 |  |
+| 5a | six-head small ResNet, AdamW, UPGrad − six-head small ResNet, AdamW, LS | 204 bands | 0.620 vs 0.611 | +0.010 [-0.006, +0.026] | 4 / 1 |  | 0.678 vs 0.643 | +0.035 [+0.026, +0.043] | 4 / 1 | ✓ |
+| 6 | six-head CNN, AdamW, LS − CNN, attention pool | 204 bands | 0.622 vs 0.595 | +0.027 [+0.004, +0.047] | 5 / 0 | ✓ | 0.675 vs 0.624 | +0.052 [+0.032, +0.071] | 5 / 0 | ✓ |
+| 6 | six-head small ResNet, AdamW, LS − small ResNet, attention pool | 204 bands | 0.611 vs 0.611 | -0.001 [-0.024, +0.021] | 2 / 3 |  | 0.643 vs 0.661 | -0.018 [-0.036, +0.001] | 2 / 3 |  |
+| 1b | six-head CNN, AdamW, LS − variety-only rule | 204 bands | 0.622 vs 0.676 | -0.054 [-0.071, -0.038] | 0 / 5 | ✗ | 0.675 vs 0.652 | +0.023 [+0.011, +0.036] | 5 / 0 | ✓ |
+| 1b | six-head CNN, AdamW, MGDA − variety-only rule | 204 bands | 0.604 vs 0.676 | -0.072 [-0.086, -0.058] | 0 / 5 | ✗ | 0.664 vs 0.652 | +0.012 [-0.000, +0.023] | 3 / 2 |  |
+| 1b | six-head CNN, AdamW, MGDA-GN − variety-only rule | 204 bands | 0.621 vs 0.676 | -0.055 [-0.068, -0.042] | 0 / 5 | ✗ | 0.682 vs 0.652 | +0.030 [+0.018, +0.042] | 3 / 2 |  |
+| 1b | six-head CNN, AdamW, MGDA-LN − variety-only rule | 204 bands | 0.628 vs 0.676 | -0.048 [-0.064, -0.032] | 0 / 5 | ✗ | 0.669 vs 0.652 | +0.017 [+0.004, +0.029] | 2 / 3 |  |
+| 1b | six-head CNN, AdamW, MGDA-LGN − variety-only rule | 204 bands | 0.595 vs 0.676 | -0.082 [-0.096, -0.067] | 0 / 5 | ✗ | 0.655 vs 0.652 | +0.003 [-0.010, +0.015] | 0 / 5 |  |
+| 1b | six-head CNN, AdamW, SVD-PGA − variety-only rule | 204 bands | 0.630 vs 0.676 | -0.047 [-0.063, -0.029] | 0 / 5 | ✗ | 0.673 vs 0.652 | +0.021 [+0.006, +0.035] | 3 / 2 |  |
+| 1b | six-head CNN, AdamW, OSNMF-PGA − variety-only rule | 204 bands | 0.611 vs 0.676 | -0.065 [-0.079, -0.050] | 0 / 5 | ✗ | 0.671 vs 0.652 | +0.019 [+0.007, +0.030] | 2 / 3 |  |
+| 1b | six-head CNN, AdamW, UPGrad − variety-only rule | 204 bands | 0.618 vs 0.676 | -0.058 [-0.071, -0.044] | 0 / 5 | ✗ | 0.671 vs 0.652 | +0.019 [+0.007, +0.031] | 3 / 2 |  |
+| 1b | six-head small ResNet, AdamW, LS − variety-only rule | 204 bands | 0.611 vs 0.676 | -0.066 [-0.074, -0.057] | 0 / 5 | ✗ | 0.643 vs 0.652 | -0.009 [-0.021, +0.003] | 0 / 5 |  |
+| 1b | six-head small ResNet, AdamW, MGDA − variety-only rule | 204 bands | 0.635 vs 0.676 | -0.041 [-0.056, -0.026] | 0 / 5 | ✗ | 0.666 vs 0.652 | +0.014 [+0.002, +0.026] | 3 / 2 |  |
+| 1b | six-head small ResNet, AdamW, MGDA-GN − variety-only rule | 204 bands | 0.630 vs 0.676 | -0.046 [-0.061, -0.030] | 0 / 5 | ✗ | 0.683 vs 0.652 | +0.032 [+0.020, +0.043] | 5 / 0 | ✓ |
+| 1b | six-head small ResNet, AdamW, MGDA-LN − variety-only rule | 204 bands | 0.630 vs 0.676 | -0.046 [-0.062, -0.031] | 0 / 5 | ✗ | 0.683 vs 0.652 | +0.031 [+0.018, +0.044] | 3 / 2 |  |
+| 1b | six-head small ResNet, AdamW, MGDA-LGN − variety-only rule | 204 bands | 0.617 vs 0.676 | -0.059 [-0.078, -0.039] | 0 / 5 | ✗ | 0.665 vs 0.652 | +0.013 [-0.003, +0.029] | 1 / 4 |  |
+| 1b | six-head small ResNet, AdamW, SVD-PGA − variety-only rule | 204 bands | 0.641 vs 0.676 | -0.035 [-0.051, -0.020] | 0 / 5 | ✗ | 0.683 vs 0.652 | +0.031 [+0.018, +0.043] | 4 / 1 | ✓ |
+| 1b | six-head small ResNet, AdamW, OSNMF-PGA − variety-only rule | 204 bands | 0.618 vs 0.676 | -0.058 [-0.065, -0.052] | 0 / 5 | ✗ | 0.668 vs 0.652 | +0.016 [+0.006, +0.026] | 2 / 3 |  |
+| 1b | six-head small ResNet, AdamW, UPGrad − variety-only rule | 204 bands | 0.620 vs 0.676 | -0.056 [-0.071, -0.041] | 0 / 5 | ✗ | 0.678 vs 0.652 | +0.026 [+0.013, +0.038] | 3 / 2 |  |
+
+Marked, of 32 comparisons: balanced accuracy 4 ✓ and 16 ✗; AUC 9 ✓ and 1 ✗. Chance alone would put about 1.6 intervals per score off 0 (fewer once the seeds must agree).
 
 ### Red blotch, all 998 leaves
 
@@ -1725,14 +1851,14 @@ SGD learning rate chosen per method on 204 bands (seed 0, every fold, lowest mea
 | variety-only rule | 0.706 [0.706, 0.706] | 0.764 [0.764, 0.764] | 0.706 [0.706, 0.706] | 0.764 [0.764, 0.764] |
 | CNN, attention pool | 0.677 [0.660, 0.694] | 0.748 [0.732, 0.763] | 0.669 [0.650, 0.688] | 0.747 [0.732, 0.762] |
 | small ResNet, attention pool | 0.686 [0.667, 0.704] | 0.752 [0.737, 0.767] | 0.671 [0.653, 0.690] | 0.744 [0.730, 0.759] |
-| six-head CNN, AdamW, LS | pending | pending | pending | pending |
-| six-head CNN, AdamW, MGDA | pending | pending | pending | pending |
-| six-head CNN, AdamW, MGDA-GN | pending | pending | pending | pending |
-| six-head CNN, AdamW, MGDA-LN | pending | pending | pending | pending |
-| six-head CNN, AdamW, MGDA-LGN | pending | pending | pending | pending |
-| six-head CNN, AdamW, SVD-PGA | pending | pending | pending | pending |
-| six-head CNN, AdamW, OSNMF-PGA | pending | pending | pending | pending |
-| six-head CNN, AdamW, UPGrad | pending | pending | pending | pending |
+| six-head CNN, AdamW, LS | 0.686 [0.672, 0.700] | 0.754 [0.744, 0.763] | pending | pending |
+| six-head CNN, AdamW, MGDA | 0.684 [0.672, 0.698] | 0.750 [0.741, 0.760] | pending | pending |
+| six-head CNN, AdamW, MGDA-GN | 0.691 [0.673, 0.707] | 0.755 [0.744, 0.766] | pending | pending |
+| six-head CNN, AdamW, MGDA-LN | 0.693 [0.682, 0.705] | 0.765 [0.756, 0.775] | pending | pending |
+| six-head CNN, AdamW, MGDA-LGN | 0.697 [0.683, 0.711] | 0.758 [0.748, 0.767] | pending | pending |
+| six-head CNN, AdamW, SVD-PGA | 0.703 [0.690, 0.717] | 0.769 [0.759, 0.779] | pending | pending |
+| six-head CNN, AdamW, OSNMF-PGA | 0.695 [0.683, 0.707] | 0.767 [0.758, 0.776] | pending | pending |
+| six-head CNN, AdamW, UPGrad | 0.709 [0.694, 0.722] | 0.761 [0.752, 0.769] | pending | pending |
 | six-head CNN, SGD, LS | pending | pending | pending | pending |
 | six-head CNN, SGD, MGDA | pending | pending | pending | pending |
 | six-head CNN, SGD, MGDA-GN | pending | pending | pending | pending |
@@ -1741,14 +1867,14 @@ SGD learning rate chosen per method on 204 bands (seed 0, every fold, lowest mea
 | six-head CNN, SGD, SVD-PGA | pending | pending | pending | pending |
 | six-head CNN, SGD, OSNMF-PGA | pending | pending | pending | pending |
 | six-head CNN, SGD, UPGrad | pending | pending | pending | pending |
-| six-head small ResNet, AdamW, LS | pending | pending | pending | pending |
-| six-head small ResNet, AdamW, MGDA | pending | pending | pending | pending |
-| six-head small ResNet, AdamW, MGDA-GN | pending | pending | pending | pending |
-| six-head small ResNet, AdamW, MGDA-LN | pending | pending | pending | pending |
-| six-head small ResNet, AdamW, MGDA-LGN | pending | pending | pending | pending |
-| six-head small ResNet, AdamW, SVD-PGA | pending | pending | pending | pending |
-| six-head small ResNet, AdamW, OSNMF-PGA | pending | pending | pending | pending |
-| six-head small ResNet, AdamW, UPGrad | pending | pending | pending | pending |
+| six-head small ResNet, AdamW, LS | 0.695 [0.683, 0.708] | 0.760 [0.752, 0.768] | pending | pending |
+| six-head small ResNet, AdamW, MGDA | 0.689 [0.676, 0.702] | 0.752 [0.742, 0.762] | pending | pending |
+| six-head small ResNet, AdamW, MGDA-GN | 0.683 [0.673, 0.694] | 0.751 [0.743, 0.759] | pending | pending |
+| six-head small ResNet, AdamW, MGDA-LN | 0.676 [0.664, 0.687] | 0.748 [0.738, 0.757] | pending | pending |
+| six-head small ResNet, AdamW, MGDA-LGN | 0.695 [0.681, 0.710] | 0.762 [0.752, 0.772] | pending | pending |
+| six-head small ResNet, AdamW, SVD-PGA | 0.695 [0.681, 0.708] | 0.758 [0.749, 0.768] | pending | pending |
+| six-head small ResNet, AdamW, OSNMF-PGA | 0.668 [0.653, 0.683] | 0.750 [0.740, 0.759] | pending | pending |
+| six-head small ResNet, AdamW, UPGrad | 0.695 [0.681, 0.710] | 0.756 [0.748, 0.764] | pending | pending |
 | six-head small ResNet, SGD, LS | pending | pending | pending | pending |
 | six-head small ResNet, SGD, MGDA | pending | pending | pending | pending |
 | six-head small ResNet, SGD, MGDA-GN | pending | pending | pending | pending |
@@ -1757,6 +1883,45 @@ SGD learning rate chosen per method on 204 bands (seed 0, every fold, lowest mea
 | six-head small ResNet, SGD, SVD-PGA | pending | pending | pending | pending |
 | six-head small ResNet, SGD, OSNMF-PGA | pending | pending | pending | pending |
 | six-head small ResNet, SGD, UPGrad | pending | pending | pending | pending |
+
+Comparisons (# column): **1b** against the variety-only rule (pooled sets); **5a** each aggregator against LS, same network, optimizer and bands; **6** six-head LS (AdamW) against the single-task model, same network, attention pooling.
+
+| # | A − B | bands | bal. acc. A vs B | Δ [95% CI] | seeds A > B / A < B |  | AUC A vs B | Δ [95% CI] | seeds A > B / A < B |  |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 5a | six-head CNN, AdamW, MGDA − six-head CNN, AdamW, LS | 204 bands | 0.684 vs 0.686 | -0.001 [-0.017, +0.014] | 2 / 3 |  | 0.750 vs 0.754 | -0.004 [-0.012, +0.004] | 1 / 4 |  |
+| 5a | six-head CNN, AdamW, MGDA-GN − six-head CNN, AdamW, LS | 204 bands | 0.691 vs 0.686 | +0.005 [-0.012, +0.022] | 0 / 5 |  | 0.755 vs 0.754 | +0.001 [-0.007, +0.009] | 0 / 5 |  |
+| 5a | six-head CNN, AdamW, MGDA-LN − six-head CNN, AdamW, LS | 204 bands | 0.693 vs 0.686 | +0.007 [-0.008, +0.022] | 2 / 3 |  | 0.765 vs 0.754 | +0.011 [+0.005, +0.018] | 2 / 3 |  |
+| 5a | six-head CNN, AdamW, MGDA-LGN − six-head CNN, AdamW, LS | 204 bands | 0.697 vs 0.686 | +0.011 [-0.004, +0.026] | 1 / 4 |  | 0.758 vs 0.754 | +0.004 [-0.004, +0.011] | 2 / 3 |  |
+| 5a | six-head CNN, AdamW, SVD-PGA − six-head CNN, AdamW, LS | 204 bands | 0.703 vs 0.686 | +0.018 [+0.003, +0.032] | 2 / 3 |  | 0.769 vs 0.754 | +0.015 [+0.008, +0.023] | 2 / 3 |  |
+| 5a | six-head CNN, AdamW, OSNMF-PGA − six-head CNN, AdamW, LS | 204 bands | 0.695 vs 0.686 | +0.010 [-0.005, +0.025] | 3 / 2 |  | 0.767 vs 0.754 | +0.013 [+0.006, +0.021] | 4 / 1 | ✓ |
+| 5a | six-head CNN, AdamW, UPGrad − six-head CNN, AdamW, LS | 204 bands | 0.709 vs 0.686 | +0.023 [+0.009, +0.038] | 3 / 2 |  | 0.761 vs 0.754 | +0.007 [+0.001, +0.012] | 3 / 2 |  |
+| 5a | six-head small ResNet, AdamW, MGDA − six-head small ResNet, AdamW, LS | 204 bands | 0.689 vs 0.695 | -0.006 [-0.021, +0.008] | 1 / 4 |  | 0.752 vs 0.760 | -0.008 [-0.015, -0.001] | 0 / 5 | ✗ |
+| 5a | six-head small ResNet, AdamW, MGDA-GN − six-head small ResNet, AdamW, LS | 204 bands | 0.683 vs 0.695 | -0.011 [-0.026, +0.003] | 1 / 4 |  | 0.751 vs 0.760 | -0.009 [-0.016, -0.003] | 1 / 4 | ✗ |
+| 5a | six-head small ResNet, AdamW, MGDA-LN − six-head small ResNet, AdamW, LS | 204 bands | 0.676 vs 0.695 | -0.019 [-0.034, -0.005] | 1 / 4 | ✗ | 0.748 vs 0.760 | -0.013 [-0.020, -0.006] | 0 / 5 | ✗ |
+| 5a | six-head small ResNet, AdamW, MGDA-LGN − six-head small ResNet, AdamW, LS | 204 bands | 0.695 vs 0.695 | -0.000 [-0.015, +0.014] | 2 / 3 |  | 0.762 vs 0.760 | +0.002 [-0.005, +0.009] | 1 / 4 |  |
+| 5a | six-head small ResNet, AdamW, SVD-PGA − six-head small ResNet, AdamW, LS | 204 bands | 0.695 vs 0.695 | -0.000 [-0.016, +0.015] | 2 / 3 |  | 0.758 vs 0.760 | -0.002 [-0.009, +0.006] | 3 / 2 |  |
+| 5a | six-head small ResNet, AdamW, OSNMF-PGA − six-head small ResNet, AdamW, LS | 204 bands | 0.668 vs 0.695 | -0.027 [-0.044, -0.011] | 1 / 4 | ✗ | 0.750 vs 0.760 | -0.010 [-0.017, -0.004] | 1 / 4 | ✗ |
+| 5a | six-head small ResNet, AdamW, UPGrad − six-head small ResNet, AdamW, LS | 204 bands | 0.695 vs 0.695 | +0.000 [-0.014, +0.014] | 2 / 3 |  | 0.756 vs 0.760 | -0.005 [-0.010, +0.001] | 2 / 3 |  |
+| 6 | six-head CNN, AdamW, LS − CNN, attention pool | 204 bands | 0.686 vs 0.677 | +0.008 [-0.011, +0.027] | 5 / 0 |  | 0.754 vs 0.748 | +0.006 [-0.006, +0.019] | 5 / 0 |  |
+| 6 | six-head small ResNet, AdamW, LS − small ResNet, attention pool | 204 bands | 0.695 vs 0.686 | +0.009 [-0.010, +0.029] | 4 / 1 |  | 0.760 vs 0.752 | +0.008 [-0.003, +0.021] | 5 / 0 |  |
+| 1b | six-head CNN, AdamW, LS − variety-only rule | 204 bands | 0.686 vs 0.706 | -0.020 [-0.033, -0.006] | 0 / 5 | ✗ | 0.754 vs 0.764 | -0.010 [-0.020, -0.001] | 0 / 5 | ✗ |
+| 1b | six-head CNN, AdamW, MGDA − variety-only rule | 204 bands | 0.684 vs 0.706 | -0.022 [-0.034, -0.008] | 0 / 5 | ✗ | 0.750 vs 0.764 | -0.014 [-0.023, -0.004] | 0 / 5 | ✗ |
+| 1b | six-head CNN, AdamW, MGDA-GN − variety-only rule | 204 bands | 0.691 vs 0.706 | -0.015 [-0.033, +0.001] | 0 / 5 |  | 0.755 vs 0.764 | -0.009 [-0.021, +0.001] | 0 / 5 |  |
+| 1b | six-head CNN, AdamW, MGDA-LN − variety-only rule | 204 bands | 0.693 vs 0.706 | -0.013 [-0.024, -0.001] | 0 / 5 | ✗ | 0.765 vs 0.764 | +0.001 [-0.008, +0.010] | 0 / 5 |  |
+| 1b | six-head CNN, AdamW, MGDA-LGN − variety-only rule | 204 bands | 0.697 vs 0.706 | -0.009 [-0.023, +0.005] | 0 / 5 |  | 0.758 vs 0.764 | -0.006 [-0.016, +0.003] | 0 / 5 |  |
+| 1b | six-head CNN, AdamW, SVD-PGA − variety-only rule | 204 bands | 0.703 vs 0.706 | -0.003 [-0.016, +0.011] | 0 / 5 |  | 0.769 vs 0.764 | +0.005 [-0.005, +0.015] | 1 / 4 |  |
+| 1b | six-head CNN, AdamW, OSNMF-PGA − variety-only rule | 204 bands | 0.695 vs 0.706 | -0.010 [-0.022, +0.001] | 1 / 4 |  | 0.767 vs 0.764 | +0.003 [-0.007, +0.012] | 1 / 4 |  |
+| 1b | six-head CNN, AdamW, UPGrad − variety-only rule | 204 bands | 0.709 vs 0.706 | +0.003 [-0.011, +0.016] | 0 / 5 |  | 0.761 vs 0.764 | -0.003 [-0.012, +0.004] | 0 / 5 |  |
+| 1b | six-head small ResNet, AdamW, LS − variety-only rule | 204 bands | 0.695 vs 0.706 | -0.011 [-0.023, +0.002] | 0 / 5 |  | 0.760 vs 0.764 | -0.004 [-0.012, +0.004] | 0 / 5 |  |
+| 1b | six-head small ResNet, AdamW, MGDA − variety-only rule | 204 bands | 0.689 vs 0.706 | -0.017 [-0.030, -0.004] | 0 / 5 | ✗ | 0.752 vs 0.764 | -0.012 [-0.023, -0.002] | 0 / 5 | ✗ |
+| 1b | six-head small ResNet, AdamW, MGDA-GN − variety-only rule | 204 bands | 0.683 vs 0.706 | -0.022 [-0.033, -0.012] | 0 / 5 | ✗ | 0.751 vs 0.764 | -0.013 [-0.021, -0.005] | 0 / 5 | ✗ |
+| 1b | six-head small ResNet, AdamW, MGDA-LN − variety-only rule | 204 bands | 0.676 vs 0.706 | -0.030 [-0.042, -0.019] | 0 / 5 | ✗ | 0.748 vs 0.764 | -0.017 [-0.026, -0.008] | 0 / 5 | ✗ |
+| 1b | six-head small ResNet, AdamW, MGDA-LGN − variety-only rule | 204 bands | 0.695 vs 0.706 | -0.011 [-0.025, +0.004] | 0 / 5 |  | 0.762 vs 0.764 | -0.002 [-0.013, +0.008] | 0 / 5 |  |
+| 1b | six-head small ResNet, AdamW, SVD-PGA − variety-only rule | 204 bands | 0.695 vs 0.706 | -0.011 [-0.025, +0.003] | 0 / 5 |  | 0.758 vs 0.764 | -0.006 [-0.016, +0.004] | 0 / 5 |  |
+| 1b | six-head small ResNet, AdamW, OSNMF-PGA − variety-only rule | 204 bands | 0.668 vs 0.706 | -0.038 [-0.053, -0.023] | 0 / 5 | ✗ | 0.750 vs 0.764 | -0.014 [-0.025, -0.005] | 0 / 5 | ✗ |
+| 1b | six-head small ResNet, AdamW, UPGrad − variety-only rule | 204 bands | 0.695 vs 0.706 | -0.011 [-0.025, +0.004] | 0 / 5 |  | 0.756 vs 0.764 | -0.009 [-0.017, -0.001] | 0 / 5 | ✗ |
+
+Marked, of 32 comparisons: balanced accuracy 0 ✓ and 9 ✗; AUC 1 ✓ and 11 ✗. Chance alone would put about 1.6 intervals per score off 0 (fewer once the seeds must agree).
 
 ### Red blotch, all 998 leaves, scored without Cab Franc
 
@@ -1766,14 +1931,14 @@ SGD learning rate chosen per method on 204 bands (seed 0, every fold, lowest mea
 | variety-only rule | 0.609 [0.609, 0.609] | 0.645 [0.645, 0.645] | 0.609 [0.609, 0.609] | 0.645 [0.645, 0.645] |
 | CNN, attention pool | 0.586 [0.567, 0.606] | 0.652 [0.632, 0.673] | 0.593 [0.571, 0.615] | 0.655 [0.635, 0.675] |
 | small ResNet, attention pool | 0.591 [0.569, 0.612] | 0.651 [0.631, 0.671] | 0.593 [0.573, 0.615] | 0.651 [0.633, 0.671] |
-| six-head CNN, AdamW, LS | pending | pending | pending | pending |
-| six-head CNN, AdamW, MGDA | pending | pending | pending | pending |
-| six-head CNN, AdamW, MGDA-GN | pending | pending | pending | pending |
-| six-head CNN, AdamW, MGDA-LN | pending | pending | pending | pending |
-| six-head CNN, AdamW, MGDA-LGN | pending | pending | pending | pending |
-| six-head CNN, AdamW, SVD-PGA | pending | pending | pending | pending |
-| six-head CNN, AdamW, OSNMF-PGA | pending | pending | pending | pending |
-| six-head CNN, AdamW, UPGrad | pending | pending | pending | pending |
+| six-head CNN, AdamW, LS | 0.580 [0.562, 0.596] | 0.641 [0.628, 0.653] | pending | pending |
+| six-head CNN, AdamW, MGDA | 0.594 [0.577, 0.610] | 0.638 [0.625, 0.652] | pending | pending |
+| six-head CNN, AdamW, MGDA-GN | 0.587 [0.566, 0.607] | 0.638 [0.621, 0.655] | pending | pending |
+| six-head CNN, AdamW, MGDA-LN | 0.599 [0.585, 0.613] | 0.657 [0.643, 0.671] | pending | pending |
+| six-head CNN, AdamW, MGDA-LGN | 0.607 [0.589, 0.625] | 0.642 [0.627, 0.657] | pending | pending |
+| six-head CNN, AdamW, SVD-PGA | 0.613 [0.597, 0.629] | 0.659 [0.644, 0.674] | pending | pending |
+| six-head CNN, AdamW, OSNMF-PGA | 0.585 [0.569, 0.601] | 0.660 [0.645, 0.674] | pending | pending |
+| six-head CNN, AdamW, UPGrad | 0.621 [0.603, 0.638] | 0.646 [0.633, 0.659] | pending | pending |
 | six-head CNN, SGD, LS | pending | pending | pending | pending |
 | six-head CNN, SGD, MGDA | pending | pending | pending | pending |
 | six-head CNN, SGD, MGDA-GN | pending | pending | pending | pending |
@@ -1782,14 +1947,14 @@ SGD learning rate chosen per method on 204 bands (seed 0, every fold, lowest mea
 | six-head CNN, SGD, SVD-PGA | pending | pending | pending | pending |
 | six-head CNN, SGD, OSNMF-PGA | pending | pending | pending | pending |
 | six-head CNN, SGD, UPGrad | pending | pending | pending | pending |
-| six-head small ResNet, AdamW, LS | pending | pending | pending | pending |
-| six-head small ResNet, AdamW, MGDA | pending | pending | pending | pending |
-| six-head small ResNet, AdamW, MGDA-GN | pending | pending | pending | pending |
-| six-head small ResNet, AdamW, MGDA-LN | pending | pending | pending | pending |
-| six-head small ResNet, AdamW, MGDA-LGN | pending | pending | pending | pending |
-| six-head small ResNet, AdamW, SVD-PGA | pending | pending | pending | pending |
-| six-head small ResNet, AdamW, OSNMF-PGA | pending | pending | pending | pending |
-| six-head small ResNet, AdamW, UPGrad | pending | pending | pending | pending |
+| six-head small ResNet, AdamW, LS | 0.600 [0.585, 0.616] | 0.647 [0.635, 0.660] | pending | pending |
+| six-head small ResNet, AdamW, MGDA | 0.608 [0.592, 0.624] | 0.637 [0.623, 0.651] | pending | pending |
+| six-head small ResNet, AdamW, MGDA-GN | 0.563 [0.550, 0.576] | 0.634 [0.621, 0.646] | pending | pending |
+| six-head small ResNet, AdamW, MGDA-LN | 0.568 [0.553, 0.581] | 0.625 [0.611, 0.638] | pending | pending |
+| six-head small ResNet, AdamW, MGDA-LGN | 0.605 [0.586, 0.623] | 0.651 [0.637, 0.666] | pending | pending |
+| six-head small ResNet, AdamW, SVD-PGA | 0.597 [0.580, 0.614] | 0.641 [0.627, 0.656] | pending | pending |
+| six-head small ResNet, AdamW, OSNMF-PGA | 0.566 [0.549, 0.583] | 0.633 [0.618, 0.647] | pending | pending |
+| six-head small ResNet, AdamW, UPGrad | 0.598 [0.580, 0.616] | 0.637 [0.624, 0.649] | pending | pending |
 | six-head small ResNet, SGD, LS | pending | pending | pending | pending |
 | six-head small ResNet, SGD, MGDA | pending | pending | pending | pending |
 | six-head small ResNet, SGD, MGDA-GN | pending | pending | pending | pending |
@@ -1799,6 +1964,45 @@ SGD learning rate chosen per method on 204 bands (seed 0, every fold, lowest mea
 | six-head small ResNet, SGD, OSNMF-PGA | pending | pending | pending | pending |
 | six-head small ResNet, SGD, UPGrad | pending | pending | pending | pending |
 
+Comparisons (# column): **1b** against the variety-only rule (pooled sets); **5a** each aggregator against LS, same network, optimizer and bands; **6** six-head LS (AdamW) against the single-task model, same network, attention pooling.
+
+| # | A − B | bands | bal. acc. A vs B | Δ [95% CI] | seeds A > B / A < B |  | AUC A vs B | Δ [95% CI] | seeds A > B / A < B |  |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 5a | six-head CNN, AdamW, MGDA − six-head CNN, AdamW, LS | 204 bands | 0.594 vs 0.580 | +0.014 [-0.006, +0.034] | 2 / 3 |  | 0.638 vs 0.641 | -0.002 [-0.014, +0.009] | 1 / 4 |  |
+| 5a | six-head CNN, AdamW, MGDA-GN − six-head CNN, AdamW, LS | 204 bands | 0.587 vs 0.580 | +0.008 [-0.014, +0.030] | 1 / 4 |  | 0.638 vs 0.641 | -0.002 [-0.015, +0.009] | 0 / 5 |  |
+| 5a | six-head CNN, AdamW, MGDA-LN − six-head CNN, AdamW, LS | 204 bands | 0.599 vs 0.580 | +0.019 [+0.000, +0.037] | 3 / 2 |  | 0.657 vs 0.641 | +0.016 [+0.006, +0.027] | 3 / 2 |  |
+| 5a | six-head CNN, AdamW, MGDA-LGN − six-head CNN, AdamW, LS | 204 bands | 0.607 vs 0.580 | +0.027 [+0.008, +0.046] | 2 / 3 |  | 0.642 vs 0.641 | +0.001 [-0.010, +0.012] | 2 / 3 |  |
+| 5a | six-head CNN, AdamW, SVD-PGA − six-head CNN, AdamW, LS | 204 bands | 0.613 vs 0.580 | +0.033 [+0.015, +0.052] | 1 / 4 |  | 0.659 vs 0.641 | +0.018 [+0.007, +0.029] | 2 / 3 |  |
+| 5a | six-head CNN, AdamW, OSNMF-PGA − six-head CNN, AdamW, LS | 204 bands | 0.585 vs 0.580 | +0.005 [-0.015, +0.024] | 3 / 2 |  | 0.660 vs 0.641 | +0.019 [+0.008, +0.030] | 4 / 1 | ✓ |
+| 5a | six-head CNN, AdamW, UPGrad − six-head CNN, AdamW, LS | 204 bands | 0.621 vs 0.580 | +0.041 [+0.022, +0.061] | 2 / 3 |  | 0.646 vs 0.641 | +0.006 [-0.003, +0.013] | 2 / 3 |  |
+| 5a | six-head small ResNet, AdamW, MGDA − six-head small ResNet, AdamW, LS | 204 bands | 0.608 vs 0.600 | +0.008 [-0.010, +0.026] | 3 / 2 |  | 0.637 vs 0.647 | -0.010 [-0.020, -0.000] | 0 / 5 | ✗ |
+| 5a | six-head small ResNet, AdamW, MGDA-GN − six-head small ResNet, AdamW, LS | 204 bands | 0.563 vs 0.600 | -0.037 [-0.054, -0.019] | 1 / 4 | ✗ | 0.634 vs 0.647 | -0.013 [-0.023, -0.003] | 1 / 4 | ✗ |
+| 5a | six-head small ResNet, AdamW, MGDA-LN − six-head small ResNet, AdamW, LS | 204 bands | 0.568 vs 0.600 | -0.033 [-0.050, -0.015] | 1 / 4 | ✗ | 0.625 vs 0.647 | -0.022 [-0.033, -0.012] | 1 / 4 | ✗ |
+| 5a | six-head small ResNet, AdamW, MGDA-LGN − six-head small ResNet, AdamW, LS | 204 bands | 0.605 vs 0.600 | +0.005 [-0.014, +0.023] | 3 / 2 |  | 0.651 vs 0.647 | +0.004 [-0.006, +0.015] | 2 / 3 |  |
+| 5a | six-head small ResNet, AdamW, SVD-PGA − six-head small ResNet, AdamW, LS | 204 bands | 0.597 vs 0.600 | -0.003 [-0.022, +0.015] | 2 / 3 |  | 0.641 vs 0.647 | -0.006 [-0.017, +0.005] | 3 / 2 |  |
+| 5a | six-head small ResNet, AdamW, OSNMF-PGA − six-head small ResNet, AdamW, LS | 204 bands | 0.566 vs 0.600 | -0.034 [-0.054, -0.014] | 2 / 3 |  | 0.633 vs 0.647 | -0.014 [-0.024, -0.005] | 1 / 4 | ✗ |
+| 5a | six-head small ResNet, AdamW, UPGrad − six-head small ResNet, AdamW, LS | 204 bands | 0.598 vs 0.600 | -0.002 [-0.020, +0.015] | 2 / 3 |  | 0.637 vs 0.647 | -0.010 [-0.019, -0.002] | 1 / 4 | ✗ |
+| 6 | six-head CNN, AdamW, LS − CNN, attention pool | 204 bands | 0.580 vs 0.586 | -0.007 [-0.030, +0.017] | 3 / 2 |  | 0.641 vs 0.652 | -0.011 [-0.029, +0.007] | 2 / 3 |  |
+| 6 | six-head small ResNet, AdamW, LS − small ResNet, attention pool | 204 bands | 0.600 vs 0.591 | +0.009 [-0.014, +0.033] | 4 / 1 |  | 0.647 vs 0.651 | -0.004 [-0.020, +0.012] | 3 / 2 |  |
+| 1b | six-head CNN, AdamW, LS − variety-only rule | 204 bands | 0.580 vs 0.609 | -0.029 [-0.047, -0.013] | 0 / 5 | ✗ | 0.641 vs 0.645 | -0.005 [-0.018, +0.008] | 1 / 4 |  |
+| 1b | six-head CNN, AdamW, MGDA − variety-only rule | 204 bands | 0.594 vs 0.609 | -0.015 [-0.032, +0.001] | 1 / 4 |  | 0.638 vs 0.645 | -0.007 [-0.021, +0.006] | 1 / 4 |  |
+| 1b | six-head CNN, AdamW, MGDA-GN − variety-only rule | 204 bands | 0.587 vs 0.609 | -0.022 [-0.043, -0.002] | 0 / 5 | ✗ | 0.638 vs 0.645 | -0.007 [-0.025, +0.009] | 0 / 5 |  |
+| 1b | six-head CNN, AdamW, MGDA-LN − variety-only rule | 204 bands | 0.599 vs 0.609 | -0.010 [-0.024, +0.004] | 2 / 3 |  | 0.657 vs 0.645 | +0.012 [-0.002, +0.026] | 3 / 2 |  |
+| 1b | six-head CNN, AdamW, MGDA-LGN − variety-only rule | 204 bands | 0.607 vs 0.609 | -0.002 [-0.020, +0.016] | 0 / 5 |  | 0.642 vs 0.645 | -0.003 [-0.018, +0.011] | 2 / 3 |  |
+| 1b | six-head CNN, AdamW, SVD-PGA − variety-only rule | 204 bands | 0.613 vs 0.609 | +0.004 [-0.012, +0.020] | 1 / 4 |  | 0.659 vs 0.645 | +0.014 [-0.002, +0.028] | 2 / 3 |  |
+| 1b | six-head CNN, AdamW, OSNMF-PGA − variety-only rule | 204 bands | 0.585 vs 0.609 | -0.024 [-0.040, -0.008] | 0 / 5 | ✗ | 0.660 vs 0.645 | +0.014 [+0.000, +0.028] | 1 / 4 |  |
+| 1b | six-head CNN, AdamW, UPGrad − variety-only rule | 204 bands | 0.621 vs 0.609 | +0.012 [-0.006, +0.029] | 1 / 4 |  | 0.646 vs 0.645 | +0.001 [-0.012, +0.013] | 1 / 4 |  |
+| 1b | six-head small ResNet, AdamW, LS − variety-only rule | 204 bands | 0.600 vs 0.609 | -0.009 [-0.024, +0.007] | 1 / 4 |  | 0.647 vs 0.645 | +0.001 [-0.011, +0.014] | 1 / 4 |  |
+| 1b | six-head small ResNet, AdamW, MGDA − variety-only rule | 204 bands | 0.608 vs 0.609 | -0.001 [-0.017, +0.015] | 0 / 5 |  | 0.637 vs 0.645 | -0.009 [-0.023, +0.006] | 0 / 5 |  |
+| 1b | six-head small ResNet, AdamW, MGDA-GN − variety-only rule | 204 bands | 0.563 vs 0.609 | -0.046 [-0.059, -0.033] | 0 / 5 | ✗ | 0.634 vs 0.645 | -0.012 [-0.024, +0.001] | 1 / 4 |  |
+| 1b | six-head small ResNet, AdamW, MGDA-LN − variety-only rule | 204 bands | 0.568 vs 0.609 | -0.042 [-0.056, -0.028] | 0 / 5 | ✗ | 0.625 vs 0.645 | -0.020 [-0.035, -0.007] | 0 / 5 | ✗ |
+| 1b | six-head small ResNet, AdamW, MGDA-LGN − variety-only rule | 204 bands | 0.605 vs 0.609 | -0.004 [-0.023, +0.014] | 0 / 5 |  | 0.651 vs 0.645 | +0.006 [-0.008, +0.021] | 1 / 4 |  |
+| 1b | six-head small ResNet, AdamW, SVD-PGA − variety-only rule | 204 bands | 0.597 vs 0.609 | -0.012 [-0.029, +0.005] | 0 / 5 |  | 0.641 vs 0.645 | -0.004 [-0.019, +0.010] | 2 / 3 |  |
+| 1b | six-head small ResNet, AdamW, OSNMF-PGA − variety-only rule | 204 bands | 0.566 vs 0.609 | -0.043 [-0.060, -0.026] | 0 / 5 | ✗ | 0.633 vs 0.645 | -0.013 [-0.027, +0.001] | 1 / 4 |  |
+| 1b | six-head small ResNet, AdamW, UPGrad − variety-only rule | 204 bands | 0.598 vs 0.609 | -0.011 [-0.029, +0.007] | 0 / 5 |  | 0.637 vs 0.645 | -0.009 [-0.021, +0.003] | 1 / 4 |  |
+
+Marked, of 32 comparisons: balanced accuracy 0 ✓ and 8 ✗; AUC 1 ✓ and 6 ✗. Chance alone would put about 1.6 intervals per score off 0 (fewer once the seeds must agree).
+
 ### One checkpoint for all six heads
 
 Balanced accuracy · AUC when one epoch (the lowest summed validation loss of all six heads) serves every task. No comparisons; shown beside the per-task checkpoints above.
@@ -1807,14 +2011,14 @@ Balanced accuracy · AUC when one epoch (the lowest summed validation loss of al
 
 | model | Variety (4 classes), all 998 leaves | Leafroll, Baco + Chardonnay + Vidal (Cab Franc masked) | Red blotch, all 998 leaves | Red blotch, all 998 leaves, scored without Cab Franc |
 |---|---|---|---|---|
-| six-head CNN, AdamW, LS | pending | pending | pending | pending |
-| six-head CNN, AdamW, MGDA | pending | pending | pending | pending |
-| six-head CNN, AdamW, MGDA-GN | pending | pending | pending | pending |
-| six-head CNN, AdamW, MGDA-LN | pending | pending | pending | pending |
-| six-head CNN, AdamW, MGDA-LGN | pending | pending | pending | pending |
-| six-head CNN, AdamW, SVD-PGA | pending | pending | pending | pending |
-| six-head CNN, AdamW, OSNMF-PGA | pending | pending | pending | pending |
-| six-head CNN, AdamW, UPGrad | pending | pending | pending | pending |
+| six-head CNN, AdamW, LS | 0.889 · 0.984 | 0.647 · 0.651 | 0.700 · 0.760 | 0.607 · 0.652 |
+| six-head CNN, AdamW, MGDA | 0.890 · 0.982 | 0.653 · 0.640 | 0.694 · 0.738 | 0.600 · 0.628 |
+| six-head CNN, AdamW, MGDA-GN | 0.833 · 0.970 | 0.606 · 0.625 | 0.686 · 0.748 | 0.591 · 0.654 |
+| six-head CNN, AdamW, MGDA-LN | 0.867 · 0.972 | 0.652 · 0.650 | 0.692 · 0.771 | 0.599 · 0.668 |
+| six-head CNN, AdamW, MGDA-LGN | 0.864 · 0.971 | 0.634 · 0.640 | 0.695 · 0.761 | 0.608 · 0.656 |
+| six-head CNN, AdamW, SVD-PGA | 0.859 · 0.964 | 0.634 · 0.664 | 0.701 · 0.755 | 0.611 · 0.647 |
+| six-head CNN, AdamW, OSNMF-PGA | 0.873 · 0.970 | 0.627 · 0.629 | 0.701 · 0.774 | 0.617 · 0.676 |
+| six-head CNN, AdamW, UPGrad | 0.897 · 0.983 | 0.651 · 0.647 | 0.708 · 0.773 | 0.615 · 0.668 |
 | six-head CNN, SGD, LS | pending | pending | pending | pending |
 | six-head CNN, SGD, MGDA | pending | pending | pending | pending |
 | six-head CNN, SGD, MGDA-GN | pending | pending | pending | pending |
@@ -1823,14 +2027,14 @@ Balanced accuracy · AUC when one epoch (the lowest summed validation loss of al
 | six-head CNN, SGD, SVD-PGA | pending | pending | pending | pending |
 | six-head CNN, SGD, OSNMF-PGA | pending | pending | pending | pending |
 | six-head CNN, SGD, UPGrad | pending | pending | pending | pending |
-| six-head small ResNet, AdamW, LS | pending | pending | pending | pending |
-| six-head small ResNet, AdamW, MGDA | pending | pending | pending | pending |
-| six-head small ResNet, AdamW, MGDA-GN | pending | pending | pending | pending |
-| six-head small ResNet, AdamW, MGDA-LN | pending | pending | pending | pending |
-| six-head small ResNet, AdamW, MGDA-LGN | pending | pending | pending | pending |
-| six-head small ResNet, AdamW, SVD-PGA | pending | pending | pending | pending |
-| six-head small ResNet, AdamW, OSNMF-PGA | pending | pending | pending | pending |
-| six-head small ResNet, AdamW, UPGrad | pending | pending | pending | pending |
+| six-head small ResNet, AdamW, LS | 0.903 · 0.983 | 0.647 · 0.669 | 0.702 · 0.763 | 0.599 · 0.655 |
+| six-head small ResNet, AdamW, MGDA | 0.875 · 0.962 | 0.591 · 0.665 | 0.687 · 0.755 | 0.616 · 0.653 |
+| six-head small ResNet, AdamW, MGDA-GN | 0.864 · 0.953 | 0.624 · 0.636 | 0.680 · 0.742 | 0.606 · 0.642 |
+| six-head small ResNet, AdamW, MGDA-LN | 0.881 · 0.970 | 0.576 · 0.642 | 0.692 · 0.760 | 0.607 · 0.652 |
+| six-head small ResNet, AdamW, MGDA-LGN | 0.881 · 0.968 | 0.626 · 0.644 | 0.706 · 0.778 | 0.626 · 0.678 |
+| six-head small ResNet, AdamW, SVD-PGA | 0.816 · 0.960 | 0.610 · 0.616 | 0.708 · 0.760 | 0.626 · 0.655 |
+| six-head small ResNet, AdamW, OSNMF-PGA | 0.882 · 0.962 | 0.677 · 0.717 | 0.693 · 0.750 | 0.601 · 0.648 |
+| six-head small ResNet, AdamW, UPGrad | 0.908 · 0.983 | 0.645 · 0.664 | 0.702 · 0.771 | 0.604 · 0.663 |
 | six-head small ResNet, SGD, LS | pending | pending | pending | pending |
 | six-head small ResNet, SGD, MGDA | pending | pending | pending | pending |
 | six-head small ResNet, SGD, MGDA-GN | pending | pending | pending | pending |
