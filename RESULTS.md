@@ -2,7 +2,7 @@
 
 Built by `make_results.py` from the saved predictions; the plan, fixed before the runs, is [ANALYSIS_PLAN.md](ANALYSIS_PLAN.md).
 
-**How to read it.** Each score is the seed ensemble (the mean probability of 5 seeds; logistic regression and the variety-only rule are one fit) on the held-out rows, with a 95% interval from 2000 resamples of leaves within each row × class (× variety when pooled). Balanced accuracy: chance 0.5 for a disease, 0.25 for variety. AUC: chance 0.5. Each comparison A − B is paired (the same resamples for both models). It gets ✓ (A better) or ✗ (A worse) only when its 95% interval excludes 0 **and** A beats (or loses to) B in at least 4 of the 5 seeds trained separately (seed s against seed s; a CNN seed against the one logistic-regression fit). Two single fits (logistic regression 204 bands − RGB) have only the interval and the sign. Unmarked rows are ties within the noise.
+**How to read it.** Each score is the seed ensemble (the mean probability of 5 seeds; logistic regression and the variety-only rule are one fit) on the held-out rows, with a 95% interval from 2000 resamples of leaves within each row × class (× variety when pooled). Balanced accuracy: chance 0.5 for a disease, 0.25 for variety. AUC: chance 0.5. AUPRC (average precision, added 2026-12-01): chance is the share of positive leaves, given under each table; it is shown with its interval but never marked. Each comparison A − B is paired (the same resamples for both models). It gets ✓ (A better) or ✗ (A worse) only when its 95% interval excludes 0 **and** A beats (or loses to) B in at least 4 of the 5 seeds trained separately (seed s against seed s; a CNN seed against the one logistic-regression fit). Two single fits (logistic regression 204 bands − RGB) have only the interval and the sign. Unmarked rows are ties within the noise.
 
 **Not finished yet (60 models; left out of every table and count):** CNN + CBAM, attention pool (RGB); CNN + CBAM, mean pool (RGB); CNN + ECA, attention pool (RGB); CNN + ECA, mean pool (RGB); CNN, attention pool (RGB); CNN, mean pool (RGB); six-head CNN, AdamW, LS (RGB); six-head CNN, AdamW, MGDA (RGB); six-head CNN, AdamW, MGDA-GN (RGB); six-head CNN, AdamW, MGDA-LGN (RGB); six-head CNN, AdamW, MGDA-LN (RGB); six-head CNN, AdamW, OSNMF-PGA (RGB); six-head CNN, AdamW, SVD-PGA (RGB); six-head CNN, AdamW, UPGrad (RGB); six-head CNN, SGD, LS (204 bands); six-head CNN, SGD, LS (RGB); six-head CNN, SGD, MGDA (204 bands); six-head CNN, SGD, MGDA (RGB); six-head CNN, SGD, MGDA-GN (204 bands); six-head CNN, SGD, MGDA-GN (RGB); six-head CNN, SGD, MGDA-LGN (204 bands); six-head CNN, SGD, MGDA-LGN (RGB); six-head CNN, SGD, MGDA-LN (204 bands); six-head CNN, SGD, MGDA-LN (RGB); six-head CNN, SGD, OSNMF-PGA (204 bands); six-head CNN, SGD, OSNMF-PGA (RGB); six-head CNN, SGD, SVD-PGA (204 bands); six-head CNN, SGD, SVD-PGA (RGB); six-head CNN, SGD, UPGrad (204 bands); six-head CNN, SGD, UPGrad (RGB); six-head small ResNet, AdamW, LS (RGB); six-head small ResNet, AdamW, MGDA (RGB); six-head small ResNet, AdamW, MGDA-GN (RGB); six-head small ResNet, AdamW, MGDA-LGN (RGB); six-head small ResNet, AdamW, MGDA-LN (RGB); six-head small ResNet, AdamW, OSNMF-PGA (RGB); six-head small ResNet, AdamW, SVD-PGA (RGB); six-head small ResNet, AdamW, UPGrad (RGB); six-head small ResNet, SGD, LS (204 bands); six-head small ResNet, SGD, LS (RGB); six-head small ResNet, SGD, MGDA (204 bands); six-head small ResNet, SGD, MGDA (RGB); six-head small ResNet, SGD, MGDA-GN (204 bands); six-head small ResNet, SGD, MGDA-GN (RGB); six-head small ResNet, SGD, MGDA-LGN (204 bands); six-head small ResNet, SGD, MGDA-LGN (RGB); six-head small ResNet, SGD, MGDA-LN (204 bands); six-head small ResNet, SGD, MGDA-LN (RGB); six-head small ResNet, SGD, OSNMF-PGA (204 bands); six-head small ResNet, SGD, OSNMF-PGA (RGB); six-head small ResNet, SGD, SVD-PGA (204 bands); six-head small ResNet, SGD, SVD-PGA (RGB); six-head small ResNet, SGD, UPGrad (204 bands); six-head small ResNet, SGD, UPGrad (RGB); small ResNet + CBAM, attention pool (RGB); small ResNet + CBAM, mean pool (RGB); small ResNet + ECA, attention pool (RGB); small ResNet + ECA, mean pool (RGB); small ResNet, attention pool (RGB); small ResNet, mean pool (RGB).
 
@@ -456,21 +456,23 @@ MOO:
 
 ### Variety (4 classes), all 998 leaves
 
-| model | 204 bands: bal. acc. [95% CI] | 204 bands: AUC [95% CI] | RGB: bal. acc. [95% CI] | RGB: AUC [95% CI] |
-|---|---|---|---|---|
-| logistic regression | 0.885 [0.870, 0.900] | 0.985 [0.981, 0.988] | 0.675 [0.649, 0.702] | 0.864 [0.848, 0.880] |
-| CNN, mean pool | 0.913 [0.903, 0.922] | 0.987 [0.985, 0.989] | 0.918 [0.903, 0.932] | 0.988 [0.985, 0.991] |
-| CNN, attention pool | 0.885 [0.873, 0.897] | 0.986 [0.983, 0.988] | 0.903 [0.886, 0.919] | 0.986 [0.983, 0.990] |
-| CNN + ECA, mean pool | 0.896 [0.884, 0.908] | 0.982 [0.980, 0.985] | 0.916 [0.903, 0.930] | 0.988 [0.985, 0.991] |
-| CNN + ECA, attention pool | 0.905 [0.893, 0.917] | 0.989 [0.987, 0.991] | 0.916 [0.900, 0.931] | 0.989 [0.986, 0.992] |
-| CNN + CBAM, mean pool | 0.925 [0.915, 0.934] | 0.989 [0.987, 0.991] | 0.931 [0.916, 0.945] | 0.992 [0.989, 0.994] |
-| CNN + CBAM, attention pool | 0.918 [0.907, 0.928] | 0.988 [0.986, 0.990] | 0.937 [0.922, 0.951] | 0.993 [0.990, 0.995] |
-| small ResNet, mean pool | 0.909 [0.898, 0.919] | 0.981 [0.977, 0.984] | 0.912 [0.895, 0.927] | 0.989 [0.986, 0.992] |
-| small ResNet, attention pool | 0.895 [0.885, 0.905] | 0.984 [0.981, 0.987] | 0.904 [0.887, 0.920] | 0.988 [0.984, 0.991] |
-| small ResNet + ECA, mean pool | 0.907 [0.895, 0.918] | 0.988 [0.985, 0.990] | 0.919 [0.905, 0.934] | 0.991 [0.987, 0.993] |
-| small ResNet + ECA, attention pool | 0.909 [0.899, 0.918] | 0.990 [0.989, 0.992] | 0.911 [0.895, 0.926] | 0.985 [0.981, 0.989] |
-| small ResNet + CBAM, mean pool | 0.912 [0.902, 0.922] | 0.979 [0.975, 0.982] | 0.911 [0.894, 0.928] | 0.988 [0.984, 0.991] |
-| small ResNet + CBAM, attention pool | 0.899 [0.889, 0.909] | 0.984 [0.982, 0.987] | 0.911 [0.895, 0.927] | 0.990 [0.986, 0.993] |
+| model | 204 bands: bal. acc. [95% CI] | 204 bands: AUC [95% CI] | 204 bands: AUPRC [95% CI] | RGB: bal. acc. [95% CI] | RGB: AUC [95% CI] | RGB: AUPRC [95% CI] |
+|---|---|---|---|---|---|---|
+| logistic regression | 0.885 [0.870, 0.900] | 0.985 [0.981, 0.988] | 0.963 [0.954, 0.971] | 0.675 [0.649, 0.702] | 0.864 [0.848, 0.880] | 0.693 [0.667, 0.724] |
+| CNN, mean pool | 0.913 [0.903, 0.922] | 0.987 [0.985, 0.989] | 0.970 [0.965, 0.975] | 0.918 [0.903, 0.932] | 0.988 [0.985, 0.991] | 0.972 [0.964, 0.978] |
+| CNN, attention pool | 0.885 [0.873, 0.897] | 0.986 [0.983, 0.988] | 0.965 [0.960, 0.970] | 0.903 [0.886, 0.919] | 0.986 [0.983, 0.990] | 0.966 [0.958, 0.974] |
+| CNN + ECA, mean pool | 0.896 [0.884, 0.908] | 0.982 [0.980, 0.985] | 0.962 [0.956, 0.967] | 0.916 [0.903, 0.930] | 0.988 [0.985, 0.991] | 0.970 [0.963, 0.977] |
+| CNN + ECA, attention pool | 0.905 [0.893, 0.917] | 0.989 [0.987, 0.991] | 0.974 [0.969, 0.978] | 0.916 [0.900, 0.931] | 0.989 [0.986, 0.992] | 0.972 [0.964, 0.980] |
+| CNN + CBAM, mean pool | 0.925 [0.915, 0.934] | 0.989 [0.987, 0.991] | 0.974 [0.970, 0.978] | 0.931 [0.916, 0.945] | 0.992 [0.989, 0.994] | 0.978 [0.971, 0.985] |
+| CNN + CBAM, attention pool | 0.918 [0.907, 0.928] | 0.988 [0.986, 0.990] | 0.974 [0.969, 0.978] | 0.937 [0.922, 0.951] | 0.993 [0.990, 0.995] | 0.981 [0.974, 0.987] |
+| small ResNet, mean pool | 0.909 [0.898, 0.919] | 0.981 [0.977, 0.984] | 0.957 [0.950, 0.963] | 0.912 [0.895, 0.927] | 0.989 [0.986, 0.992] | 0.974 [0.966, 0.980] |
+| small ResNet, attention pool | 0.895 [0.885, 0.905] | 0.984 [0.981, 0.987] | 0.963 [0.957, 0.970] | 0.904 [0.887, 0.920] | 0.988 [0.984, 0.991] | 0.968 [0.959, 0.976] |
+| small ResNet + ECA, mean pool | 0.907 [0.895, 0.918] | 0.988 [0.985, 0.990] | 0.970 [0.965, 0.975] | 0.919 [0.905, 0.934] | 0.991 [0.987, 0.993] | 0.977 [0.970, 0.983] |
+| small ResNet + ECA, attention pool | 0.909 [0.899, 0.918] | 0.990 [0.989, 0.992] | 0.977 [0.973, 0.981] | 0.911 [0.895, 0.926] | 0.985 [0.981, 0.989] | 0.963 [0.954, 0.972] |
+| small ResNet + CBAM, mean pool | 0.912 [0.902, 0.922] | 0.979 [0.975, 0.982] | 0.961 [0.956, 0.966] | 0.911 [0.894, 0.928] | 0.988 [0.984, 0.991] | 0.969 [0.961, 0.977] |
+| small ResNet + CBAM, attention pool | 0.899 [0.889, 0.909] | 0.984 [0.982, 0.987] | 0.964 [0.959, 0.969] | 0.911 [0.895, 0.927] | 0.990 [0.986, 0.993] | 0.973 [0.964, 0.980] |
+
+AUPRC (average precision, added 2026-12-01; descriptive, never marked): chance is the mean class share, 0.250; AUC's chance is 0.5.
 
 Comparisons (# column): **1** against logistic regression, same data; **2a** ECA / CBAM against the same network and pooling without them; **2b** attention against mean pooling, same network; **3** small ResNet against CNN, same module and pooling; **4** 204 bands against RGB, same model.
 
@@ -646,21 +648,23 @@ RGB:
 
 ### Leafroll, Baco
 
-| model | 204 bands: bal. acc. [95% CI] | 204 bands: AUC [95% CI] | RGB: bal. acc. [95% CI] | RGB: AUC [95% CI] |
-|---|---|---|---|---|
-| logistic regression | 0.438 [0.385, 0.493] | 0.468 [0.402, 0.538] | 0.427 [0.380, 0.474] | 0.410 [0.373, 0.451] |
-| CNN, mean pool | 0.497 [0.468, 0.528] | 0.521 [0.500, 0.544] | 0.464 [0.417, 0.511] | 0.459 [0.413, 0.508] |
-| CNN, attention pool | 0.476 [0.446, 0.505] | 0.529 [0.508, 0.552] | 0.428 [0.388, 0.466] | 0.424 [0.387, 0.462] |
-| CNN + ECA, mean pool | 0.590 [0.573, 0.607] | 0.553 [0.533, 0.573] | 0.417 [0.383, 0.453] | 0.428 [0.381, 0.479] |
-| CNN + ECA, attention pool | 0.572 [0.546, 0.600] | 0.559 [0.539, 0.579] | 0.517 [0.466, 0.568] | 0.512 [0.460, 0.566] |
-| CNN + CBAM, mean pool | 0.594 [0.570, 0.619] | 0.574 [0.552, 0.597] | 0.403 [0.366, 0.442] | 0.455 [0.411, 0.497] |
-| CNN + CBAM, attention pool | 0.555 [0.516, 0.596] | 0.599 [0.567, 0.632] | 0.481 [0.439, 0.524] | 0.476 [0.430, 0.521] |
-| small ResNet, mean pool | 0.550 [0.526, 0.575] | 0.561 [0.543, 0.580] | 0.559 [0.543, 0.575] | 0.546 [0.522, 0.570] |
-| small ResNet, attention pool | 0.585 [0.552, 0.615] | 0.568 [0.548, 0.589] | 0.562 [0.534, 0.591] | 0.573 [0.549, 0.597] |
-| small ResNet + ECA, mean pool | 0.559 [0.517, 0.601] | 0.550 [0.520, 0.581] | 0.519 [0.474, 0.563] | 0.539 [0.501, 0.579] |
-| small ResNet + ECA, attention pool | 0.565 [0.543, 0.586] | 0.564 [0.547, 0.580] | 0.542 [0.503, 0.577] | 0.515 [0.479, 0.552] |
-| small ResNet + CBAM, mean pool | 0.553 [0.546, 0.556] | 0.574 [0.556, 0.594] | 0.479 [0.438, 0.521] | 0.471 [0.433, 0.509] |
-| small ResNet + CBAM, attention pool | 0.545 [0.505, 0.584] | 0.544 [0.516, 0.573] | 0.455 [0.414, 0.495] | 0.499 [0.453, 0.546] |
+| model | 204 bands: bal. acc. [95% CI] | 204 bands: AUC [95% CI] | 204 bands: AUPRC [95% CI] | RGB: bal. acc. [95% CI] | RGB: AUC [95% CI] | RGB: AUPRC [95% CI] |
+|---|---|---|---|---|---|---|
+| logistic regression | 0.438 [0.385, 0.493] | 0.468 [0.402, 0.538] | 0.424 [0.383, 0.491] | 0.427 [0.380, 0.474] | 0.410 [0.373, 0.451] | 0.406 [0.383, 0.452] |
+| CNN, mean pool | 0.497 [0.468, 0.528] | 0.521 [0.500, 0.544] | 0.466 [0.443, 0.509] | 0.464 [0.417, 0.511] | 0.459 [0.413, 0.508] | 0.430 [0.402, 0.481] |
+| CNN, attention pool | 0.476 [0.446, 0.505] | 0.529 [0.508, 0.552] | 0.501 [0.462, 0.556] | 0.428 [0.388, 0.466] | 0.424 [0.387, 0.462] | 0.378 [0.359, 0.417] |
+| CNN + ECA, mean pool | 0.590 [0.573, 0.607] | 0.553 [0.533, 0.573] | 0.452 [0.435, 0.492] | 0.417 [0.383, 0.453] | 0.428 [0.381, 0.479] | 0.420 [0.377, 0.479] |
+| CNN + ECA, attention pool | 0.572 [0.546, 0.600] | 0.559 [0.539, 0.579] | 0.475 [0.450, 0.521] | 0.517 [0.466, 0.568] | 0.512 [0.460, 0.566] | 0.471 [0.424, 0.537] |
+| CNN + CBAM, mean pool | 0.594 [0.570, 0.619] | 0.574 [0.552, 0.597] | 0.489 [0.459, 0.540] | 0.403 [0.366, 0.442] | 0.455 [0.411, 0.497] | 0.404 [0.376, 0.455] |
+| CNN + CBAM, attention pool | 0.555 [0.516, 0.596] | 0.599 [0.567, 0.632] | 0.525 [0.488, 0.574] | 0.481 [0.439, 0.524] | 0.476 [0.430, 0.521] | 0.405 [0.381, 0.444] |
+| small ResNet, mean pool | 0.550 [0.526, 0.575] | 0.561 [0.543, 0.580] | 0.478 [0.459, 0.521] | 0.559 [0.543, 0.575] | 0.546 [0.522, 0.570] | 0.468 [0.448, 0.512] |
+| small ResNet, attention pool | 0.585 [0.552, 0.615] | 0.568 [0.548, 0.589] | 0.476 [0.454, 0.516] | 0.562 [0.534, 0.591] | 0.573 [0.549, 0.597] | 0.491 [0.475, 0.527] |
+| small ResNet + ECA, mean pool | 0.559 [0.517, 0.601] | 0.550 [0.520, 0.581] | 0.493 [0.463, 0.536] | 0.519 [0.474, 0.563] | 0.539 [0.501, 0.579] | 0.453 [0.420, 0.512] |
+| small ResNet + ECA, attention pool | 0.565 [0.543, 0.586] | 0.564 [0.547, 0.580] | 0.486 [0.462, 0.530] | 0.542 [0.503, 0.577] | 0.515 [0.479, 0.552] | 0.477 [0.439, 0.531] |
+| small ResNet + CBAM, mean pool | 0.553 [0.546, 0.556] | 0.574 [0.556, 0.594] | 0.504 [0.474, 0.558] | 0.479 [0.438, 0.521] | 0.471 [0.433, 0.509] | 0.418 [0.392, 0.464] |
+| small ResNet + CBAM, attention pool | 0.545 [0.505, 0.584] | 0.544 [0.516, 0.573] | 0.486 [0.454, 0.543] | 0.455 [0.414, 0.495] | 0.499 [0.453, 0.546] | 0.443 [0.406, 0.501] |
+
+AUPRC (average precision, added 2026-12-01; descriptive, never marked): chance is the share of diseased leaves, 0.431; AUC's chance is 0.5.
 
 Comparisons (# column): **1** against logistic regression, same data; **2a** ECA / CBAM against the same network and pooling without them; **2b** attention against mean pooling, same network; **3** small ResNet against CNN, same module and pooling; **4** 204 bands against RGB, same model.
 
@@ -748,21 +752,23 @@ Marked, of 77 comparisons: balanced accuracy 26 ✓ and 5 ✗; AUC 34 ✓ and 4 
 
 ### Leafroll, Chardonnay
 
-| model | 204 bands: bal. acc. [95% CI] | 204 bands: AUC [95% CI] | RGB: bal. acc. [95% CI] | RGB: AUC [95% CI] |
-|---|---|---|---|---|
-| logistic regression | 0.533 [0.473, 0.593] | 0.528 [0.458, 0.599] | 0.491 [0.431, 0.551] | 0.470 [0.400, 0.541] |
-| CNN, mean pool | 0.569 [0.537, 0.601] | 0.563 [0.532, 0.594] | 0.551 [0.510, 0.594] | 0.578 [0.530, 0.627] |
-| CNN, attention pool | 0.553 [0.521, 0.585] | 0.545 [0.521, 0.570] | 0.573 [0.528, 0.617] | 0.569 [0.524, 0.612] |
-| CNN + ECA, mean pool | 0.554 [0.526, 0.582] | 0.581 [0.551, 0.609] | 0.548 [0.507, 0.588] | 0.578 [0.533, 0.624] |
-| CNN + ECA, attention pool | 0.580 [0.548, 0.609] | 0.558 [0.527, 0.587] | 0.570 [0.525, 0.613] | 0.587 [0.536, 0.635] |
-| CNN + CBAM, mean pool | 0.535 [0.499, 0.568] | 0.555 [0.522, 0.585] | 0.551 [0.499, 0.598] | 0.537 [0.487, 0.586] |
-| CNN + CBAM, attention pool | 0.561 [0.533, 0.593] | 0.571 [0.539, 0.601] | 0.540 [0.492, 0.589] | 0.530 [0.474, 0.587] |
-| small ResNet, mean pool | 0.564 [0.536, 0.592] | 0.568 [0.538, 0.597] | 0.566 [0.527, 0.602] | 0.555 [0.519, 0.590] |
-| small ResNet, attention pool | 0.561 [0.533, 0.589] | 0.552 [0.531, 0.573] | 0.566 [0.526, 0.602] | 0.581 [0.545, 0.615] |
-| small ResNet + ECA, mean pool | 0.573 [0.542, 0.601] | 0.562 [0.538, 0.588] | 0.570 [0.530, 0.606] | 0.611 [0.568, 0.655] |
-| small ResNet + ECA, attention pool | 0.545 [0.516, 0.576] | 0.572 [0.541, 0.601] | 0.566 [0.533, 0.602] | 0.605 [0.567, 0.642] |
-| small ResNet + CBAM, mean pool | 0.567 [0.538, 0.595] | 0.570 [0.541, 0.600] | 0.565 [0.518, 0.613] | 0.579 [0.530, 0.629] |
-| small ResNet + CBAM, attention pool | 0.560 [0.528, 0.591] | 0.547 [0.521, 0.572] | 0.556 [0.524, 0.592] | 0.567 [0.523, 0.613] |
+| model | 204 bands: bal. acc. [95% CI] | 204 bands: AUC [95% CI] | 204 bands: AUPRC [95% CI] | RGB: bal. acc. [95% CI] | RGB: AUC [95% CI] | RGB: AUPRC [95% CI] |
+|---|---|---|---|---|---|---|
+| logistic regression | 0.533 [0.473, 0.593] | 0.528 [0.458, 0.599] | 0.482 [0.443, 0.546] | 0.491 [0.431, 0.551] | 0.470 [0.400, 0.541] | 0.498 [0.445, 0.562] |
+| CNN, mean pool | 0.569 [0.537, 0.601] | 0.563 [0.532, 0.594] | 0.574 [0.535, 0.620] | 0.551 [0.510, 0.594] | 0.578 [0.530, 0.627] | 0.563 [0.517, 0.624] |
+| CNN, attention pool | 0.553 [0.521, 0.585] | 0.545 [0.521, 0.570] | 0.582 [0.546, 0.626] | 0.573 [0.528, 0.617] | 0.569 [0.524, 0.612] | 0.540 [0.499, 0.603] |
+| CNN + ECA, mean pool | 0.554 [0.526, 0.582] | 0.581 [0.551, 0.609] | 0.571 [0.539, 0.611] | 0.548 [0.507, 0.588] | 0.578 [0.533, 0.624] | 0.533 [0.499, 0.589] |
+| CNN + ECA, attention pool | 0.580 [0.548, 0.609] | 0.558 [0.527, 0.587] | 0.575 [0.541, 0.615] | 0.570 [0.525, 0.613] | 0.587 [0.536, 0.635] | 0.537 [0.497, 0.595] |
+| CNN + CBAM, mean pool | 0.535 [0.499, 0.568] | 0.555 [0.522, 0.585] | 0.566 [0.528, 0.612] | 0.551 [0.499, 0.598] | 0.537 [0.487, 0.586] | 0.510 [0.472, 0.568] |
+| CNN + CBAM, attention pool | 0.561 [0.533, 0.593] | 0.571 [0.539, 0.601] | 0.561 [0.527, 0.608] | 0.540 [0.492, 0.589] | 0.530 [0.474, 0.587] | 0.504 [0.467, 0.562] |
+| small ResNet, mean pool | 0.564 [0.536, 0.592] | 0.568 [0.538, 0.597] | 0.605 [0.571, 0.646] | 0.566 [0.527, 0.602] | 0.555 [0.519, 0.590] | 0.557 [0.516, 0.624] |
+| small ResNet, attention pool | 0.561 [0.533, 0.589] | 0.552 [0.531, 0.573] | 0.587 [0.556, 0.625] | 0.566 [0.526, 0.602] | 0.581 [0.545, 0.615] | 0.567 [0.523, 0.620] |
+| small ResNet + ECA, mean pool | 0.573 [0.542, 0.601] | 0.562 [0.538, 0.588] | 0.578 [0.546, 0.617] | 0.570 [0.530, 0.606] | 0.611 [0.568, 0.655] | 0.586 [0.539, 0.648] |
+| small ResNet + ECA, attention pool | 0.545 [0.516, 0.576] | 0.572 [0.541, 0.601] | 0.588 [0.550, 0.630] | 0.566 [0.533, 0.602] | 0.605 [0.567, 0.642] | 0.567 [0.529, 0.625] |
+| small ResNet + CBAM, mean pool | 0.567 [0.538, 0.595] | 0.570 [0.541, 0.600] | 0.600 [0.567, 0.639] | 0.565 [0.518, 0.613] | 0.579 [0.530, 0.629] | 0.587 [0.535, 0.650] |
+| small ResNet + CBAM, attention pool | 0.560 [0.528, 0.591] | 0.547 [0.521, 0.572] | 0.565 [0.535, 0.603] | 0.556 [0.524, 0.592] | 0.567 [0.523, 0.613] | 0.552 [0.512, 0.616] |
+
+AUPRC (average precision, added 2026-12-01; descriptive, never marked): chance is the share of diseased leaves, 0.488; AUC's chance is 0.5.
 
 Comparisons (# column): **1** against logistic regression, same data; **2a** ECA / CBAM against the same network and pooling without them; **2b** attention against mean pooling, same network; **3** small ResNet against CNN, same module and pooling; **4** 204 bands against RGB, same model.
 
@@ -850,21 +856,23 @@ Marked, of 77 comparisons: balanced accuracy 7 ✓ and 0 ✗; AUC 12 ✓ and 2 �
 
 ### Leafroll, Vidal
 
-| model | 204 bands: bal. acc. [95% CI] | 204 bands: AUC [95% CI] | RGB: bal. acc. [95% CI] | RGB: AUC [95% CI] |
-|---|---|---|---|---|
-| logistic regression | 0.457 [0.370, 0.543] | 0.432 [0.335, 0.543] | 0.422 [0.336, 0.510] | 0.411 [0.300, 0.529] |
-| CNN, mean pool | 0.454 [0.394, 0.522] | 0.424 [0.374, 0.473] | 0.384 [0.371, 0.397] | 0.392 [0.355, 0.428] |
-| CNN, attention pool | 0.461 [0.385, 0.542] | 0.435 [0.374, 0.500] | 0.480 [0.420, 0.541] | 0.411 [0.368, 0.458] |
-| CNN + ECA, mean pool | 0.400 [0.355, 0.452] | 0.414 [0.363, 0.474] | 0.491 [0.478, 0.505] | 0.414 [0.381, 0.447] |
-| CNN + ECA, attention pool | 0.457 [0.386, 0.536] | 0.417 [0.356, 0.482] | 0.481 [0.414, 0.549] | 0.435 [0.375, 0.492] |
-| CNN + CBAM, mean pool | 0.478 [0.420, 0.543] | 0.430 [0.365, 0.496] | 0.432 [0.399, 0.475] | 0.389 [0.314, 0.476] |
-| CNN + CBAM, attention pool | 0.411 [0.342, 0.485] | 0.406 [0.343, 0.474] | 0.503 [0.439, 0.572] | 0.478 [0.394, 0.583] |
-| small ResNet, mean pool | 0.492 [0.419, 0.569] | 0.469 [0.399, 0.547] | 0.450 [0.438, 0.463] | 0.405 [0.367, 0.442] |
-| small ResNet, attention pool | 0.482 [0.412, 0.552] | 0.461 [0.394, 0.526] | 0.408 [0.346, 0.466] | 0.385 [0.342, 0.425] |
-| small ResNet + ECA, mean pool | 0.453 [0.381, 0.518] | 0.428 [0.357, 0.500] | 0.435 [0.377, 0.498] | 0.394 [0.337, 0.454] |
-| small ResNet + ECA, attention pool | 0.453 [0.384, 0.522] | 0.448 [0.377, 0.524] | 0.419 [0.382, 0.464] | 0.416 [0.371, 0.462] |
-| small ResNet + CBAM, mean pool | 0.417 [0.349, 0.484] | 0.457 [0.382, 0.533] | 0.458 [0.415, 0.505] | 0.458 [0.397, 0.512] |
-| small ResNet + CBAM, attention pool | 0.437 [0.379, 0.502] | 0.447 [0.366, 0.531] | 0.514 [0.441, 0.595] | 0.476 [0.394, 0.569] |
+| model | 204 bands: bal. acc. [95% CI] | 204 bands: AUC [95% CI] | 204 bands: AUPRC [95% CI] | RGB: bal. acc. [95% CI] | RGB: AUC [95% CI] | RGB: AUPRC [95% CI] |
+|---|---|---|---|---|---|---|
+| logistic regression | 0.457 [0.370, 0.543] | 0.432 [0.335, 0.543] | 0.115 [0.079, 0.223] | 0.422 [0.336, 0.510] | 0.411 [0.300, 0.529] | 0.100 [0.077, 0.176] |
+| CNN, mean pool | 0.454 [0.394, 0.522] | 0.424 [0.374, 0.473] | 0.091 [0.086, 0.113] | 0.384 [0.371, 0.397] | 0.392 [0.355, 0.428] | 0.086 [0.084, 0.098] |
+| CNN, attention pool | 0.461 [0.385, 0.542] | 0.435 [0.374, 0.500] | 0.095 [0.084, 0.138] | 0.480 [0.420, 0.541] | 0.411 [0.368, 0.458] | 0.085 [0.082, 0.099] |
+| CNN + ECA, mean pool | 0.400 [0.355, 0.452] | 0.414 [0.363, 0.474] | 0.099 [0.088, 0.139] | 0.491 [0.478, 0.505] | 0.414 [0.381, 0.447] | 0.089 [0.087, 0.105] |
+| CNN + ECA, attention pool | 0.457 [0.386, 0.536] | 0.417 [0.356, 0.482] | 0.089 [0.082, 0.114] | 0.481 [0.414, 0.549] | 0.435 [0.375, 0.492] | 0.090 [0.084, 0.107] |
+| CNN + CBAM, mean pool | 0.478 [0.420, 0.543] | 0.430 [0.365, 0.496] | 0.106 [0.089, 0.171] | 0.432 [0.399, 0.475] | 0.389 [0.314, 0.476] | 0.088 [0.076, 0.143] |
+| CNN + CBAM, attention pool | 0.411 [0.342, 0.485] | 0.406 [0.343, 0.474] | 0.089 [0.080, 0.115] | 0.503 [0.439, 0.572] | 0.478 [0.394, 0.583] | 0.126 [0.094, 0.218] |
+| small ResNet, mean pool | 0.492 [0.419, 0.569] | 0.469 [0.399, 0.547] | 0.106 [0.092, 0.164] | 0.450 [0.438, 0.463] | 0.405 [0.367, 0.442] | 0.086 [0.084, 0.100] |
+| small ResNet, attention pool | 0.482 [0.412, 0.552] | 0.461 [0.394, 0.526] | 0.099 [0.091, 0.126] | 0.408 [0.346, 0.466] | 0.385 [0.342, 0.425] | 0.084 [0.080, 0.101] |
+| small ResNet + ECA, mean pool | 0.453 [0.381, 0.518] | 0.428 [0.357, 0.500] | 0.092 [0.082, 0.122] | 0.435 [0.377, 0.498] | 0.394 [0.337, 0.454] | 0.084 [0.079, 0.100] |
+| small ResNet + ECA, attention pool | 0.453 [0.384, 0.522] | 0.448 [0.377, 0.524] | 0.102 [0.089, 0.143] | 0.419 [0.382, 0.464] | 0.416 [0.371, 0.462] | 0.097 [0.087, 0.143] |
+| small ResNet + CBAM, mean pool | 0.417 [0.349, 0.484] | 0.457 [0.382, 0.533] | 0.108 [0.088, 0.178] | 0.458 [0.415, 0.505] | 0.458 [0.397, 0.512] | 0.095 [0.088, 0.115] |
+| small ResNet + CBAM, attention pool | 0.437 [0.379, 0.502] | 0.447 [0.366, 0.531] | 0.100 [0.085, 0.140] | 0.514 [0.441, 0.595] | 0.476 [0.394, 0.569] | 0.105 [0.089, 0.169] |
+
+AUPRC (average precision, added 2026-12-01; descriptive, never marked): chance is the share of diseased leaves, 0.104; AUC's chance is 0.5.
 
 Comparisons (# column): **1** against logistic regression, same data; **2a** ECA / CBAM against the same network and pooling without them; **2b** attention against mean pooling, same network; **3** small ResNet against CNN, same module and pooling; **4** 204 bands against RGB, same model.
 
@@ -952,22 +960,24 @@ Marked, of 77 comparisons: balanced accuracy 4 ✓ and 1 ✗; AUC 2 ✓ and 0 �
 
 ### Leafroll, pooled, Baco + Chardonnay + Vidal (leafroll never uses Cab Franc)
 
-| model | 204 bands: bal. acc. [95% CI] | 204 bands: AUC [95% CI] | RGB: bal. acc. [95% CI] | RGB: AUC [95% CI] |
-|---|---|---|---|---|
-| logistic regression | 0.587 [0.557, 0.616] | 0.619 [0.594, 0.644] | 0.573 [0.546, 0.599] | 0.622 [0.595, 0.647] |
-| variety-only rule | 0.676 [0.676, 0.676] | 0.652 [0.652, 0.652] | 0.676 [0.676, 0.676] | 0.652 [0.652, 0.652] |
-| CNN, mean pool | 0.598 [0.579, 0.617] | 0.635 [0.617, 0.654] | 0.607 [0.581, 0.631] | 0.619 [0.594, 0.643] |
-| CNN, attention pool | 0.595 [0.576, 0.616] | 0.624 [0.603, 0.644] | 0.615 [0.590, 0.638] | 0.614 [0.589, 0.639] |
-| CNN + ECA, mean pool | 0.606 [0.586, 0.627] | 0.636 [0.616, 0.656] | 0.608 [0.582, 0.632] | 0.624 [0.600, 0.646] |
-| CNN + ECA, attention pool | 0.607 [0.589, 0.625] | 0.633 [0.615, 0.651] | 0.615 [0.591, 0.638] | 0.614 [0.589, 0.637] |
-| CNN + CBAM, mean pool | 0.612 [0.591, 0.631] | 0.651 [0.630, 0.671] | 0.600 [0.574, 0.624] | 0.615 [0.592, 0.636] |
-| CNN + CBAM, attention pool | 0.626 [0.604, 0.647] | 0.666 [0.648, 0.684] | 0.591 [0.564, 0.616] | 0.605 [0.581, 0.627] |
-| small ResNet, mean pool | 0.584 [0.563, 0.604] | 0.632 [0.612, 0.652] | 0.596 [0.572, 0.621] | 0.620 [0.596, 0.643] |
-| small ResNet, attention pool | 0.611 [0.590, 0.635] | 0.661 [0.640, 0.682] | 0.630 [0.606, 0.652] | 0.633 [0.609, 0.656] |
-| small ResNet + ECA, mean pool | 0.604 [0.584, 0.624] | 0.654 [0.636, 0.674] | 0.608 [0.586, 0.631] | 0.612 [0.588, 0.635] |
-| small ResNet + ECA, attention pool | 0.574 [0.554, 0.593] | 0.622 [0.603, 0.641] | 0.605 [0.581, 0.628] | 0.610 [0.584, 0.635] |
-| small ResNet + CBAM, mean pool | 0.612 [0.595, 0.629] | 0.637 [0.621, 0.654] | pending | pending |
-| small ResNet + CBAM, attention pool | 0.585 [0.567, 0.602] | 0.626 [0.608, 0.645] | pending | pending |
+| model | 204 bands: bal. acc. [95% CI] | 204 bands: AUC [95% CI] | 204 bands: AUPRC [95% CI] | RGB: bal. acc. [95% CI] | RGB: AUC [95% CI] | RGB: AUPRC [95% CI] |
+|---|---|---|---|---|---|---|
+| logistic regression | 0.587 [0.557, 0.616] | 0.619 [0.594, 0.644] | 0.397 [0.374, 0.431] | 0.573 [0.546, 0.599] | 0.622 [0.595, 0.647] | 0.427 [0.401, 0.464] |
+| variety-only rule | 0.676 [0.676, 0.676] | 0.652 [0.652, 0.652] | 0.418 [0.418, 0.418] | 0.676 [0.676, 0.676] | 0.652 [0.652, 0.652] | 0.418 [0.418, 0.418] |
+| CNN, mean pool | 0.598 [0.579, 0.617] | 0.635 [0.617, 0.654] | 0.454 [0.433, 0.483] | 0.607 [0.581, 0.631] | 0.619 [0.594, 0.643] | 0.411 [0.387, 0.445] |
+| CNN, attention pool | 0.595 [0.576, 0.616] | 0.624 [0.603, 0.644] | 0.436 [0.408, 0.470] | 0.615 [0.590, 0.638] | 0.614 [0.589, 0.639] | 0.408 [0.385, 0.441] |
+| CNN + ECA, mean pool | 0.606 [0.586, 0.627] | 0.636 [0.616, 0.656] | 0.446 [0.423, 0.476] | 0.608 [0.582, 0.632] | 0.624 [0.600, 0.646] | 0.412 [0.390, 0.445] |
+| CNN + ECA, attention pool | 0.607 [0.589, 0.625] | 0.633 [0.615, 0.651] | 0.465 [0.439, 0.499] | 0.615 [0.591, 0.638] | 0.614 [0.589, 0.637] | 0.408 [0.383, 0.442] |
+| CNN + CBAM, mean pool | 0.612 [0.591, 0.631] | 0.651 [0.630, 0.671] | 0.461 [0.434, 0.502] | 0.600 [0.574, 0.624] | 0.615 [0.592, 0.636] | 0.403 [0.381, 0.436] |
+| CNN + CBAM, attention pool | 0.626 [0.604, 0.647] | 0.666 [0.648, 0.684] | 0.473 [0.446, 0.510] | 0.591 [0.564, 0.616] | 0.605 [0.581, 0.627] | 0.395 [0.375, 0.426] |
+| small ResNet, mean pool | 0.584 [0.563, 0.604] | 0.632 [0.612, 0.652] | 0.445 [0.422, 0.481] | 0.596 [0.572, 0.621] | 0.620 [0.596, 0.643] | 0.429 [0.403, 0.466] |
+| small ResNet, attention pool | 0.611 [0.590, 0.635] | 0.661 [0.640, 0.682] | 0.473 [0.444, 0.511] | 0.630 [0.606, 0.652] | 0.633 [0.609, 0.656] | 0.423 [0.400, 0.457] |
+| small ResNet + ECA, mean pool | 0.604 [0.584, 0.624] | 0.654 [0.636, 0.674] | 0.464 [0.438, 0.499] | 0.608 [0.586, 0.631] | 0.612 [0.588, 0.635] | 0.396 [0.376, 0.427] |
+| small ResNet + ECA, attention pool | 0.574 [0.554, 0.593] | 0.622 [0.603, 0.641] | 0.450 [0.423, 0.491] | 0.605 [0.581, 0.628] | 0.610 [0.584, 0.635] | 0.410 [0.384, 0.447] |
+| small ResNet + CBAM, mean pool | 0.612 [0.595, 0.629] | 0.637 [0.621, 0.654] | 0.453 [0.432, 0.482] | pending | pending | pending |
+| small ResNet + CBAM, attention pool | 0.585 [0.567, 0.602] | 0.626 [0.608, 0.645] | 0.467 [0.440, 0.503] | pending | pending | pending |
+
+AUPRC (average precision, added 2026-12-01; descriptive, never marked): chance is the share of diseased leaves, 0.341; AUC's chance is 0.5.
 
 Comparisons (# column): **1** against logistic regression, same data; **1b** against the variety-only rule (pooled sets); **2a** ECA / CBAM against the same network and pooling without them; **2b** attention against mean pooling, same network; **3** small ResNet against CNN, same module and pooling; **4** 204 bands against RGB, same model.
 
@@ -1070,21 +1080,23 @@ Marked, of 92 comparisons: balanced accuracy 10 ✓ and 29 ✗; AUC 11 ✓ and 2
 
 ### Red blotch, Baco
 
-| model | 204 bands: bal. acc. [95% CI] | 204 bands: AUC [95% CI] | RGB: bal. acc. [95% CI] | RGB: AUC [95% CI] |
-|---|---|---|---|---|
-| logistic regression | 0.548 [0.489, 0.601] | 0.526 [0.453, 0.595] | 0.559 [0.507, 0.614] | 0.522 [0.458, 0.590] |
-| CNN, mean pool | 0.500 [0.459, 0.543] | 0.497 [0.450, 0.544] | 0.526 [0.482, 0.574] | 0.529 [0.478, 0.586] |
-| CNN, attention pool | 0.485 [0.441, 0.531] | 0.493 [0.446, 0.542] | 0.536 [0.486, 0.590] | 0.561 [0.507, 0.620] |
-| CNN + ECA, mean pool | 0.483 [0.437, 0.533] | 0.519 [0.469, 0.569] | 0.512 [0.466, 0.561] | 0.537 [0.481, 0.595] |
-| CNN + ECA, attention pool | 0.521 [0.486, 0.555] | 0.524 [0.482, 0.567] | 0.513 [0.468, 0.560] | 0.531 [0.483, 0.583] |
-| CNN + CBAM, mean pool | 0.471 [0.424, 0.516] | 0.471 [0.427, 0.514] | 0.521 [0.474, 0.567] | 0.513 [0.458, 0.572] |
-| CNN + CBAM, attention pool | 0.518 [0.466, 0.570] | 0.480 [0.420, 0.539] | 0.496 [0.443, 0.547] | 0.507 [0.455, 0.561] |
-| small ResNet, mean pool | 0.508 [0.471, 0.545] | 0.483 [0.431, 0.539] | 0.550 [0.497, 0.604] | 0.569 [0.514, 0.630] |
-| small ResNet, attention pool | 0.496 [0.446, 0.543] | 0.485 [0.430, 0.541] | 0.537 [0.487, 0.589] | 0.559 [0.503, 0.616] |
-| small ResNet + ECA, mean pool | 0.509 [0.457, 0.559] | 0.522 [0.463, 0.584] | 0.529 [0.481, 0.581] | 0.566 [0.508, 0.627] |
-| small ResNet + ECA, attention pool | 0.489 [0.440, 0.538] | 0.498 [0.444, 0.556] | 0.526 [0.475, 0.576] | 0.542 [0.484, 0.603] |
-| small ResNet + CBAM, mean pool | 0.484 [0.450, 0.521] | 0.495 [0.453, 0.536] | 0.518 [0.474, 0.566] | 0.535 [0.482, 0.591] |
-| small ResNet + CBAM, attention pool | 0.504 [0.456, 0.555] | 0.492 [0.438, 0.544] | 0.506 [0.462, 0.551] | 0.538 [0.485, 0.594] |
+| model | 204 bands: bal. acc. [95% CI] | 204 bands: AUC [95% CI] | 204 bands: AUPRC [95% CI] | RGB: bal. acc. [95% CI] | RGB: AUC [95% CI] | RGB: AUPRC [95% CI] |
+|---|---|---|---|---|---|---|
+| logistic regression | 0.548 [0.489, 0.601] | 0.526 [0.453, 0.595] | 0.547 [0.501, 0.613] | 0.559 [0.507, 0.614] | 0.522 [0.458, 0.590] | 0.548 [0.506, 0.611] |
+| CNN, mean pool | 0.500 [0.459, 0.543] | 0.497 [0.450, 0.544] | 0.536 [0.508, 0.581] | 0.526 [0.482, 0.574] | 0.529 [0.478, 0.586] | 0.590 [0.544, 0.656] |
+| CNN, attention pool | 0.485 [0.441, 0.531] | 0.493 [0.446, 0.542] | 0.545 [0.508, 0.609] | 0.536 [0.486, 0.590] | 0.561 [0.507, 0.620] | 0.609 [0.562, 0.675] |
+| CNN + ECA, mean pool | 0.483 [0.437, 0.533] | 0.519 [0.469, 0.569] | 0.599 [0.549, 0.658] | 0.512 [0.466, 0.561] | 0.537 [0.481, 0.595] | 0.592 [0.547, 0.657] |
+| CNN + ECA, attention pool | 0.521 [0.486, 0.555] | 0.524 [0.482, 0.567] | 0.563 [0.532, 0.615] | 0.513 [0.468, 0.560] | 0.531 [0.483, 0.583] | 0.596 [0.551, 0.655] |
+| CNN + CBAM, mean pool | 0.471 [0.424, 0.516] | 0.471 [0.427, 0.514] | 0.505 [0.482, 0.547] | 0.521 [0.474, 0.567] | 0.513 [0.458, 0.572] | 0.585 [0.537, 0.657] |
+| CNN + CBAM, attention pool | 0.518 [0.466, 0.570] | 0.480 [0.420, 0.539] | 0.527 [0.487, 0.578] | 0.496 [0.443, 0.547] | 0.507 [0.455, 0.561] | 0.572 [0.529, 0.636] |
+| small ResNet, mean pool | 0.508 [0.471, 0.545] | 0.483 [0.431, 0.539] | 0.529 [0.497, 0.582] | 0.550 [0.497, 0.604] | 0.569 [0.514, 0.630] | 0.624 [0.575, 0.690] |
+| small ResNet, attention pool | 0.496 [0.446, 0.543] | 0.485 [0.430, 0.541] | 0.550 [0.510, 0.605] | 0.537 [0.487, 0.589] | 0.559 [0.503, 0.616] | 0.611 [0.563, 0.677] |
+| small ResNet + ECA, mean pool | 0.509 [0.457, 0.559] | 0.522 [0.463, 0.584] | 0.562 [0.519, 0.633] | 0.529 [0.481, 0.581] | 0.566 [0.508, 0.627] | 0.618 [0.567, 0.687] |
+| small ResNet + ECA, attention pool | 0.489 [0.440, 0.538] | 0.498 [0.444, 0.556] | 0.550 [0.512, 0.611] | 0.526 [0.475, 0.576] | 0.542 [0.484, 0.603] | 0.584 [0.538, 0.651] |
+| small ResNet + CBAM, mean pool | 0.484 [0.450, 0.521] | 0.495 [0.453, 0.536] | 0.558 [0.521, 0.607] | 0.518 [0.474, 0.566] | 0.535 [0.482, 0.591] | 0.594 [0.547, 0.661] |
+| small ResNet + CBAM, attention pool | 0.504 [0.456, 0.555] | 0.492 [0.438, 0.544] | 0.549 [0.512, 0.610] | 0.506 [0.462, 0.551] | 0.538 [0.485, 0.594] | 0.574 [0.532, 0.638] |
+
+AUPRC (average precision, added 2026-12-01; descriptive, never marked): chance is the share of diseased leaves, 0.544; AUC's chance is 0.5.
 
 Comparisons (# column): **1** against logistic regression, same data; **2a** ECA / CBAM against the same network and pooling without them; **2b** attention against mean pooling, same network; **3** small ResNet against CNN, same module and pooling; **4** 204 bands against RGB, same model.
 
@@ -1172,21 +1184,23 @@ Marked, of 77 comparisons: balanced accuracy 0 ✓ and 1 ✗; AUC 3 ✓ and 6 �
 
 ### Red blotch, Chardonnay
 
-| model | 204 bands: bal. acc. [95% CI] | 204 bands: AUC [95% CI] | RGB: bal. acc. [95% CI] | RGB: AUC [95% CI] |
-|---|---|---|---|---|
-| logistic regression | 0.597 [0.537, 0.656] | 0.566 [0.491, 0.637] | 0.634 [0.575, 0.694] | 0.656 [0.589, 0.722] |
-| CNN, mean pool | 0.523 [0.474, 0.571] | 0.540 [0.482, 0.595] | 0.610 [0.551, 0.666] | 0.634 [0.568, 0.696] |
-| CNN, attention pool | 0.512 [0.461, 0.563] | 0.536 [0.481, 0.590] | 0.587 [0.531, 0.644] | 0.612 [0.544, 0.676] |
-| CNN + ECA, mean pool | 0.546 [0.502, 0.589] | 0.586 [0.533, 0.638] | 0.600 [0.542, 0.658] | 0.620 [0.551, 0.684] |
-| CNN + ECA, attention pool | 0.572 [0.522, 0.622] | 0.539 [0.480, 0.594] | 0.603 [0.546, 0.661] | 0.633 [0.568, 0.694] |
-| CNN + CBAM, mean pool | 0.560 [0.505, 0.614] | 0.577 [0.518, 0.636] | 0.611 [0.555, 0.667] | 0.599 [0.532, 0.661] |
-| CNN + CBAM, attention pool | 0.591 [0.538, 0.642] | 0.584 [0.525, 0.642] | 0.597 [0.540, 0.651] | 0.614 [0.548, 0.676] |
-| small ResNet, mean pool | 0.589 [0.537, 0.642] | 0.571 [0.515, 0.626] | 0.611 [0.560, 0.663] | 0.597 [0.543, 0.648] |
-| small ResNet, attention pool | 0.542 [0.495, 0.589] | 0.543 [0.496, 0.589] | 0.626 [0.578, 0.673] | 0.609 [0.555, 0.658] |
-| small ResNet + ECA, mean pool | 0.590 [0.543, 0.636] | 0.559 [0.504, 0.612] | 0.628 [0.576, 0.679] | 0.617 [0.555, 0.674] |
-| small ResNet + ECA, attention pool | 0.595 [0.542, 0.644] | 0.564 [0.508, 0.618] | 0.596 [0.539, 0.652] | 0.606 [0.538, 0.671] |
-| small ResNet + CBAM, mean pool | 0.572 [0.517, 0.624] | 0.559 [0.502, 0.613] | 0.609 [0.554, 0.667] | 0.621 [0.553, 0.685] |
-| small ResNet + CBAM, attention pool | 0.554 [0.504, 0.605] | 0.541 [0.481, 0.597] | 0.594 [0.538, 0.648] | 0.592 [0.525, 0.660] |
+| model | 204 bands: bal. acc. [95% CI] | 204 bands: AUC [95% CI] | 204 bands: AUPRC [95% CI] | RGB: bal. acc. [95% CI] | RGB: AUC [95% CI] | RGB: AUPRC [95% CI] |
+|---|---|---|---|---|---|---|
+| logistic regression | 0.597 [0.537, 0.656] | 0.566 [0.491, 0.637] | 0.467 [0.396, 0.550] | 0.634 [0.575, 0.694] | 0.656 [0.589, 0.722] | 0.484 [0.419, 0.566] |
+| CNN, mean pool | 0.523 [0.474, 0.571] | 0.540 [0.482, 0.595] | 0.469 [0.400, 0.548] | 0.610 [0.551, 0.666] | 0.634 [0.568, 0.696] | 0.516 [0.440, 0.602] |
+| CNN, attention pool | 0.512 [0.461, 0.563] | 0.536 [0.481, 0.590] | 0.455 [0.390, 0.532] | 0.587 [0.531, 0.644] | 0.612 [0.544, 0.676] | 0.488 [0.417, 0.574] |
+| CNN + ECA, mean pool | 0.546 [0.502, 0.589] | 0.586 [0.533, 0.638] | 0.512 [0.441, 0.590] | 0.600 [0.542, 0.658] | 0.620 [0.551, 0.684] | 0.491 [0.419, 0.577] |
+| CNN + ECA, attention pool | 0.572 [0.522, 0.622] | 0.539 [0.480, 0.594] | 0.462 [0.393, 0.539] | 0.603 [0.546, 0.661] | 0.633 [0.568, 0.694] | 0.502 [0.428, 0.588] |
+| CNN + CBAM, mean pool | 0.560 [0.505, 0.614] | 0.577 [0.518, 0.636] | 0.498 [0.429, 0.582] | 0.611 [0.555, 0.667] | 0.599 [0.532, 0.661] | 0.479 [0.409, 0.563] |
+| CNN + CBAM, attention pool | 0.591 [0.538, 0.642] | 0.584 [0.525, 0.642] | 0.489 [0.422, 0.573] | 0.597 [0.540, 0.651] | 0.614 [0.548, 0.676] | 0.494 [0.422, 0.581] |
+| small ResNet, mean pool | 0.589 [0.537, 0.642] | 0.571 [0.515, 0.626] | 0.495 [0.425, 0.580] | 0.611 [0.560, 0.663] | 0.597 [0.543, 0.648] | 0.476 [0.412, 0.554] |
+| small ResNet, attention pool | 0.542 [0.495, 0.589] | 0.543 [0.496, 0.589] | 0.443 [0.384, 0.514] | 0.626 [0.578, 0.673] | 0.609 [0.555, 0.658] | 0.490 [0.427, 0.575] |
+| small ResNet + ECA, mean pool | 0.590 [0.543, 0.636] | 0.559 [0.504, 0.612] | 0.478 [0.410, 0.553] | 0.628 [0.576, 0.679] | 0.617 [0.555, 0.674] | 0.516 [0.442, 0.597] |
+| small ResNet + ECA, attention pool | 0.595 [0.542, 0.644] | 0.564 [0.508, 0.618] | 0.472 [0.406, 0.548] | 0.596 [0.539, 0.652] | 0.606 [0.538, 0.671] | 0.501 [0.427, 0.585] |
+| small ResNet + CBAM, mean pool | 0.572 [0.517, 0.624] | 0.559 [0.502, 0.613] | 0.483 [0.414, 0.561] | 0.609 [0.554, 0.667] | 0.621 [0.553, 0.685] | 0.491 [0.422, 0.575] |
+| small ResNet + CBAM, attention pool | 0.554 [0.504, 0.605] | 0.541 [0.481, 0.597] | 0.461 [0.397, 0.538] | 0.594 [0.538, 0.648] | 0.592 [0.525, 0.660] | 0.487 [0.414, 0.576] |
+
+AUPRC (average precision, added 2026-12-01; descriptive, never marked): chance is the share of diseased leaves, 0.352; AUC's chance is 0.5.
 
 Comparisons (# column): **1** against logistic regression, same data; **2a** ECA / CBAM against the same network and pooling without them; **2b** attention against mean pooling, same network; **3** small ResNet against CNN, same module and pooling; **4** 204 bands against RGB, same model.
 
@@ -1274,21 +1288,23 @@ Marked, of 77 comparisons: balanced accuracy 2 ✓ and 9 ✗; AUC 5 ✓ and 23 �
 
 ### Red blotch, Vidal
 
-| model | 204 bands: bal. acc. [95% CI] | 204 bands: AUC [95% CI] | RGB: bal. acc. [95% CI] | RGB: AUC [95% CI] |
-|---|---|---|---|---|
-| logistic regression | 0.538 [0.476, 0.601] | 0.566 [0.492, 0.636] | 0.528 [0.461, 0.589] | 0.607 [0.533, 0.674] |
-| CNN, mean pool | 0.518 [0.467, 0.570] | 0.542 [0.483, 0.599] | 0.515 [0.461, 0.569] | 0.512 [0.455, 0.565] |
-| CNN, attention pool | 0.493 [0.441, 0.541] | 0.538 [0.484, 0.589] | 0.526 [0.474, 0.578] | 0.511 [0.457, 0.562] |
-| CNN + ECA, mean pool | 0.486 [0.443, 0.531] | 0.559 [0.515, 0.602] | 0.505 [0.450, 0.558] | 0.532 [0.474, 0.590] |
-| CNN + ECA, attention pool | 0.510 [0.466, 0.554] | 0.535 [0.483, 0.583] | 0.504 [0.453, 0.555] | 0.544 [0.486, 0.599] |
-| CNN + CBAM, mean pool | 0.549 [0.503, 0.594] | 0.574 [0.521, 0.623] | 0.573 [0.518, 0.628] | 0.565 [0.510, 0.623] |
-| CNN + CBAM, attention pool | 0.480 [0.437, 0.526] | 0.519 [0.475, 0.560] | 0.533 [0.485, 0.584] | 0.561 [0.506, 0.615] |
-| small ResNet, mean pool | 0.546 [0.490, 0.600] | 0.577 [0.517, 0.635] | 0.500 [0.454, 0.546] | 0.524 [0.466, 0.576] |
-| small ResNet, attention pool | 0.495 [0.445, 0.544] | 0.529 [0.472, 0.584] | 0.494 [0.449, 0.536] | 0.529 [0.473, 0.581] |
-| small ResNet + ECA, mean pool | 0.561 [0.509, 0.612] | 0.587 [0.532, 0.644] | 0.521 [0.470, 0.571] | 0.508 [0.448, 0.563] |
-| small ResNet + ECA, attention pool | 0.500 [0.456, 0.547] | 0.524 [0.477, 0.568] | 0.504 [0.452, 0.555] | 0.504 [0.447, 0.556] |
-| small ResNet + CBAM, mean pool | 0.528 [0.480, 0.575] | 0.543 [0.494, 0.592] | 0.539 [0.486, 0.591] | 0.537 [0.477, 0.590] |
-| small ResNet + CBAM, attention pool | 0.510 [0.473, 0.547] | 0.489 [0.444, 0.528] | 0.513 [0.462, 0.567] | 0.505 [0.449, 0.557] |
+| model | 204 bands: bal. acc. [95% CI] | 204 bands: AUC [95% CI] | 204 bands: AUPRC [95% CI] | RGB: bal. acc. [95% CI] | RGB: AUC [95% CI] | RGB: AUPRC [95% CI] |
+|---|---|---|---|---|---|---|
+| logistic regression | 0.538 [0.476, 0.601] | 0.566 [0.492, 0.636] | 0.745 [0.702, 0.790] | 0.528 [0.461, 0.589] | 0.607 [0.533, 0.674] | 0.793 [0.750, 0.833] |
+| CNN, mean pool | 0.518 [0.467, 0.570] | 0.542 [0.483, 0.599] | 0.724 [0.685, 0.774] | 0.515 [0.461, 0.569] | 0.512 [0.455, 0.565] | 0.736 [0.697, 0.776] |
+| CNN, attention pool | 0.493 [0.441, 0.541] | 0.538 [0.484, 0.589] | 0.720 [0.685, 0.767] | 0.526 [0.474, 0.578] | 0.511 [0.457, 0.562] | 0.729 [0.691, 0.769] |
+| CNN + ECA, mean pool | 0.486 [0.443, 0.531] | 0.559 [0.515, 0.602] | 0.731 [0.698, 0.777] | 0.505 [0.450, 0.558] | 0.532 [0.474, 0.590] | 0.747 [0.709, 0.786] |
+| CNN + ECA, attention pool | 0.510 [0.466, 0.554] | 0.535 [0.483, 0.583] | 0.719 [0.681, 0.770] | 0.504 [0.453, 0.555] | 0.544 [0.486, 0.599] | 0.746 [0.709, 0.786] |
+| CNN + CBAM, mean pool | 0.549 [0.503, 0.594] | 0.574 [0.521, 0.623] | 0.739 [0.702, 0.787] | 0.573 [0.518, 0.628] | 0.565 [0.510, 0.623] | 0.762 [0.722, 0.803] |
+| CNN + CBAM, attention pool | 0.480 [0.437, 0.526] | 0.519 [0.475, 0.560] | 0.729 [0.700, 0.760] | 0.533 [0.485, 0.584] | 0.561 [0.506, 0.615] | 0.762 [0.726, 0.800] |
+| small ResNet, mean pool | 0.546 [0.490, 0.600] | 0.577 [0.517, 0.635] | 0.752 [0.708, 0.802] | 0.500 [0.454, 0.546] | 0.524 [0.466, 0.576] | 0.742 [0.702, 0.781] |
+| small ResNet, attention pool | 0.495 [0.445, 0.544] | 0.529 [0.472, 0.584] | 0.725 [0.686, 0.767] | 0.494 [0.449, 0.536] | 0.529 [0.473, 0.581] | 0.739 [0.698, 0.780] |
+| small ResNet + ECA, mean pool | 0.561 [0.509, 0.612] | 0.587 [0.532, 0.644] | 0.768 [0.728, 0.814] | 0.521 [0.470, 0.571] | 0.508 [0.448, 0.563] | 0.740 [0.700, 0.778] |
+| small ResNet + ECA, attention pool | 0.500 [0.456, 0.547] | 0.524 [0.477, 0.568] | 0.711 [0.681, 0.752] | 0.504 [0.452, 0.555] | 0.504 [0.447, 0.556] | 0.727 [0.687, 0.767] |
+| small ResNet + CBAM, mean pool | 0.528 [0.480, 0.575] | 0.543 [0.494, 0.592] | 0.724 [0.693, 0.771] | 0.539 [0.486, 0.591] | 0.537 [0.477, 0.590] | 0.748 [0.711, 0.787] |
+| small ResNet + CBAM, attention pool | 0.510 [0.473, 0.547] | 0.489 [0.444, 0.528] | 0.701 [0.674, 0.738] | 0.513 [0.462, 0.567] | 0.505 [0.449, 0.557] | 0.728 [0.687, 0.771] |
+
+AUPRC (average precision, added 2026-12-01; descriptive, never marked): chance is the share of diseased leaves, 0.692; AUC's chance is 0.5.
 
 Comparisons (# column): **1** against logistic regression, same data; **2a** ECA / CBAM against the same network and pooling without them; **2b** attention against mean pooling, same network; **3** small ResNet against CNN, same module and pooling; **4** 204 bands against RGB, same model.
 
@@ -1376,22 +1392,24 @@ Marked, of 77 comparisons: balanced accuracy 3 ✓ and 2 ✗; AUC 4 ✓ and 24 �
 
 ### Red blotch, pooled, all 998 leaves
 
-| model | 204 bands: bal. acc. [95% CI] | 204 bands: AUC [95% CI] | RGB: bal. acc. [95% CI] | RGB: AUC [95% CI] |
-|---|---|---|---|---|
-| logistic regression | 0.663 [0.643, 0.684] | 0.724 [0.705, 0.742] | 0.641 [0.619, 0.664] | 0.683 [0.660, 0.706] |
-| variety-only rule | 0.706 [0.706, 0.706] | 0.764 [0.764, 0.764] | 0.706 [0.706, 0.706] | 0.764 [0.764, 0.764] |
-| CNN, mean pool | 0.693 [0.674, 0.710] | 0.748 [0.732, 0.764] | 0.671 [0.652, 0.689] | 0.742 [0.728, 0.757] |
-| CNN, attention pool | 0.677 [0.660, 0.694] | 0.748 [0.732, 0.763] | 0.669 [0.650, 0.688] | 0.747 [0.732, 0.762] |
-| CNN + ECA, mean pool | 0.685 [0.670, 0.701] | 0.752 [0.737, 0.766] | 0.672 [0.652, 0.691] | 0.752 [0.738, 0.767] |
-| CNN + ECA, attention pool | 0.683 [0.665, 0.701] | 0.741 [0.726, 0.756] | 0.674 [0.654, 0.693] | 0.748 [0.734, 0.763] |
-| CNN + CBAM, mean pool | 0.702 [0.684, 0.720] | 0.763 [0.748, 0.778] | 0.676 [0.655, 0.696] | 0.753 [0.738, 0.768] |
-| CNN + CBAM, attention pool | 0.699 [0.679, 0.719] | 0.763 [0.748, 0.778] | 0.676 [0.657, 0.695] | 0.755 [0.741, 0.769] |
-| small ResNet, mean pool | 0.691 [0.673, 0.709] | 0.755 [0.739, 0.771] | 0.671 [0.651, 0.690] | 0.738 [0.723, 0.753] |
-| small ResNet, attention pool | 0.686 [0.667, 0.704] | 0.752 [0.737, 0.767] | 0.671 [0.653, 0.690] | 0.744 [0.730, 0.759] |
-| small ResNet + ECA, mean pool | 0.691 [0.672, 0.708] | 0.755 [0.738, 0.771] | 0.678 [0.660, 0.696] | 0.745 [0.731, 0.760] |
-| small ResNet + ECA, attention pool | 0.668 [0.651, 0.687] | 0.747 [0.731, 0.762] | 0.676 [0.657, 0.694] | 0.747 [0.733, 0.761] |
-| small ResNet + CBAM, mean pool | 0.690 [0.671, 0.708] | 0.754 [0.738, 0.769] | pending | pending |
-| small ResNet + CBAM, attention pool | 0.689 [0.670, 0.708] | 0.760 [0.746, 0.774] | pending | pending |
+| model | 204 bands: bal. acc. [95% CI] | 204 bands: AUC [95% CI] | 204 bands: AUPRC [95% CI] | RGB: bal. acc. [95% CI] | RGB: AUC [95% CI] | RGB: AUPRC [95% CI] |
+|---|---|---|---|---|---|---|
+| logistic regression | 0.663 [0.643, 0.684] | 0.724 [0.705, 0.742] | 0.808 [0.792, 0.825] | 0.641 [0.619, 0.664] | 0.683 [0.660, 0.706] | 0.792 [0.775, 0.811] |
+| variety-only rule | 0.706 [0.706, 0.706] | 0.764 [0.764, 0.764] | 0.853 [0.853, 0.853] | 0.706 [0.706, 0.706] | 0.764 [0.764, 0.764] | 0.853 [0.853, 0.853] |
+| CNN, mean pool | 0.693 [0.674, 0.710] | 0.748 [0.732, 0.764] | 0.836 [0.825, 0.848] | 0.671 [0.652, 0.689] | 0.742 [0.728, 0.757] | 0.832 [0.823, 0.842] |
+| CNN, attention pool | 0.677 [0.660, 0.694] | 0.748 [0.732, 0.763] | 0.834 [0.823, 0.845] | 0.669 [0.650, 0.688] | 0.747 [0.732, 0.762] | 0.838 [0.827, 0.849] |
+| CNN + ECA, mean pool | 0.685 [0.670, 0.701] | 0.752 [0.737, 0.766] | 0.836 [0.827, 0.846] | 0.672 [0.652, 0.691] | 0.752 [0.738, 0.767] | 0.837 [0.827, 0.848] |
+| CNN + ECA, attention pool | 0.683 [0.665, 0.701] | 0.741 [0.726, 0.756] | 0.826 [0.816, 0.838] | 0.674 [0.654, 0.693] | 0.748 [0.734, 0.763] | 0.835 [0.825, 0.847] |
+| CNN + CBAM, mean pool | 0.702 [0.684, 0.720] | 0.763 [0.748, 0.778] | 0.845 [0.835, 0.858] | 0.676 [0.655, 0.696] | 0.753 [0.738, 0.768] | 0.838 [0.826, 0.853] |
+| CNN + CBAM, attention pool | 0.699 [0.679, 0.719] | 0.763 [0.748, 0.778] | 0.845 [0.836, 0.856] | 0.676 [0.657, 0.695] | 0.755 [0.741, 0.769] | 0.844 [0.833, 0.856] |
+| small ResNet, mean pool | 0.691 [0.673, 0.709] | 0.755 [0.739, 0.771] | 0.836 [0.825, 0.848] | 0.671 [0.651, 0.690] | 0.738 [0.723, 0.753] | 0.832 [0.821, 0.844] |
+| small ResNet, attention pool | 0.686 [0.667, 0.704] | 0.752 [0.737, 0.767] | 0.839 [0.828, 0.849] | 0.671 [0.653, 0.690] | 0.744 [0.730, 0.759] | 0.837 [0.826, 0.847] |
+| small ResNet + ECA, mean pool | 0.691 [0.672, 0.708] | 0.755 [0.738, 0.771] | 0.842 [0.832, 0.852] | 0.678 [0.660, 0.696] | 0.745 [0.731, 0.760] | 0.834 [0.824, 0.845] |
+| small ResNet + ECA, attention pool | 0.668 [0.651, 0.687] | 0.747 [0.731, 0.762] | 0.835 [0.824, 0.847] | 0.676 [0.657, 0.694] | 0.747 [0.733, 0.761] | 0.837 [0.827, 0.848] |
+| small ResNet + CBAM, mean pool | 0.690 [0.671, 0.708] | 0.754 [0.738, 0.769] | 0.844 [0.834, 0.854] | pending | pending | pending |
+| small ResNet + CBAM, attention pool | 0.689 [0.670, 0.708] | 0.760 [0.746, 0.774] | 0.842 [0.833, 0.853] | pending | pending | pending |
+
+AUPRC (average precision, added 2026-12-01; descriptive, never marked): chance is the share of diseased leaves, 0.638; AUC's chance is 0.5.
 
 Comparisons (# column): **1** against logistic regression, same data; **1b** against the variety-only rule (pooled sets); **2a** ECA / CBAM against the same network and pooling without them; **2b** attention against mean pooling, same network; **3** small ResNet against CNN, same module and pooling; **4** 204 bands against RGB, same model.
 
@@ -1494,22 +1512,24 @@ Marked, of 92 comparisons: balanced accuracy 20 ✓ and 19 ✗; AUC 26 ✓ and 1
 
 ### Red blotch, pooled, trained without Cab Franc (Baco + Chardonnay + Vidal)
 
-| model | 204 bands: bal. acc. [95% CI] | 204 bands: AUC [95% CI] | RGB: bal. acc. [95% CI] | RGB: AUC [95% CI] |
-|---|---|---|---|---|
-| logistic regression | 0.580 [0.557, 0.605] | 0.638 [0.614, 0.662] | 0.610 [0.588, 0.633] | 0.651 [0.628, 0.672] |
-| variety-only rule | 0.619 [0.619, 0.619] | 0.650 [0.650, 0.650] | 0.619 [0.619, 0.619] | 0.650 [0.650, 0.650] |
-| CNN, mean pool | 0.604 [0.582, 0.626] | 0.642 [0.620, 0.663] | pending | pending |
-| CNN, attention pool | 0.608 [0.585, 0.631] | 0.649 [0.628, 0.670] | pending | pending |
-| CNN + ECA, mean pool | 0.596 [0.574, 0.620] | 0.622 [0.602, 0.642] | pending | pending |
-| CNN + ECA, attention pool | 0.625 [0.605, 0.643] | 0.647 [0.627, 0.668] | pending | pending |
-| CNN + CBAM, mean pool | 0.607 [0.586, 0.628] | 0.635 [0.613, 0.657] | pending | pending |
-| CNN + CBAM, attention pool | 0.590 [0.567, 0.612] | 0.633 [0.611, 0.655] | pending | pending |
-| small ResNet, mean pool | 0.604 [0.580, 0.626] | 0.651 [0.628, 0.673] | pending | pending |
-| small ResNet, attention pool | 0.587 [0.564, 0.609] | 0.641 [0.621, 0.662] | pending | pending |
-| small ResNet + ECA, mean pool | 0.616 [0.593, 0.638] | 0.652 [0.629, 0.675] | pending | pending |
-| small ResNet + ECA, attention pool | 0.615 [0.592, 0.637] | 0.652 [0.630, 0.674] | pending | pending |
-| small ResNet + CBAM, mean pool | 0.609 [0.587, 0.630] | 0.648 [0.626, 0.671] | pending | pending |
-| small ResNet + CBAM, attention pool | 0.617 [0.592, 0.643] | 0.651 [0.629, 0.672] | pending | pending |
+| model | 204 bands: bal. acc. [95% CI] | 204 bands: AUC [95% CI] | 204 bands: AUPRC [95% CI] | RGB: bal. acc. [95% CI] | RGB: AUC [95% CI] | RGB: AUPRC [95% CI] |
+|---|---|---|---|---|---|---|
+| logistic regression | 0.580 [0.557, 0.605] | 0.638 [0.614, 0.662] | 0.646 [0.618, 0.679] | 0.610 [0.588, 0.633] | 0.651 [0.628, 0.672] | 0.663 [0.635, 0.692] |
+| variety-only rule | 0.619 [0.619, 0.619] | 0.650 [0.650, 0.650] | 0.650 [0.650, 0.650] | 0.619 [0.619, 0.619] | 0.650 [0.650, 0.650] | 0.650 [0.650, 0.650] |
+| CNN, mean pool | 0.604 [0.582, 0.626] | 0.642 [0.620, 0.663] | 0.654 [0.628, 0.682] | pending | pending | pending |
+| CNN, attention pool | 0.608 [0.585, 0.631] | 0.649 [0.628, 0.670] | 0.652 [0.627, 0.680] | pending | pending | pending |
+| CNN + ECA, mean pool | 0.596 [0.574, 0.620] | 0.622 [0.602, 0.642] | 0.630 [0.610, 0.655] | pending | pending | pending |
+| CNN + ECA, attention pool | 0.625 [0.605, 0.643] | 0.647 [0.627, 0.668] | 0.639 [0.615, 0.666] | pending | pending | pending |
+| CNN + CBAM, mean pool | 0.607 [0.586, 0.628] | 0.635 [0.613, 0.657] | 0.625 [0.602, 0.654] | pending | pending | pending |
+| CNN + CBAM, attention pool | 0.590 [0.567, 0.612] | 0.633 [0.611, 0.655] | 0.636 [0.612, 0.665] | pending | pending | pending |
+| small ResNet, mean pool | 0.604 [0.580, 0.626] | 0.651 [0.628, 0.673] | 0.657 [0.629, 0.688] | pending | pending | pending |
+| small ResNet, attention pool | 0.587 [0.564, 0.609] | 0.641 [0.621, 0.662] | 0.636 [0.612, 0.662] | pending | pending | pending |
+| small ResNet + ECA, mean pool | 0.616 [0.593, 0.638] | 0.652 [0.629, 0.675] | 0.658 [0.632, 0.688] | pending | pending | pending |
+| small ResNet + ECA, attention pool | 0.615 [0.592, 0.637] | 0.652 [0.630, 0.674] | 0.648 [0.623, 0.678] | pending | pending | pending |
+| small ResNet + CBAM, mean pool | 0.609 [0.587, 0.630] | 0.648 [0.626, 0.671] | 0.659 [0.632, 0.688] | pending | pending | pending |
+| small ResNet + CBAM, attention pool | 0.617 [0.592, 0.643] | 0.651 [0.629, 0.672] | 0.654 [0.629, 0.680] | pending | pending | pending |
+
+AUPRC (average precision, added 2026-12-01; descriptive, never marked): chance is the share of diseased leaves, 0.529; AUC's chance is 0.5.
 
 Comparisons (# column): **1** against logistic regression, same data; **1b** against the variety-only rule (pooled sets); **2a** ECA / CBAM against the same network and pooling without them; **2b** attention against mean pooling, same network; **3** small ResNet against CNN, same module and pooling; **4** 204 bands against RGB, same model.
 
@@ -1567,22 +1587,24 @@ Marked, of 47 comparisons: balanced accuracy 10 ✓ and 5 ✗; AUC 5 ✓ and 3 �
 
 ### Red blotch, pooled, all 998 leaves, scored without Cab Franc (same models as all 998)
 
-| model | 204 bands: bal. acc. [95% CI] | 204 bands: AUC [95% CI] | RGB: bal. acc. [95% CI] | RGB: AUC [95% CI] |
-|---|---|---|---|---|
-| logistic regression | 0.590 [0.566, 0.615] | 0.634 [0.611, 0.658] | 0.585 [0.559, 0.611] | 0.615 [0.587, 0.642] |
-| variety-only rule | 0.609 [0.609, 0.609] | 0.645 [0.645, 0.645] | 0.609 [0.609, 0.609] | 0.645 [0.645, 0.645] |
-| CNN, mean pool | 0.607 [0.585, 0.629] | 0.649 [0.627, 0.672] | 0.583 [0.561, 0.605] | 0.643 [0.622, 0.663] |
-| CNN, attention pool | 0.586 [0.567, 0.606] | 0.652 [0.632, 0.673] | 0.593 [0.571, 0.615] | 0.655 [0.635, 0.675] |
-| CNN + ECA, mean pool | 0.596 [0.577, 0.617] | 0.647 [0.627, 0.668] | 0.590 [0.568, 0.612] | 0.663 [0.642, 0.683] |
-| CNN + ECA, attention pool | 0.598 [0.577, 0.618] | 0.639 [0.620, 0.660] | 0.592 [0.569, 0.616] | 0.653 [0.632, 0.674] |
-| CNN + CBAM, mean pool | 0.616 [0.594, 0.638] | 0.664 [0.643, 0.687] | 0.588 [0.564, 0.613] | 0.652 [0.631, 0.673] |
-| CNN + CBAM, attention pool | 0.601 [0.579, 0.624] | 0.657 [0.636, 0.679] | 0.573 [0.550, 0.596] | 0.654 [0.634, 0.674] |
-| small ResNet, mean pool | 0.601 [0.578, 0.624] | 0.660 [0.638, 0.683] | 0.591 [0.567, 0.613] | 0.644 [0.623, 0.664] |
-| small ResNet, attention pool | 0.591 [0.569, 0.612] | 0.651 [0.631, 0.671] | 0.593 [0.573, 0.615] | 0.651 [0.633, 0.671] |
-| small ResNet + ECA, mean pool | 0.597 [0.575, 0.619] | 0.653 [0.631, 0.676] | 0.594 [0.573, 0.616] | 0.653 [0.633, 0.672] |
-| small ResNet + ECA, attention pool | 0.581 [0.559, 0.604] | 0.645 [0.624, 0.666] | 0.593 [0.574, 0.614] | 0.654 [0.635, 0.673] |
-| small ResNet + CBAM, mean pool | 0.592 [0.571, 0.614] | 0.649 [0.626, 0.671] | pending | pending |
-| small ResNet + CBAM, attention pool | 0.612 [0.589, 0.635] | 0.663 [0.643, 0.683] | pending | pending |
+| model | 204 bands: bal. acc. [95% CI] | 204 bands: AUC [95% CI] | 204 bands: AUPRC [95% CI] | RGB: bal. acc. [95% CI] | RGB: AUC [95% CI] | RGB: AUPRC [95% CI] |
+|---|---|---|---|---|---|---|
+| logistic regression | 0.590 [0.566, 0.615] | 0.634 [0.611, 0.658] | 0.640 [0.616, 0.670] | 0.585 [0.559, 0.611] | 0.615 [0.587, 0.642] | 0.637 [0.607, 0.670] |
+| variety-only rule | 0.609 [0.609, 0.609] | 0.645 [0.645, 0.645] | 0.647 [0.647, 0.647] | 0.609 [0.609, 0.609] | 0.645 [0.645, 0.645] | 0.647 [0.647, 0.647] |
+| CNN, mean pool | 0.607 [0.585, 0.629] | 0.649 [0.627, 0.672] | 0.646 [0.620, 0.676] | 0.583 [0.561, 0.605] | 0.643 [0.622, 0.663] | 0.648 [0.628, 0.672] |
+| CNN, attention pool | 0.586 [0.567, 0.606] | 0.652 [0.632, 0.673] | 0.648 [0.623, 0.677] | 0.593 [0.571, 0.615] | 0.655 [0.635, 0.675] | 0.667 [0.644, 0.693] |
+| CNN + ECA, mean pool | 0.596 [0.577, 0.617] | 0.647 [0.627, 0.668] | 0.639 [0.619, 0.665] | 0.590 [0.568, 0.612] | 0.663 [0.642, 0.683] | 0.670 [0.648, 0.698] |
+| CNN + ECA, attention pool | 0.598 [0.577, 0.618] | 0.639 [0.620, 0.660] | 0.631 [0.609, 0.659] | 0.592 [0.569, 0.616] | 0.653 [0.632, 0.674] | 0.655 [0.630, 0.683] |
+| CNN + CBAM, mean pool | 0.616 [0.594, 0.638] | 0.664 [0.643, 0.687] | 0.662 [0.638, 0.692] | 0.588 [0.564, 0.613] | 0.652 [0.631, 0.673] | 0.646 [0.619, 0.677] |
+| CNN + CBAM, attention pool | 0.601 [0.579, 0.624] | 0.657 [0.636, 0.679] | 0.651 [0.627, 0.682] | 0.573 [0.550, 0.596] | 0.654 [0.634, 0.674] | 0.645 [0.623, 0.673] |
+| small ResNet, mean pool | 0.601 [0.578, 0.624] | 0.660 [0.638, 0.683] | 0.657 [0.635, 0.686] | 0.591 [0.567, 0.613] | 0.644 [0.623, 0.664] | 0.661 [0.638, 0.686] |
+| small ResNet, attention pool | 0.591 [0.569, 0.612] | 0.651 [0.631, 0.671] | 0.639 [0.615, 0.669] | 0.593 [0.573, 0.615] | 0.651 [0.633, 0.671] | 0.663 [0.641, 0.691] |
+| small ResNet + ECA, mean pool | 0.597 [0.575, 0.619] | 0.653 [0.631, 0.676] | 0.660 [0.636, 0.688] | 0.594 [0.573, 0.616] | 0.653 [0.633, 0.672] | 0.670 [0.647, 0.695] |
+| small ResNet + ECA, attention pool | 0.581 [0.559, 0.604] | 0.645 [0.624, 0.666] | 0.641 [0.616, 0.671] | 0.593 [0.574, 0.614] | 0.654 [0.635, 0.673] | 0.670 [0.647, 0.698] |
+| small ResNet + CBAM, mean pool | 0.592 [0.571, 0.614] | 0.649 [0.626, 0.671] | 0.657 [0.631, 0.685] | pending | pending | pending |
+| small ResNet + CBAM, attention pool | 0.612 [0.589, 0.635] | 0.663 [0.643, 0.683] | 0.661 [0.637, 0.689] | pending | pending | pending |
+
+AUPRC (average precision, added 2026-12-01; descriptive, never marked): chance is the share of diseased leaves, 0.529; AUC's chance is 0.5.
 
 Comparisons (# column): **1** against logistic regression, same data; **1b** against the variety-only rule (pooled sets); **2a** ECA / CBAM against the same network and pooling without them; **2b** attention against mean pooling, same network; **3** small ResNet against CNN, same module and pooling; **4** 204 bands against RGB, same model.
 
@@ -1702,43 +1724,45 @@ SGD learning rate chosen per method on 204 bands (seed 0, every fold, lowest mea
 
 ### Variety (4 classes), all 998 leaves
 
-| model | 204 bands: bal. acc. [95% CI] | 204 bands: AUC [95% CI] | RGB: bal. acc. [95% CI] | RGB: AUC [95% CI] |
-|---|---|---|---|---|
-| logistic regression | 0.885 [0.870, 0.900] | 0.985 [0.981, 0.988] | 0.675 [0.649, 0.702] | 0.864 [0.848, 0.880] |
-| CNN, attention pool | 0.885 [0.873, 0.897] | 0.986 [0.983, 0.988] | 0.903 [0.886, 0.919] | 0.986 [0.983, 0.990] |
-| small ResNet, attention pool | 0.895 [0.885, 0.905] | 0.984 [0.981, 0.987] | 0.904 [0.887, 0.920] | 0.988 [0.984, 0.991] |
-| six-head CNN, AdamW, LS | 0.880 [0.868, 0.891] | 0.982 [0.980, 0.985] | pending | pending |
-| six-head CNN, AdamW, MGDA | 0.888 [0.873, 0.902] | 0.982 [0.978, 0.986] | pending | pending |
-| six-head CNN, AdamW, MGDA-GN | 0.832 [0.816, 0.848] | 0.967 [0.963, 0.971] | pending | pending |
-| six-head CNN, AdamW, MGDA-LN | 0.845 [0.831, 0.859] | 0.976 [0.972, 0.979] | pending | pending |
-| six-head CNN, AdamW, MGDA-LGN | 0.863 [0.847, 0.877] | 0.972 [0.968, 0.976] | pending | pending |
-| six-head CNN, AdamW, SVD-PGA | 0.859 [0.845, 0.873] | 0.964 [0.957, 0.971] | pending | pending |
-| six-head CNN, AdamW, OSNMF-PGA | 0.864 [0.851, 0.878] | 0.969 [0.965, 0.974] | pending | pending |
-| six-head CNN, AdamW, UPGrad | 0.897 [0.885, 0.908] | 0.983 [0.981, 0.986] | pending | pending |
-| six-head CNN, SGD, LS | pending | pending | pending | pending |
-| six-head CNN, SGD, MGDA | pending | pending | pending | pending |
-| six-head CNN, SGD, MGDA-GN | pending | pending | pending | pending |
-| six-head CNN, SGD, MGDA-LN | pending | pending | pending | pending |
-| six-head CNN, SGD, MGDA-LGN | pending | pending | pending | pending |
-| six-head CNN, SGD, SVD-PGA | pending | pending | pending | pending |
-| six-head CNN, SGD, OSNMF-PGA | pending | pending | pending | pending |
-| six-head CNN, SGD, UPGrad | pending | pending | pending | pending |
-| six-head small ResNet, AdamW, LS | 0.906 [0.895, 0.917] | 0.985 [0.982, 0.987] | pending | pending |
-| six-head small ResNet, AdamW, MGDA | 0.876 [0.862, 0.890] | 0.964 [0.959, 0.968] | pending | pending |
-| six-head small ResNet, AdamW, MGDA-GN | 0.864 [0.850, 0.878] | 0.954 [0.949, 0.959] | pending | pending |
-| six-head small ResNet, AdamW, MGDA-LN | 0.866 [0.853, 0.879] | 0.975 [0.971, 0.979] | pending | pending |
-| six-head small ResNet, AdamW, MGDA-LGN | 0.879 [0.864, 0.893] | 0.968 [0.963, 0.973] | pending | pending |
-| six-head small ResNet, AdamW, SVD-PGA | 0.816 [0.801, 0.831] | 0.960 [0.954, 0.965] | pending | pending |
-| six-head small ResNet, AdamW, OSNMF-PGA | 0.884 [0.872, 0.897] | 0.962 [0.956, 0.967] | pending | pending |
-| six-head small ResNet, AdamW, UPGrad | 0.907 [0.896, 0.918] | 0.982 [0.979, 0.985] | pending | pending |
-| six-head small ResNet, SGD, LS | pending | pending | pending | pending |
-| six-head small ResNet, SGD, MGDA | pending | pending | pending | pending |
-| six-head small ResNet, SGD, MGDA-GN | pending | pending | pending | pending |
-| six-head small ResNet, SGD, MGDA-LN | pending | pending | pending | pending |
-| six-head small ResNet, SGD, MGDA-LGN | pending | pending | pending | pending |
-| six-head small ResNet, SGD, SVD-PGA | pending | pending | pending | pending |
-| six-head small ResNet, SGD, OSNMF-PGA | pending | pending | pending | pending |
-| six-head small ResNet, SGD, UPGrad | pending | pending | pending | pending |
+| model | 204 bands: bal. acc. [95% CI] | 204 bands: AUC [95% CI] | 204 bands: AUPRC [95% CI] | RGB: bal. acc. [95% CI] | RGB: AUC [95% CI] | RGB: AUPRC [95% CI] |
+|---|---|---|---|---|---|---|
+| logistic regression | 0.885 [0.870, 0.900] | 0.985 [0.981, 0.988] | 0.963 [0.954, 0.971] | 0.675 [0.649, 0.702] | 0.864 [0.848, 0.880] | 0.693 [0.667, 0.724] |
+| CNN, attention pool | 0.885 [0.873, 0.897] | 0.986 [0.983, 0.988] | 0.965 [0.960, 0.970] | 0.903 [0.886, 0.919] | 0.986 [0.983, 0.990] | 0.966 [0.958, 0.974] |
+| small ResNet, attention pool | 0.895 [0.885, 0.905] | 0.984 [0.981, 0.987] | 0.963 [0.957, 0.970] | 0.904 [0.887, 0.920] | 0.988 [0.984, 0.991] | 0.968 [0.959, 0.976] |
+| six-head CNN, AdamW, LS | 0.880 [0.868, 0.891] | 0.982 [0.980, 0.985] | 0.960 [0.956, 0.965] | pending | pending | pending |
+| six-head CNN, AdamW, MGDA | 0.888 [0.873, 0.902] | 0.982 [0.978, 0.986] | 0.956 [0.947, 0.964] | pending | pending | pending |
+| six-head CNN, AdamW, MGDA-GN | 0.832 [0.816, 0.848] | 0.967 [0.963, 0.971] | 0.927 [0.919, 0.936] | pending | pending | pending |
+| six-head CNN, AdamW, MGDA-LN | 0.845 [0.831, 0.859] | 0.976 [0.972, 0.979] | 0.945 [0.938, 0.952] | pending | pending | pending |
+| six-head CNN, AdamW, MGDA-LGN | 0.863 [0.847, 0.877] | 0.972 [0.968, 0.976] | 0.940 [0.931, 0.948] | pending | pending | pending |
+| six-head CNN, AdamW, SVD-PGA | 0.859 [0.845, 0.873] | 0.964 [0.957, 0.971] | 0.936 [0.927, 0.945] | pending | pending | pending |
+| six-head CNN, AdamW, OSNMF-PGA | 0.864 [0.851, 0.878] | 0.969 [0.965, 0.974] | 0.932 [0.923, 0.940] | pending | pending | pending |
+| six-head CNN, AdamW, UPGrad | 0.897 [0.885, 0.908] | 0.983 [0.981, 0.986] | 0.964 [0.959, 0.969] | pending | pending | pending |
+| six-head CNN, SGD, LS | pending | pending | pending | pending | pending | pending |
+| six-head CNN, SGD, MGDA | pending | pending | pending | pending | pending | pending |
+| six-head CNN, SGD, MGDA-GN | pending | pending | pending | pending | pending | pending |
+| six-head CNN, SGD, MGDA-LN | pending | pending | pending | pending | pending | pending |
+| six-head CNN, SGD, MGDA-LGN | pending | pending | pending | pending | pending | pending |
+| six-head CNN, SGD, SVD-PGA | pending | pending | pending | pending | pending | pending |
+| six-head CNN, SGD, OSNMF-PGA | pending | pending | pending | pending | pending | pending |
+| six-head CNN, SGD, UPGrad | pending | pending | pending | pending | pending | pending |
+| six-head small ResNet, AdamW, LS | 0.906 [0.895, 0.917] | 0.985 [0.982, 0.987] | 0.968 [0.963, 0.972] | pending | pending | pending |
+| six-head small ResNet, AdamW, MGDA | 0.876 [0.862, 0.890] | 0.964 [0.959, 0.968] | 0.934 [0.924, 0.942] | pending | pending | pending |
+| six-head small ResNet, AdamW, MGDA-GN | 0.864 [0.850, 0.878] | 0.954 [0.949, 0.959] | 0.929 [0.921, 0.936] | pending | pending | pending |
+| six-head small ResNet, AdamW, MGDA-LN | 0.866 [0.853, 0.879] | 0.975 [0.971, 0.979] | 0.946 [0.938, 0.954] | pending | pending | pending |
+| six-head small ResNet, AdamW, MGDA-LGN | 0.879 [0.864, 0.893] | 0.968 [0.963, 0.973] | 0.941 [0.931, 0.950] | pending | pending | pending |
+| six-head small ResNet, AdamW, SVD-PGA | 0.816 [0.801, 0.831] | 0.960 [0.954, 0.965] | 0.922 [0.913, 0.931] | pending | pending | pending |
+| six-head small ResNet, AdamW, OSNMF-PGA | 0.884 [0.872, 0.897] | 0.962 [0.956, 0.967] | 0.938 [0.929, 0.947] | pending | pending | pending |
+| six-head small ResNet, AdamW, UPGrad | 0.907 [0.896, 0.918] | 0.982 [0.979, 0.985] | 0.962 [0.956, 0.968] | pending | pending | pending |
+| six-head small ResNet, SGD, LS | pending | pending | pending | pending | pending | pending |
+| six-head small ResNet, SGD, MGDA | pending | pending | pending | pending | pending | pending |
+| six-head small ResNet, SGD, MGDA-GN | pending | pending | pending | pending | pending | pending |
+| six-head small ResNet, SGD, MGDA-LN | pending | pending | pending | pending | pending | pending |
+| six-head small ResNet, SGD, MGDA-LGN | pending | pending | pending | pending | pending | pending |
+| six-head small ResNet, SGD, SVD-PGA | pending | pending | pending | pending | pending | pending |
+| six-head small ResNet, SGD, OSNMF-PGA | pending | pending | pending | pending | pending | pending |
+| six-head small ResNet, SGD, UPGrad | pending | pending | pending | pending | pending | pending |
+
+AUPRC (average precision, added 2026-12-01; descriptive, never marked): chance is the mean class share, 0.250; AUC's chance is 0.5.
 
 Comparisons (# column): **5a** each aggregator against LS, same network, optimizer and bands; **6** six-head LS (AdamW) against the single-task model, same network, attention pooling.
 
@@ -1765,44 +1789,46 @@ Marked, of 16 comparisons: balanced accuracy 1 ✓ and 11 ✗; AUC 0 ✓ and 11 
 
 ### Leafroll, Baco + Chardonnay + Vidal (Cab Franc masked)
 
-| model | 204 bands: bal. acc. [95% CI] | 204 bands: AUC [95% CI] | RGB: bal. acc. [95% CI] | RGB: AUC [95% CI] |
-|---|---|---|---|---|
-| logistic regression | 0.587 [0.557, 0.616] | 0.619 [0.594, 0.644] | 0.573 [0.546, 0.599] | 0.622 [0.595, 0.647] |
-| variety-only rule | 0.676 [0.676, 0.676] | 0.652 [0.652, 0.652] | 0.676 [0.676, 0.676] | 0.652 [0.652, 0.652] |
-| CNN, attention pool | 0.595 [0.576, 0.616] | 0.624 [0.603, 0.644] | 0.615 [0.590, 0.638] | 0.614 [0.589, 0.639] |
-| small ResNet, attention pool | 0.611 [0.590, 0.635] | 0.661 [0.640, 0.682] | 0.630 [0.606, 0.652] | 0.633 [0.609, 0.656] |
-| six-head CNN, AdamW, LS | 0.622 [0.606, 0.639] | 0.675 [0.663, 0.688] | pending | pending |
-| six-head CNN, AdamW, MGDA | 0.604 [0.590, 0.618] | 0.664 [0.652, 0.675] | pending | pending |
-| six-head CNN, AdamW, MGDA-GN | 0.621 [0.609, 0.634] | 0.682 [0.670, 0.694] | pending | pending |
-| six-head CNN, AdamW, MGDA-LN | 0.628 [0.613, 0.644] | 0.669 [0.656, 0.681] | pending | pending |
-| six-head CNN, AdamW, MGDA-LGN | 0.595 [0.581, 0.610] | 0.655 [0.642, 0.667] | pending | pending |
-| six-head CNN, AdamW, SVD-PGA | 0.630 [0.613, 0.647] | 0.673 [0.658, 0.687] | pending | pending |
-| six-head CNN, AdamW, OSNMF-PGA | 0.611 [0.597, 0.626] | 0.671 [0.659, 0.682] | pending | pending |
-| six-head CNN, AdamW, UPGrad | 0.618 [0.605, 0.632] | 0.671 [0.659, 0.683] | pending | pending |
-| six-head CNN, SGD, LS | pending | pending | pending | pending |
-| six-head CNN, SGD, MGDA | pending | pending | pending | pending |
-| six-head CNN, SGD, MGDA-GN | pending | pending | pending | pending |
-| six-head CNN, SGD, MGDA-LN | pending | pending | pending | pending |
-| six-head CNN, SGD, MGDA-LGN | pending | pending | pending | pending |
-| six-head CNN, SGD, SVD-PGA | pending | pending | pending | pending |
-| six-head CNN, SGD, OSNMF-PGA | pending | pending | pending | pending |
-| six-head CNN, SGD, UPGrad | pending | pending | pending | pending |
-| six-head small ResNet, AdamW, LS | 0.611 [0.603, 0.619] | 0.643 [0.631, 0.655] | pending | pending |
-| six-head small ResNet, AdamW, MGDA | 0.635 [0.620, 0.650] | 0.666 [0.654, 0.678] | pending | pending |
-| six-head small ResNet, AdamW, MGDA-GN | 0.630 [0.615, 0.646] | 0.683 [0.672, 0.695] | pending | pending |
-| six-head small ResNet, AdamW, MGDA-LN | 0.630 [0.614, 0.645] | 0.683 [0.670, 0.696] | pending | pending |
-| six-head small ResNet, AdamW, MGDA-LGN | 0.617 [0.598, 0.637] | 0.665 [0.649, 0.681] | pending | pending |
-| six-head small ResNet, AdamW, SVD-PGA | 0.641 [0.625, 0.656] | 0.683 [0.670, 0.695] | pending | pending |
-| six-head small ResNet, AdamW, OSNMF-PGA | 0.618 [0.611, 0.624] | 0.668 [0.658, 0.678] | pending | pending |
-| six-head small ResNet, AdamW, UPGrad | 0.620 [0.605, 0.635] | 0.678 [0.665, 0.690] | pending | pending |
-| six-head small ResNet, SGD, LS | pending | pending | pending | pending |
-| six-head small ResNet, SGD, MGDA | pending | pending | pending | pending |
-| six-head small ResNet, SGD, MGDA-GN | pending | pending | pending | pending |
-| six-head small ResNet, SGD, MGDA-LN | pending | pending | pending | pending |
-| six-head small ResNet, SGD, MGDA-LGN | pending | pending | pending | pending |
-| six-head small ResNet, SGD, SVD-PGA | pending | pending | pending | pending |
-| six-head small ResNet, SGD, OSNMF-PGA | pending | pending | pending | pending |
-| six-head small ResNet, SGD, UPGrad | pending | pending | pending | pending |
+| model | 204 bands: bal. acc. [95% CI] | 204 bands: AUC [95% CI] | 204 bands: AUPRC [95% CI] | RGB: bal. acc. [95% CI] | RGB: AUC [95% CI] | RGB: AUPRC [95% CI] |
+|---|---|---|---|---|---|---|
+| logistic regression | 0.587 [0.557, 0.616] | 0.619 [0.594, 0.644] | 0.397 [0.374, 0.431] | 0.573 [0.546, 0.599] | 0.622 [0.595, 0.647] | 0.427 [0.401, 0.464] |
+| variety-only rule | 0.676 [0.676, 0.676] | 0.652 [0.652, 0.652] | 0.418 [0.418, 0.418] | 0.676 [0.676, 0.676] | 0.652 [0.652, 0.652] | 0.418 [0.418, 0.418] |
+| CNN, attention pool | 0.595 [0.576, 0.616] | 0.624 [0.603, 0.644] | 0.436 [0.408, 0.470] | 0.615 [0.590, 0.638] | 0.614 [0.589, 0.639] | 0.408 [0.385, 0.441] |
+| small ResNet, attention pool | 0.611 [0.590, 0.635] | 0.661 [0.640, 0.682] | 0.473 [0.444, 0.511] | 0.630 [0.606, 0.652] | 0.633 [0.609, 0.656] | 0.423 [0.400, 0.457] |
+| six-head CNN, AdamW, LS | 0.622 [0.606, 0.639] | 0.675 [0.663, 0.688] | 0.495 [0.473, 0.520] | pending | pending | pending |
+| six-head CNN, AdamW, MGDA | 0.604 [0.590, 0.618] | 0.664 [0.652, 0.675] | 0.451 [0.433, 0.477] | pending | pending | pending |
+| six-head CNN, AdamW, MGDA-GN | 0.621 [0.609, 0.634] | 0.682 [0.670, 0.694] | 0.497 [0.476, 0.521] | pending | pending | pending |
+| six-head CNN, AdamW, MGDA-LN | 0.628 [0.613, 0.644] | 0.669 [0.656, 0.681] | 0.471 [0.457, 0.494] | pending | pending | pending |
+| six-head CNN, AdamW, MGDA-LGN | 0.595 [0.581, 0.610] | 0.655 [0.642, 0.667] | 0.454 [0.435, 0.480] | pending | pending | pending |
+| six-head CNN, AdamW, SVD-PGA | 0.630 [0.613, 0.647] | 0.673 [0.658, 0.687] | 0.494 [0.470, 0.521] | pending | pending | pending |
+| six-head CNN, AdamW, OSNMF-PGA | 0.611 [0.597, 0.626] | 0.671 [0.659, 0.682] | 0.482 [0.459, 0.510] | pending | pending | pending |
+| six-head CNN, AdamW, UPGrad | 0.618 [0.605, 0.632] | 0.671 [0.659, 0.683] | 0.485 [0.465, 0.510] | pending | pending | pending |
+| six-head CNN, SGD, LS | pending | pending | pending | pending | pending | pending |
+| six-head CNN, SGD, MGDA | pending | pending | pending | pending | pending | pending |
+| six-head CNN, SGD, MGDA-GN | pending | pending | pending | pending | pending | pending |
+| six-head CNN, SGD, MGDA-LN | pending | pending | pending | pending | pending | pending |
+| six-head CNN, SGD, MGDA-LGN | pending | pending | pending | pending | pending | pending |
+| six-head CNN, SGD, SVD-PGA | pending | pending | pending | pending | pending | pending |
+| six-head CNN, SGD, OSNMF-PGA | pending | pending | pending | pending | pending | pending |
+| six-head CNN, SGD, UPGrad | pending | pending | pending | pending | pending | pending |
+| six-head small ResNet, AdamW, LS | 0.611 [0.603, 0.619] | 0.643 [0.631, 0.655] | 0.474 [0.453, 0.503] | pending | pending | pending |
+| six-head small ResNet, AdamW, MGDA | 0.635 [0.620, 0.650] | 0.666 [0.654, 0.678] | 0.487 [0.466, 0.515] | pending | pending | pending |
+| six-head small ResNet, AdamW, MGDA-GN | 0.630 [0.615, 0.646] | 0.683 [0.672, 0.695] | 0.484 [0.467, 0.509] | pending | pending | pending |
+| six-head small ResNet, AdamW, MGDA-LN | 0.630 [0.614, 0.645] | 0.683 [0.670, 0.696] | 0.501 [0.478, 0.529] | pending | pending | pending |
+| six-head small ResNet, AdamW, MGDA-LGN | 0.617 [0.598, 0.637] | 0.665 [0.649, 0.681] | 0.479 [0.453, 0.511] | pending | pending | pending |
+| six-head small ResNet, AdamW, SVD-PGA | 0.641 [0.625, 0.656] | 0.683 [0.670, 0.695] | 0.488 [0.471, 0.510] | pending | pending | pending |
+| six-head small ResNet, AdamW, OSNMF-PGA | 0.618 [0.611, 0.624] | 0.668 [0.658, 0.678] | 0.468 [0.447, 0.497] | pending | pending | pending |
+| six-head small ResNet, AdamW, UPGrad | 0.620 [0.605, 0.635] | 0.678 [0.665, 0.690] | 0.490 [0.464, 0.523] | pending | pending | pending |
+| six-head small ResNet, SGD, LS | pending | pending | pending | pending | pending | pending |
+| six-head small ResNet, SGD, MGDA | pending | pending | pending | pending | pending | pending |
+| six-head small ResNet, SGD, MGDA-GN | pending | pending | pending | pending | pending | pending |
+| six-head small ResNet, SGD, MGDA-LN | pending | pending | pending | pending | pending | pending |
+| six-head small ResNet, SGD, MGDA-LGN | pending | pending | pending | pending | pending | pending |
+| six-head small ResNet, SGD, SVD-PGA | pending | pending | pending | pending | pending | pending |
+| six-head small ResNet, SGD, OSNMF-PGA | pending | pending | pending | pending | pending | pending |
+| six-head small ResNet, SGD, UPGrad | pending | pending | pending | pending | pending | pending |
+
+AUPRC (average precision, added 2026-12-01; descriptive, never marked): chance is the share of diseased leaves, 0.341; AUC's chance is 0.5.
 
 Comparisons (# column): **1b** against the variety-only rule (pooled sets); **5a** each aggregator against LS, same network, optimizer and bands; **6** six-head LS (AdamW) against the single-task model, same network, attention pooling.
 
@@ -1845,44 +1871,46 @@ Marked, of 32 comparisons: balanced accuracy 4 ✓ and 16 ✗; AUC 9 ✓ and 1 �
 
 ### Red blotch, all 998 leaves
 
-| model | 204 bands: bal. acc. [95% CI] | 204 bands: AUC [95% CI] | RGB: bal. acc. [95% CI] | RGB: AUC [95% CI] |
-|---|---|---|---|---|
-| logistic regression | 0.663 [0.643, 0.684] | 0.724 [0.705, 0.742] | 0.641 [0.619, 0.664] | 0.683 [0.660, 0.706] |
-| variety-only rule | 0.706 [0.706, 0.706] | 0.764 [0.764, 0.764] | 0.706 [0.706, 0.706] | 0.764 [0.764, 0.764] |
-| CNN, attention pool | 0.677 [0.660, 0.694] | 0.748 [0.732, 0.763] | 0.669 [0.650, 0.688] | 0.747 [0.732, 0.762] |
-| small ResNet, attention pool | 0.686 [0.667, 0.704] | 0.752 [0.737, 0.767] | 0.671 [0.653, 0.690] | 0.744 [0.730, 0.759] |
-| six-head CNN, AdamW, LS | 0.686 [0.672, 0.700] | 0.754 [0.744, 0.763] | pending | pending |
-| six-head CNN, AdamW, MGDA | 0.684 [0.672, 0.698] | 0.750 [0.741, 0.760] | pending | pending |
-| six-head CNN, AdamW, MGDA-GN | 0.691 [0.673, 0.707] | 0.755 [0.744, 0.766] | pending | pending |
-| six-head CNN, AdamW, MGDA-LN | 0.693 [0.682, 0.705] | 0.765 [0.756, 0.775] | pending | pending |
-| six-head CNN, AdamW, MGDA-LGN | 0.697 [0.683, 0.711] | 0.758 [0.748, 0.767] | pending | pending |
-| six-head CNN, AdamW, SVD-PGA | 0.703 [0.690, 0.717] | 0.769 [0.759, 0.779] | pending | pending |
-| six-head CNN, AdamW, OSNMF-PGA | 0.695 [0.683, 0.707] | 0.767 [0.758, 0.776] | pending | pending |
-| six-head CNN, AdamW, UPGrad | 0.709 [0.694, 0.722] | 0.761 [0.752, 0.769] | pending | pending |
-| six-head CNN, SGD, LS | pending | pending | pending | pending |
-| six-head CNN, SGD, MGDA | pending | pending | pending | pending |
-| six-head CNN, SGD, MGDA-GN | pending | pending | pending | pending |
-| six-head CNN, SGD, MGDA-LN | pending | pending | pending | pending |
-| six-head CNN, SGD, MGDA-LGN | pending | pending | pending | pending |
-| six-head CNN, SGD, SVD-PGA | pending | pending | pending | pending |
-| six-head CNN, SGD, OSNMF-PGA | pending | pending | pending | pending |
-| six-head CNN, SGD, UPGrad | pending | pending | pending | pending |
-| six-head small ResNet, AdamW, LS | 0.695 [0.683, 0.708] | 0.760 [0.752, 0.768] | pending | pending |
-| six-head small ResNet, AdamW, MGDA | 0.689 [0.676, 0.702] | 0.752 [0.742, 0.762] | pending | pending |
-| six-head small ResNet, AdamW, MGDA-GN | 0.683 [0.673, 0.694] | 0.751 [0.743, 0.759] | pending | pending |
-| six-head small ResNet, AdamW, MGDA-LN | 0.676 [0.664, 0.687] | 0.748 [0.738, 0.757] | pending | pending |
-| six-head small ResNet, AdamW, MGDA-LGN | 0.695 [0.681, 0.710] | 0.762 [0.752, 0.772] | pending | pending |
-| six-head small ResNet, AdamW, SVD-PGA | 0.695 [0.681, 0.708] | 0.758 [0.749, 0.768] | pending | pending |
-| six-head small ResNet, AdamW, OSNMF-PGA | 0.668 [0.653, 0.683] | 0.750 [0.740, 0.759] | pending | pending |
-| six-head small ResNet, AdamW, UPGrad | 0.695 [0.681, 0.710] | 0.756 [0.748, 0.764] | pending | pending |
-| six-head small ResNet, SGD, LS | pending | pending | pending | pending |
-| six-head small ResNet, SGD, MGDA | pending | pending | pending | pending |
-| six-head small ResNet, SGD, MGDA-GN | pending | pending | pending | pending |
-| six-head small ResNet, SGD, MGDA-LN | pending | pending | pending | pending |
-| six-head small ResNet, SGD, MGDA-LGN | pending | pending | pending | pending |
-| six-head small ResNet, SGD, SVD-PGA | pending | pending | pending | pending |
-| six-head small ResNet, SGD, OSNMF-PGA | pending | pending | pending | pending |
-| six-head small ResNet, SGD, UPGrad | pending | pending | pending | pending |
+| model | 204 bands: bal. acc. [95% CI] | 204 bands: AUC [95% CI] | 204 bands: AUPRC [95% CI] | RGB: bal. acc. [95% CI] | RGB: AUC [95% CI] | RGB: AUPRC [95% CI] |
+|---|---|---|---|---|---|---|
+| logistic regression | 0.663 [0.643, 0.684] | 0.724 [0.705, 0.742] | 0.808 [0.792, 0.825] | 0.641 [0.619, 0.664] | 0.683 [0.660, 0.706] | 0.792 [0.775, 0.811] |
+| variety-only rule | 0.706 [0.706, 0.706] | 0.764 [0.764, 0.764] | 0.853 [0.853, 0.853] | 0.706 [0.706, 0.706] | 0.764 [0.764, 0.764] | 0.853 [0.853, 0.853] |
+| CNN, attention pool | 0.677 [0.660, 0.694] | 0.748 [0.732, 0.763] | 0.834 [0.823, 0.845] | 0.669 [0.650, 0.688] | 0.747 [0.732, 0.762] | 0.838 [0.827, 0.849] |
+| small ResNet, attention pool | 0.686 [0.667, 0.704] | 0.752 [0.737, 0.767] | 0.839 [0.828, 0.849] | 0.671 [0.653, 0.690] | 0.744 [0.730, 0.759] | 0.837 [0.826, 0.847] |
+| six-head CNN, AdamW, LS | 0.686 [0.672, 0.700] | 0.754 [0.744, 0.763] | 0.843 [0.837, 0.850] | pending | pending | pending |
+| six-head CNN, AdamW, MGDA | 0.684 [0.672, 0.698] | 0.750 [0.741, 0.760] | 0.836 [0.828, 0.845] | pending | pending | pending |
+| six-head CNN, AdamW, MGDA-GN | 0.691 [0.673, 0.707] | 0.755 [0.744, 0.766] | 0.846 [0.838, 0.855] | pending | pending | pending |
+| six-head CNN, AdamW, MGDA-LN | 0.693 [0.682, 0.705] | 0.765 [0.756, 0.775] | 0.852 [0.845, 0.861] | pending | pending | pending |
+| six-head CNN, AdamW, MGDA-LGN | 0.697 [0.683, 0.711] | 0.758 [0.748, 0.767] | 0.848 [0.840, 0.857] | pending | pending | pending |
+| six-head CNN, AdamW, SVD-PGA | 0.703 [0.690, 0.717] | 0.769 [0.759, 0.779] | 0.857 [0.851, 0.864] | pending | pending | pending |
+| six-head CNN, AdamW, OSNMF-PGA | 0.695 [0.683, 0.707] | 0.767 [0.758, 0.776] | 0.850 [0.842, 0.860] | pending | pending | pending |
+| six-head CNN, AdamW, UPGrad | 0.709 [0.694, 0.722] | 0.761 [0.752, 0.769] | 0.849 [0.843, 0.857] | pending | pending | pending |
+| six-head CNN, SGD, LS | pending | pending | pending | pending | pending | pending |
+| six-head CNN, SGD, MGDA | pending | pending | pending | pending | pending | pending |
+| six-head CNN, SGD, MGDA-GN | pending | pending | pending | pending | pending | pending |
+| six-head CNN, SGD, MGDA-LN | pending | pending | pending | pending | pending | pending |
+| six-head CNN, SGD, MGDA-LGN | pending | pending | pending | pending | pending | pending |
+| six-head CNN, SGD, SVD-PGA | pending | pending | pending | pending | pending | pending |
+| six-head CNN, SGD, OSNMF-PGA | pending | pending | pending | pending | pending | pending |
+| six-head CNN, SGD, UPGrad | pending | pending | pending | pending | pending | pending |
+| six-head small ResNet, AdamW, LS | 0.695 [0.683, 0.708] | 0.760 [0.752, 0.768] | 0.848 [0.842, 0.855] | pending | pending | pending |
+| six-head small ResNet, AdamW, MGDA | 0.689 [0.676, 0.702] | 0.752 [0.742, 0.762] | 0.844 [0.836, 0.851] | pending | pending | pending |
+| six-head small ResNet, AdamW, MGDA-GN | 0.683 [0.673, 0.694] | 0.751 [0.743, 0.759] | 0.842 [0.837, 0.849] | pending | pending | pending |
+| six-head small ResNet, AdamW, MGDA-LN | 0.676 [0.664, 0.687] | 0.748 [0.738, 0.757] | 0.847 [0.839, 0.854] | pending | pending | pending |
+| six-head small ResNet, AdamW, MGDA-LGN | 0.695 [0.681, 0.710] | 0.762 [0.752, 0.772] | 0.852 [0.843, 0.860] | pending | pending | pending |
+| six-head small ResNet, AdamW, SVD-PGA | 0.695 [0.681, 0.708] | 0.758 [0.749, 0.768] | 0.852 [0.844, 0.859] | pending | pending | pending |
+| six-head small ResNet, AdamW, OSNMF-PGA | 0.668 [0.653, 0.683] | 0.750 [0.740, 0.759] | 0.849 [0.841, 0.857] | pending | pending | pending |
+| six-head small ResNet, AdamW, UPGrad | 0.695 [0.681, 0.710] | 0.756 [0.748, 0.764] | 0.848 [0.842, 0.854] | pending | pending | pending |
+| six-head small ResNet, SGD, LS | pending | pending | pending | pending | pending | pending |
+| six-head small ResNet, SGD, MGDA | pending | pending | pending | pending | pending | pending |
+| six-head small ResNet, SGD, MGDA-GN | pending | pending | pending | pending | pending | pending |
+| six-head small ResNet, SGD, MGDA-LN | pending | pending | pending | pending | pending | pending |
+| six-head small ResNet, SGD, MGDA-LGN | pending | pending | pending | pending | pending | pending |
+| six-head small ResNet, SGD, SVD-PGA | pending | pending | pending | pending | pending | pending |
+| six-head small ResNet, SGD, OSNMF-PGA | pending | pending | pending | pending | pending | pending |
+| six-head small ResNet, SGD, UPGrad | pending | pending | pending | pending | pending | pending |
+
+AUPRC (average precision, added 2026-12-01; descriptive, never marked): chance is the share of diseased leaves, 0.638; AUC's chance is 0.5.
 
 Comparisons (# column): **1b** against the variety-only rule (pooled sets); **5a** each aggregator against LS, same network, optimizer and bands; **6** six-head LS (AdamW) against the single-task model, same network, attention pooling.
 
@@ -1925,44 +1953,46 @@ Marked, of 32 comparisons: balanced accuracy 0 ✓ and 9 ✗; AUC 1 ✓ and 11 �
 
 ### Red blotch, all 998 leaves, scored without Cab Franc
 
-| model | 204 bands: bal. acc. [95% CI] | 204 bands: AUC [95% CI] | RGB: bal. acc. [95% CI] | RGB: AUC [95% CI] |
-|---|---|---|---|---|
-| logistic regression | 0.590 [0.566, 0.615] | 0.634 [0.611, 0.658] | 0.585 [0.559, 0.611] | 0.615 [0.587, 0.642] |
-| variety-only rule | 0.609 [0.609, 0.609] | 0.645 [0.645, 0.645] | 0.609 [0.609, 0.609] | 0.645 [0.645, 0.645] |
-| CNN, attention pool | 0.586 [0.567, 0.606] | 0.652 [0.632, 0.673] | 0.593 [0.571, 0.615] | 0.655 [0.635, 0.675] |
-| small ResNet, attention pool | 0.591 [0.569, 0.612] | 0.651 [0.631, 0.671] | 0.593 [0.573, 0.615] | 0.651 [0.633, 0.671] |
-| six-head CNN, AdamW, LS | 0.580 [0.562, 0.596] | 0.641 [0.628, 0.653] | pending | pending |
-| six-head CNN, AdamW, MGDA | 0.594 [0.577, 0.610] | 0.638 [0.625, 0.652] | pending | pending |
-| six-head CNN, AdamW, MGDA-GN | 0.587 [0.566, 0.607] | 0.638 [0.621, 0.655] | pending | pending |
-| six-head CNN, AdamW, MGDA-LN | 0.599 [0.585, 0.613] | 0.657 [0.643, 0.671] | pending | pending |
-| six-head CNN, AdamW, MGDA-LGN | 0.607 [0.589, 0.625] | 0.642 [0.627, 0.657] | pending | pending |
-| six-head CNN, AdamW, SVD-PGA | 0.613 [0.597, 0.629] | 0.659 [0.644, 0.674] | pending | pending |
-| six-head CNN, AdamW, OSNMF-PGA | 0.585 [0.569, 0.601] | 0.660 [0.645, 0.674] | pending | pending |
-| six-head CNN, AdamW, UPGrad | 0.621 [0.603, 0.638] | 0.646 [0.633, 0.659] | pending | pending |
-| six-head CNN, SGD, LS | pending | pending | pending | pending |
-| six-head CNN, SGD, MGDA | pending | pending | pending | pending |
-| six-head CNN, SGD, MGDA-GN | pending | pending | pending | pending |
-| six-head CNN, SGD, MGDA-LN | pending | pending | pending | pending |
-| six-head CNN, SGD, MGDA-LGN | pending | pending | pending | pending |
-| six-head CNN, SGD, SVD-PGA | pending | pending | pending | pending |
-| six-head CNN, SGD, OSNMF-PGA | pending | pending | pending | pending |
-| six-head CNN, SGD, UPGrad | pending | pending | pending | pending |
-| six-head small ResNet, AdamW, LS | 0.600 [0.585, 0.616] | 0.647 [0.635, 0.660] | pending | pending |
-| six-head small ResNet, AdamW, MGDA | 0.608 [0.592, 0.624] | 0.637 [0.623, 0.651] | pending | pending |
-| six-head small ResNet, AdamW, MGDA-GN | 0.563 [0.550, 0.576] | 0.634 [0.621, 0.646] | pending | pending |
-| six-head small ResNet, AdamW, MGDA-LN | 0.568 [0.553, 0.581] | 0.625 [0.611, 0.638] | pending | pending |
-| six-head small ResNet, AdamW, MGDA-LGN | 0.605 [0.586, 0.623] | 0.651 [0.637, 0.666] | pending | pending |
-| six-head small ResNet, AdamW, SVD-PGA | 0.597 [0.580, 0.614] | 0.641 [0.627, 0.656] | pending | pending |
-| six-head small ResNet, AdamW, OSNMF-PGA | 0.566 [0.549, 0.583] | 0.633 [0.618, 0.647] | pending | pending |
-| six-head small ResNet, AdamW, UPGrad | 0.598 [0.580, 0.616] | 0.637 [0.624, 0.649] | pending | pending |
-| six-head small ResNet, SGD, LS | pending | pending | pending | pending |
-| six-head small ResNet, SGD, MGDA | pending | pending | pending | pending |
-| six-head small ResNet, SGD, MGDA-GN | pending | pending | pending | pending |
-| six-head small ResNet, SGD, MGDA-LN | pending | pending | pending | pending |
-| six-head small ResNet, SGD, MGDA-LGN | pending | pending | pending | pending |
-| six-head small ResNet, SGD, SVD-PGA | pending | pending | pending | pending |
-| six-head small ResNet, SGD, OSNMF-PGA | pending | pending | pending | pending |
-| six-head small ResNet, SGD, UPGrad | pending | pending | pending | pending |
+| model | 204 bands: bal. acc. [95% CI] | 204 bands: AUC [95% CI] | 204 bands: AUPRC [95% CI] | RGB: bal. acc. [95% CI] | RGB: AUC [95% CI] | RGB: AUPRC [95% CI] |
+|---|---|---|---|---|---|---|
+| logistic regression | 0.590 [0.566, 0.615] | 0.634 [0.611, 0.658] | 0.640 [0.616, 0.670] | 0.585 [0.559, 0.611] | 0.615 [0.587, 0.642] | 0.637 [0.607, 0.670] |
+| variety-only rule | 0.609 [0.609, 0.609] | 0.645 [0.645, 0.645] | 0.647 [0.647, 0.647] | 0.609 [0.609, 0.609] | 0.645 [0.645, 0.645] | 0.647 [0.647, 0.647] |
+| CNN, attention pool | 0.586 [0.567, 0.606] | 0.652 [0.632, 0.673] | 0.648 [0.623, 0.677] | 0.593 [0.571, 0.615] | 0.655 [0.635, 0.675] | 0.667 [0.644, 0.693] |
+| small ResNet, attention pool | 0.591 [0.569, 0.612] | 0.651 [0.631, 0.671] | 0.639 [0.615, 0.669] | 0.593 [0.573, 0.615] | 0.651 [0.633, 0.671] | 0.663 [0.641, 0.691] |
+| six-head CNN, AdamW, LS | 0.580 [0.562, 0.596] | 0.641 [0.628, 0.653] | 0.637 [0.621, 0.657] | pending | pending | pending |
+| six-head CNN, AdamW, MGDA | 0.594 [0.577, 0.610] | 0.638 [0.625, 0.652] | 0.622 [0.603, 0.644] | pending | pending | pending |
+| six-head CNN, AdamW, MGDA-GN | 0.587 [0.566, 0.607] | 0.638 [0.621, 0.655] | 0.628 [0.610, 0.650] | pending | pending | pending |
+| six-head CNN, AdamW, MGDA-LN | 0.599 [0.585, 0.613] | 0.657 [0.643, 0.671] | 0.658 [0.640, 0.680] | pending | pending | pending |
+| six-head CNN, AdamW, MGDA-LGN | 0.607 [0.589, 0.625] | 0.642 [0.627, 0.657] | 0.631 [0.612, 0.655] | pending | pending | pending |
+| six-head CNN, AdamW, SVD-PGA | 0.613 [0.597, 0.629] | 0.659 [0.644, 0.674] | 0.663 [0.644, 0.684] | pending | pending | pending |
+| six-head CNN, AdamW, OSNMF-PGA | 0.585 [0.569, 0.601] | 0.660 [0.645, 0.674] | 0.665 [0.649, 0.683] | pending | pending | pending |
+| six-head CNN, AdamW, UPGrad | 0.621 [0.603, 0.638] | 0.646 [0.633, 0.659] | 0.645 [0.628, 0.665] | pending | pending | pending |
+| six-head CNN, SGD, LS | pending | pending | pending | pending | pending | pending |
+| six-head CNN, SGD, MGDA | pending | pending | pending | pending | pending | pending |
+| six-head CNN, SGD, MGDA-GN | pending | pending | pending | pending | pending | pending |
+| six-head CNN, SGD, MGDA-LN | pending | pending | pending | pending | pending | pending |
+| six-head CNN, SGD, MGDA-LGN | pending | pending | pending | pending | pending | pending |
+| six-head CNN, SGD, SVD-PGA | pending | pending | pending | pending | pending | pending |
+| six-head CNN, SGD, OSNMF-PGA | pending | pending | pending | pending | pending | pending |
+| six-head CNN, SGD, UPGrad | pending | pending | pending | pending | pending | pending |
+| six-head small ResNet, AdamW, LS | 0.600 [0.585, 0.616] | 0.647 [0.635, 0.660] | 0.649 [0.632, 0.671] | pending | pending | pending |
+| six-head small ResNet, AdamW, MGDA | 0.608 [0.592, 0.624] | 0.637 [0.623, 0.651] | 0.642 [0.624, 0.664] | pending | pending | pending |
+| six-head small ResNet, AdamW, MGDA-GN | 0.563 [0.550, 0.576] | 0.634 [0.621, 0.646] | 0.633 [0.618, 0.652] | pending | pending | pending |
+| six-head small ResNet, AdamW, MGDA-LN | 0.568 [0.553, 0.581] | 0.625 [0.611, 0.638] | 0.631 [0.613, 0.652] | pending | pending | pending |
+| six-head small ResNet, AdamW, MGDA-LGN | 0.605 [0.586, 0.623] | 0.651 [0.637, 0.666] | 0.642 [0.621, 0.667] | pending | pending | pending |
+| six-head small ResNet, AdamW, SVD-PGA | 0.597 [0.580, 0.614] | 0.641 [0.627, 0.656] | 0.629 [0.609, 0.655] | pending | pending | pending |
+| six-head small ResNet, AdamW, OSNMF-PGA | 0.566 [0.549, 0.583] | 0.633 [0.618, 0.647] | 0.639 [0.619, 0.664] | pending | pending | pending |
+| six-head small ResNet, AdamW, UPGrad | 0.598 [0.580, 0.616] | 0.637 [0.624, 0.649] | 0.643 [0.629, 0.661] | pending | pending | pending |
+| six-head small ResNet, SGD, LS | pending | pending | pending | pending | pending | pending |
+| six-head small ResNet, SGD, MGDA | pending | pending | pending | pending | pending | pending |
+| six-head small ResNet, SGD, MGDA-GN | pending | pending | pending | pending | pending | pending |
+| six-head small ResNet, SGD, MGDA-LN | pending | pending | pending | pending | pending | pending |
+| six-head small ResNet, SGD, MGDA-LGN | pending | pending | pending | pending | pending | pending |
+| six-head small ResNet, SGD, SVD-PGA | pending | pending | pending | pending | pending | pending |
+| six-head small ResNet, SGD, OSNMF-PGA | pending | pending | pending | pending | pending | pending |
+| six-head small ResNet, SGD, UPGrad | pending | pending | pending | pending | pending | pending |
+
+AUPRC (average precision, added 2026-12-01; descriptive, never marked): chance is the share of diseased leaves, 0.529; AUC's chance is 0.5.
 
 Comparisons (# column): **1b** against the variety-only rule (pooled sets); **5a** each aggregator against LS, same network, optimizer and bands; **6** six-head LS (AdamW) against the single-task model, same network, attention pooling.
 

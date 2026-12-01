@@ -41,13 +41,15 @@ MOO and variety: scored here when their grids finish.
 
 ### Leafroll, Baco
 
-| model | bal. acc. [95% CI] | AUC [95% CI] |
-|---|---|---|
-| logistic regression | 0.438 [0.385, 0.493] | 0.468 [0.402, 0.538] |
-| CNN, mean pool (plan) | 0.497 [0.468, 0.528] | 0.521 [0.500, 0.544] |
-| CNN, mean pool, tuned | 0.587 [0.558, 0.617] | 0.566 [0.542, 0.590] |
-| small ResNet, mean pool (plan) | 0.550 [0.526, 0.575] | 0.561 [0.543, 0.580] |
-| small ResNet, mean pool, tuned | 0.563 [0.531, 0.597] | 0.566 [0.541, 0.591] |
+| model | bal. acc. [95% CI] | AUC [95% CI] | AUPRC [95% CI] |
+|---|---|---|---|
+| logistic regression | 0.438 [0.385, 0.493] | 0.468 [0.402, 0.538] | 0.424 [0.383, 0.491] |
+| CNN, mean pool (plan) | 0.497 [0.468, 0.528] | 0.521 [0.500, 0.544] | 0.466 [0.443, 0.509] |
+| CNN, mean pool, tuned | 0.587 [0.558, 0.617] | 0.566 [0.542, 0.590] | 0.491 [0.462, 0.545] |
+| small ResNet, mean pool (plan) | 0.550 [0.526, 0.575] | 0.561 [0.543, 0.580] | 0.478 [0.459, 0.521] |
+| small ResNet, mean pool, tuned | 0.563 [0.531, 0.597] | 0.566 [0.541, 0.591] | 0.506 [0.474, 0.550] |
+
+AUPRC (average precision, added 2026-12-01; descriptive, never marked): chance is the share of diseased leaves, 0.431; AUC's chance is 0.5.
 
 Comparisons (# column): **G1** tuned against the plan's setting, same network; **G2** tuned against logistic regression.
 
@@ -69,13 +71,15 @@ Setting chosen per test fold, lr / weight decay / dropout (its validation loss v
 
 ### Leafroll, Chardonnay
 
-| model | bal. acc. [95% CI] | AUC [95% CI] |
-|---|---|---|
-| logistic regression | 0.533 [0.473, 0.593] | 0.528 [0.458, 0.599] |
-| CNN, mean pool (plan) | 0.569 [0.537, 0.601] | 0.563 [0.532, 0.594] |
-| CNN, mean pool, tuned | 0.531 [0.503, 0.558] | 0.555 [0.525, 0.586] |
-| small ResNet, mean pool (plan) | 0.564 [0.536, 0.592] | 0.568 [0.538, 0.597] |
-| small ResNet, mean pool, tuned | 0.534 [0.506, 0.561] | 0.546 [0.518, 0.576] |
+| model | bal. acc. [95% CI] | AUC [95% CI] | AUPRC [95% CI] |
+|---|---|---|---|
+| logistic regression | 0.533 [0.473, 0.593] | 0.528 [0.458, 0.599] | 0.482 [0.443, 0.546] |
+| CNN, mean pool (plan) | 0.569 [0.537, 0.601] | 0.563 [0.532, 0.594] | 0.574 [0.535, 0.620] |
+| CNN, mean pool, tuned | 0.531 [0.503, 0.558] | 0.555 [0.525, 0.586] | 0.573 [0.534, 0.620] |
+| small ResNet, mean pool (plan) | 0.564 [0.536, 0.592] | 0.568 [0.538, 0.597] | 0.605 [0.571, 0.646] |
+| small ResNet, mean pool, tuned | 0.534 [0.506, 0.561] | 0.546 [0.518, 0.576] | 0.563 [0.523, 0.622] |
+
+AUPRC (average precision, added 2026-12-01; descriptive, never marked): chance is the share of diseased leaves, 0.488; AUC's chance is 0.5.
 
 Comparisons (# column): **G1** tuned against the plan's setting, same network; **G2** tuned against logistic regression.
 
@@ -97,13 +101,15 @@ Setting chosen per test fold, lr / weight decay / dropout (its validation loss v
 
 ### Leafroll, Vidal
 
-| model | bal. acc. [95% CI] | AUC [95% CI] |
-|---|---|---|
-| logistic regression | 0.457 [0.370, 0.543] | 0.432 [0.335, 0.543] |
-| CNN, mean pool (plan) | 0.454 [0.394, 0.522] | 0.424 [0.374, 0.473] |
-| CNN, mean pool, tuned | 0.422 [0.356, 0.497] | 0.424 [0.353, 0.497] |
-| small ResNet, mean pool (plan) | 0.492 [0.419, 0.569] | 0.469 [0.399, 0.547] |
-| small ResNet, mean pool, tuned | 0.496 [0.423, 0.569] | 0.469 [0.387, 0.554] |
+| model | bal. acc. [95% CI] | AUC [95% CI] | AUPRC [95% CI] |
+|---|---|---|---|
+| logistic regression | 0.457 [0.370, 0.543] | 0.432 [0.335, 0.543] | 0.115 [0.079, 0.223] |
+| CNN, mean pool (plan) | 0.454 [0.394, 0.522] | 0.424 [0.374, 0.473] | 0.091 [0.086, 0.113] |
+| CNN, mean pool, tuned | 0.422 [0.356, 0.497] | 0.424 [0.353, 0.497] | 0.090 [0.082, 0.117] |
+| small ResNet, mean pool (plan) | 0.492 [0.419, 0.569] | 0.469 [0.399, 0.547] | 0.106 [0.092, 0.164] |
+| small ResNet, mean pool, tuned | 0.496 [0.423, 0.569] | 0.469 [0.387, 0.554] | 0.102 [0.088, 0.137] |
+
+AUPRC (average precision, added 2026-12-01; descriptive, never marked): chance is the share of diseased leaves, 0.104; AUC's chance is 0.5.
 
 Comparisons (# column): **G1** tuned against the plan's setting, same network; **G2** tuned against logistic regression.
 
@@ -125,14 +131,16 @@ Setting chosen per test fold, lr / weight decay / dropout (its validation loss v
 
 ### Leafroll, pooled, Baco + Chardonnay + Vidal (leafroll never uses Cab Franc)
 
-| model | bal. acc. [95% CI] | AUC [95% CI] |
-|---|---|---|
-| logistic regression | 0.587 [0.557, 0.616] | 0.619 [0.594, 0.644] |
-| variety-only rule | 0.676 [0.676, 0.676] | 0.652 [0.652, 0.652] |
-| CNN, mean pool (plan) | 0.598 [0.579, 0.617] | 0.635 [0.617, 0.654] |
-| CNN, mean pool, tuned | 0.610 [0.590, 0.630] | 0.644 [0.625, 0.663] |
-| small ResNet, mean pool (plan) | 0.584 [0.563, 0.604] | 0.632 [0.612, 0.652] |
-| small ResNet, mean pool, tuned | 0.619 [0.599, 0.640] | 0.654 [0.635, 0.674] |
+| model | bal. acc. [95% CI] | AUC [95% CI] | AUPRC [95% CI] |
+|---|---|---|---|
+| logistic regression | 0.587 [0.557, 0.616] | 0.619 [0.594, 0.644] | 0.397 [0.374, 0.431] |
+| variety-only rule | 0.676 [0.676, 0.676] | 0.652 [0.652, 0.652] | 0.418 [0.418, 0.418] |
+| CNN, mean pool (plan) | 0.598 [0.579, 0.617] | 0.635 [0.617, 0.654] | 0.454 [0.433, 0.483] |
+| CNN, mean pool, tuned | 0.610 [0.590, 0.630] | 0.644 [0.625, 0.663] | 0.479 [0.448, 0.516] |
+| small ResNet, mean pool (plan) | 0.584 [0.563, 0.604] | 0.632 [0.612, 0.652] | 0.445 [0.422, 0.481] |
+| small ResNet, mean pool, tuned | 0.619 [0.599, 0.640] | 0.654 [0.635, 0.674] | 0.479 [0.449, 0.519] |
+
+AUPRC (average precision, added 2026-12-01; descriptive, never marked): chance is the share of diseased leaves, 0.341; AUC's chance is 0.5.
 
 Comparisons (# column): **G1** tuned against the plan's setting, same network; **G2** tuned against logistic regression; **G3** tuned against the variety-only rule (pooled sets).
 
@@ -156,13 +164,15 @@ Setting chosen per test fold, lr / weight decay / dropout (its validation loss v
 
 ### Red blotch, Baco
 
-| model | bal. acc. [95% CI] | AUC [95% CI] |
-|---|---|---|
-| logistic regression | 0.548 [0.489, 0.601] | 0.526 [0.453, 0.595] |
-| CNN, mean pool (plan) | 0.500 [0.459, 0.543] | 0.497 [0.450, 0.544] |
-| CNN, mean pool, tuned | 0.517 [0.465, 0.572] | 0.505 [0.443, 0.568] |
-| small ResNet, mean pool (plan) | 0.508 [0.471, 0.545] | 0.483 [0.431, 0.539] |
-| small ResNet, mean pool, tuned | 0.498 [0.451, 0.545] | 0.491 [0.442, 0.541] |
+| model | bal. acc. [95% CI] | AUC [95% CI] | AUPRC [95% CI] |
+|---|---|---|---|
+| logistic regression | 0.548 [0.489, 0.601] | 0.526 [0.453, 0.595] | 0.547 [0.501, 0.613] |
+| CNN, mean pool (plan) | 0.500 [0.459, 0.543] | 0.497 [0.450, 0.544] | 0.536 [0.508, 0.581] |
+| CNN, mean pool, tuned | 0.517 [0.465, 0.572] | 0.505 [0.443, 0.568] | 0.543 [0.502, 0.602] |
+| small ResNet, mean pool (plan) | 0.508 [0.471, 0.545] | 0.483 [0.431, 0.539] | 0.529 [0.497, 0.582] |
+| small ResNet, mean pool, tuned | 0.498 [0.451, 0.545] | 0.491 [0.442, 0.541] | 0.529 [0.495, 0.584] |
+
+AUPRC (average precision, added 2026-12-01; descriptive, never marked): chance is the share of diseased leaves, 0.544; AUC's chance is 0.5.
 
 Comparisons (# column): **G1** tuned against the plan's setting, same network; **G2** tuned against logistic regression.
 
@@ -184,13 +194,15 @@ Setting chosen per test fold, lr / weight decay / dropout (its validation loss v
 
 ### Red blotch, Chardonnay
 
-| model | bal. acc. [95% CI] | AUC [95% CI] |
-|---|---|---|
-| logistic regression | 0.597 [0.537, 0.656] | 0.566 [0.491, 0.637] |
-| CNN, mean pool (plan) | 0.523 [0.474, 0.571] | 0.540 [0.482, 0.595] |
-| CNN, mean pool, tuned | 0.554 [0.499, 0.612] | 0.545 [0.481, 0.605] |
-| small ResNet, mean pool (plan) | 0.589 [0.537, 0.642] | 0.571 [0.515, 0.626] |
-| small ResNet, mean pool, tuned | 0.563 [0.511, 0.616] | 0.574 [0.517, 0.630] |
+| model | bal. acc. [95% CI] | AUC [95% CI] | AUPRC [95% CI] |
+|---|---|---|---|
+| logistic regression | 0.597 [0.537, 0.656] | 0.566 [0.491, 0.637] | 0.467 [0.396, 0.550] |
+| CNN, mean pool (plan) | 0.523 [0.474, 0.571] | 0.540 [0.482, 0.595] | 0.469 [0.400, 0.548] |
+| CNN, mean pool, tuned | 0.554 [0.499, 0.612] | 0.545 [0.481, 0.605] | 0.484 [0.413, 0.564] |
+| small ResNet, mean pool (plan) | 0.589 [0.537, 0.642] | 0.571 [0.515, 0.626] | 0.495 [0.425, 0.580] |
+| small ResNet, mean pool, tuned | 0.563 [0.511, 0.616] | 0.574 [0.517, 0.630] | 0.508 [0.438, 0.587] |
+
+AUPRC (average precision, added 2026-12-01; descriptive, never marked): chance is the share of diseased leaves, 0.352; AUC's chance is 0.5.
 
 Comparisons (# column): **G1** tuned against the plan's setting, same network; **G2** tuned against logistic regression.
 
@@ -212,13 +224,15 @@ Setting chosen per test fold, lr / weight decay / dropout (its validation loss v
 
 ### Red blotch, Vidal
 
-| model | bal. acc. [95% CI] | AUC [95% CI] |
-|---|---|---|
-| logistic regression | 0.538 [0.476, 0.601] | 0.566 [0.492, 0.636] |
-| CNN, mean pool (plan) | 0.518 [0.467, 0.570] | 0.542 [0.483, 0.599] |
-| CNN, mean pool, tuned | 0.512 [0.464, 0.557] | 0.523 [0.473, 0.568] |
-| small ResNet, mean pool (plan) | 0.546 [0.490, 0.600] | 0.577 [0.517, 0.635] |
-| small ResNet, mean pool, tuned | 0.502 [0.458, 0.545] | 0.533 [0.486, 0.578] |
+| model | bal. acc. [95% CI] | AUC [95% CI] | AUPRC [95% CI] |
+|---|---|---|---|
+| logistic regression | 0.538 [0.476, 0.601] | 0.566 [0.492, 0.636] | 0.745 [0.702, 0.790] |
+| CNN, mean pool (plan) | 0.518 [0.467, 0.570] | 0.542 [0.483, 0.599] | 0.724 [0.685, 0.774] |
+| CNN, mean pool, tuned | 0.512 [0.464, 0.557] | 0.523 [0.473, 0.568] | 0.713 [0.683, 0.756] |
+| small ResNet, mean pool (plan) | 0.546 [0.490, 0.600] | 0.577 [0.517, 0.635] | 0.752 [0.708, 0.802] |
+| small ResNet, mean pool, tuned | 0.502 [0.458, 0.545] | 0.533 [0.486, 0.578] | 0.716 [0.687, 0.757] |
+
+AUPRC (average precision, added 2026-12-01; descriptive, never marked): chance is the share of diseased leaves, 0.692; AUC's chance is 0.5.
 
 Comparisons (# column): **G1** tuned against the plan's setting, same network; **G2** tuned against logistic regression.
 
@@ -240,16 +254,18 @@ Setting chosen per test fold, lr / weight decay / dropout (its validation loss v
 
 ### Red blotch, pooled, all 998 leaves
 
-| model | bal. acc. [95% CI] | AUC [95% CI] |
-|---|---|---|
-| logistic regression | 0.663 [0.643, 0.684] | 0.724 [0.705, 0.742] |
-| variety-only rule | 0.706 [0.706, 0.706] | 0.764 [0.764, 0.764] |
-| CNN, mean pool (plan) | 0.693 [0.674, 0.710] | 0.748 [0.732, 0.764] |
-| CNN, mean pool, tuned | 0.682 [0.663, 0.700] | 0.745 [0.728, 0.761] |
-| small ResNet, mean pool (plan) | 0.691 [0.673, 0.709] | 0.755 [0.739, 0.771] |
-| small ResNet, mean pool, tuned | 0.690 [0.671, 0.708] | 0.754 [0.737, 0.771] |
-| CNN + CBAM, mean pool (plan) | 0.702 [0.684, 0.720] | 0.763 [0.748, 0.778] |
-| CNN + CBAM, mean pool, tuned | 0.702 [0.684, 0.719] | 0.760 [0.745, 0.776] |
+| model | bal. acc. [95% CI] | AUC [95% CI] | AUPRC [95% CI] |
+|---|---|---|---|
+| logistic regression | 0.663 [0.643, 0.684] | 0.724 [0.705, 0.742] | 0.808 [0.792, 0.825] |
+| variety-only rule | 0.706 [0.706, 0.706] | 0.764 [0.764, 0.764] | 0.853 [0.853, 0.853] |
+| CNN, mean pool (plan) | 0.693 [0.674, 0.710] | 0.748 [0.732, 0.764] | 0.836 [0.825, 0.848] |
+| CNN, mean pool, tuned | 0.682 [0.663, 0.700] | 0.745 [0.728, 0.761] | 0.833 [0.823, 0.844] |
+| small ResNet, mean pool (plan) | 0.691 [0.673, 0.709] | 0.755 [0.739, 0.771] | 0.836 [0.825, 0.848] |
+| small ResNet, mean pool, tuned | 0.690 [0.671, 0.708] | 0.754 [0.737, 0.771] | 0.840 [0.829, 0.851] |
+| CNN + CBAM, mean pool (plan) | 0.702 [0.684, 0.720] | 0.763 [0.748, 0.778] | 0.845 [0.835, 0.858] |
+| CNN + CBAM, mean pool, tuned | 0.702 [0.684, 0.719] | 0.760 [0.745, 0.776] | 0.846 [0.837, 0.857] |
+
+AUPRC (average precision, added 2026-12-01; descriptive, never marked): chance is the share of diseased leaves, 0.638; AUC's chance is 0.5.
 
 Comparisons (# column): **G1** tuned against the plan's setting, same network; **G2** tuned against logistic regression; **G3** tuned against the variety-only rule (pooled sets).
 
@@ -277,14 +293,16 @@ Setting chosen per test fold, lr / weight decay / dropout (its validation loss v
 
 ### Red blotch, pooled, trained without Cab Franc (Baco + Chardonnay + Vidal)
 
-| model | bal. acc. [95% CI] | AUC [95% CI] |
-|---|---|---|
-| logistic regression | 0.580 [0.557, 0.605] | 0.638 [0.614, 0.662] |
-| variety-only rule | 0.619 [0.619, 0.619] | 0.650 [0.650, 0.650] |
-| CNN, mean pool (plan) | 0.604 [0.582, 0.626] | 0.642 [0.620, 0.663] |
-| CNN, mean pool, tuned | 0.604 [0.582, 0.626] | 0.629 [0.608, 0.651] |
-| small ResNet, mean pool (plan) | 0.604 [0.580, 0.626] | 0.651 [0.628, 0.673] |
-| small ResNet, mean pool, tuned | 0.598 [0.574, 0.623] | 0.645 [0.624, 0.666] |
+| model | bal. acc. [95% CI] | AUC [95% CI] | AUPRC [95% CI] |
+|---|---|---|---|
+| logistic regression | 0.580 [0.557, 0.605] | 0.638 [0.614, 0.662] | 0.646 [0.618, 0.679] |
+| variety-only rule | 0.619 [0.619, 0.619] | 0.650 [0.650, 0.650] | 0.650 [0.650, 0.650] |
+| CNN, mean pool (plan) | 0.604 [0.582, 0.626] | 0.642 [0.620, 0.663] | 0.654 [0.628, 0.682] |
+| CNN, mean pool, tuned | 0.604 [0.582, 0.626] | 0.629 [0.608, 0.651] | 0.637 [0.611, 0.666] |
+| small ResNet, mean pool (plan) | 0.604 [0.580, 0.626] | 0.651 [0.628, 0.673] | 0.657 [0.629, 0.688] |
+| small ResNet, mean pool, tuned | 0.598 [0.574, 0.623] | 0.645 [0.624, 0.666] | 0.639 [0.615, 0.669] |
+
+AUPRC (average precision, added 2026-12-01; descriptive, never marked): chance is the share of diseased leaves, 0.529; AUC's chance is 0.5.
 
 Comparisons (# column): **G1** tuned against the plan's setting, same network; **G2** tuned against logistic regression; **G3** tuned against the variety-only rule (pooled sets).
 
@@ -308,16 +326,18 @@ Setting chosen per test fold, lr / weight decay / dropout (its validation loss v
 
 ### Red blotch, pooled, all 998 leaves, scored without Cab Franc (same models as all 998)
 
-| model | bal. acc. [95% CI] | AUC [95% CI] |
-|---|---|---|
-| logistic regression | 0.590 [0.566, 0.615] | 0.634 [0.611, 0.658] |
-| variety-only rule | 0.609 [0.609, 0.609] | 0.645 [0.645, 0.645] |
-| CNN, mean pool (plan) | 0.607 [0.585, 0.629] | 0.649 [0.627, 0.672] |
-| CNN, mean pool, tuned | 0.597 [0.575, 0.621] | 0.642 [0.619, 0.667] |
-| small ResNet, mean pool (plan) | 0.601 [0.578, 0.624] | 0.660 [0.638, 0.683] |
-| small ResNet, mean pool, tuned | 0.601 [0.579, 0.625] | 0.651 [0.626, 0.675] |
-| CNN + CBAM, mean pool (plan) | 0.616 [0.594, 0.638] | 0.664 [0.643, 0.687] |
-| CNN + CBAM, mean pool, tuned | 0.611 [0.590, 0.631] | 0.650 [0.629, 0.672] |
+| model | bal. acc. [95% CI] | AUC [95% CI] | AUPRC [95% CI] |
+|---|---|---|---|
+| logistic regression | 0.590 [0.566, 0.615] | 0.634 [0.611, 0.658] | 0.640 [0.616, 0.670] |
+| variety-only rule | 0.609 [0.609, 0.609] | 0.645 [0.645, 0.645] | 0.647 [0.647, 0.647] |
+| CNN, mean pool (plan) | 0.607 [0.585, 0.629] | 0.649 [0.627, 0.672] | 0.646 [0.620, 0.676] |
+| CNN, mean pool, tuned | 0.597 [0.575, 0.621] | 0.642 [0.619, 0.667] | 0.636 [0.614, 0.667] |
+| small ResNet, mean pool (plan) | 0.601 [0.578, 0.624] | 0.660 [0.638, 0.683] | 0.657 [0.635, 0.686] |
+| small ResNet, mean pool, tuned | 0.601 [0.579, 0.625] | 0.651 [0.626, 0.675] | 0.648 [0.622, 0.681] |
+| CNN + CBAM, mean pool (plan) | 0.616 [0.594, 0.638] | 0.664 [0.643, 0.687] | 0.662 [0.638, 0.692] |
+| CNN + CBAM, mean pool, tuned | 0.611 [0.590, 0.631] | 0.650 [0.629, 0.672] | 0.648 [0.623, 0.677] |
+
+AUPRC (average precision, added 2026-12-01; descriptive, never marked): chance is the share of diseased leaves, 0.529; AUC's chance is 0.5.
 
 Comparisons (# column): **G1** tuned against the plan's setting, same network; **G2** tuned against logistic regression; **G3** tuned against the variety-only rule (pooled sets).
 
