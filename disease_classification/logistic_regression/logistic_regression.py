@@ -369,7 +369,7 @@ def final_report_markdown(variety: str, bands: str, scores: dict) -> str:
     return "\n".join(lines)
 
 
-METRIC_HEADER = {"bal_acc": "bal. acc.", "auc": "AUC", "accuracy": "accuracy", "sensitivity": "sensitivity (recall)",
+METRIC_HEADER = {"bal_acc": "bal. acc.", "auc": "AUC", "auprc": "AUPRC", "accuracy": "accuracy", "sensitivity": "sensitivity (recall)",
                  "specificity": "specificity", "precision": "precision", "f1": "F1"}
 
 
@@ -385,6 +385,9 @@ def metrics_section(models: dict) -> list[str]:
     """
     lines = table(["model"] + [METRIC_HEADER[k] + " [95% CI]" for k in METRICS],
                   [[name] + [cell(m["all"][k], m["all"][k + "_ci95"]) for k in METRICS] for name, m in models.items()])
+    c = next(iter(models.values()))["all"]
+    share = (c["tp"] + c["fn"]) / (c["tp"] + c["fn"] + c["fp"] + c["tn"])
+    lines += ["", f"AUPRC chance level = the share of diseased leaves here, {share:.3f} (AUC chance is 0.5)."]
     lines += ["", "Confusion counts (positive = called diseased at P ≥ 0.5):", ""]
     lines += table(["model", "TP", "FN", "FP", "TN"],
                    [[name] + [str(round(m["all"][k])) for k in ("tp", "fn", "fp", "tn")] for name, m in models.items()])

@@ -77,6 +77,59 @@ def auc(score: torch.Tensor, y: torch.Tensor, w: torch.Tensor | None = None) -> 
     return out[0] if single else out
 
 
+def average_precision(score: torch.Tensor, y: torch.Tensor, w: torch.Tensor | None = None) -> torch.Tensor:
+    """Area under the precision-recall curve (AUPRC) as average precision: the precision at each positive leaf's
+    score, averaged over the positive leaves.
+
+    Step-wise sum, the same as sklearn's average_precision_score; the trapezoid between PR points is not used,
+    because straight lines in PR space overstate the area (Davis & Goadrich 2006, "The Relationship Between
+    Precision-Recall and ROC Curves", ICML). Tied scores form one threshold. Chance level is the share of
+    positive leaves, not 0.5. With resampling counts w, each leaf counts w times.
+
+    n: the number of leaves. B: the number of resamples.
+
+    :param score: Score per leaf (e.g. P(positive)), shape (n,).
+    :type score: torch.Tensor
+    :param y: 0/1 label per leaf, shape (n,).
+    :type y: torch.Tensor
+    :param w: Optional resampling counts, shape (B, n).
+    :type w: torch.Tensor | None
+    :return: Average precision, shape () or (B,).
+    :rtype: torch.Tensor
+    """
+    single = w is None
+    w = torch.ones(1, len(y), dtype=torch.float64, device=y.device) if single else w
+    order = torch.argsort(score, descending=True)
+    s, pos = score[order], (y[order] == 1).double()
+    _uniq, tie = torch.unique_consecutive(s, return_inverse=True)   # tied scores share one threshold
+    n_groups = int(tie.max()) + 1
+    wo = w[:, order]
+    idx = tie.expand_as(wo)
+    w_pos = torch.zeros(w.shape[0], n_groups, dtype=torch.float64, device=y.device).scatter_add_(1, idx, wo * pos)
+    w_all = torch.zeros(w.shape[0], n_groups, dtype=torch.float64, device=y.device).scatter_add_(1, idx, wo)
+    tp, called = torch.cumsum(w_pos, 1), torch.cumsum(w_all, 1)   # at each threshold, from the top score down
+    precision = tp / called.clamp_min(1e-300)
+    out = (w_pos * precision).sum(1) / w_pos.sum(1)
+    return out[0] if single else out
+
+
+def macro_average_precision(P: torch.Tensor, y: torch.Tensor, w: torch.Tensor | None = None) -> torch.Tensor:
+    """Mean over classes of the one-vs-rest average precision (chance: the mean class share, ~0.25 for variety).
+
+    n: the number of leaves. K: the number of classes. B: the number of resamples.
+
+    :param P: Class probabilities, shape (n, K).
+    :type P: torch.Tensor
+    :param y: Class per leaf 0..K-1, shape (n,).
+    :type y: torch.Tensor
+    :param w: Optional resampling counts, shape (B, n).
+    :type w: torch.Tensor | None
+    :return: Macro average precision, shape () or (B,).
+    :rtype: torch.Tensor
+    """
+    return torch.stack([average_precision(P[:, k], (y == k).double(), w) for k in range(P.shape[1])]).mean(0)
+
+
 def macro_auc(P: torch.Tensor, y: torch.Tensor, w: torch.Tensor | None = None) -> torch.Tensor:
     """Mean over classes of the one-vs-rest AUC (each class's probability ranks its leaves above the rest).
 

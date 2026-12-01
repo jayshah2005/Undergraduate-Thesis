@@ -45,9 +45,10 @@ def delta(value: float, ci: list[float]) -> str:
 
 METRICS_INTRO = ("Sensitivity (= recall): share of positive leaves called positive. Specificity: share of negative "
                  "leaves called negative. Precision: share of positive calls that are right. F1: harmonic mean "
-                 "of precision and sensitivity. Balanced accuracy: mean of sensitivity and specificity (for "
-                 "variety, mean sensitivity over the 4 varieties). Balanced accuracy alone, with folds and "
-                 "differences to logistic regression: `final_report.md`.")
+                 "of precision and sensitivity. AUPRC (added 2026-12-01): area under the precision-recall curve, "
+                 "as average precision; chance is the share of positive leaves. Balanced accuracy: mean of "
+                 "sensitivity and specificity (for variety, mean sensitivity over the 4 varieties). Balanced "
+                 "accuracy alone, with folds and differences to logistic regression: `final_report.md`.")
 
 
 def cell(value: float, ci: list[float] | None = None) -> str:
