@@ -1,0 +1,94 @@
+{
+ "train_config": {
+  "batch": 8,
+  "lr": 0.0003,
+  "weight_decay": 0.0001,
+  "max_epochs": 80,
+  "patience": 15,
+  "dropout": 0.5,
+  "augment": true,
+  "backbone": "small_resnet",
+  "pooling": "attention",
+  "optimizer": "adamw",
+  "sgd_weight_decay": 0.0005
+ },
+ "pixel_norm": "snv",
+ "seed_rule": "100 * seed + fold",
+ "seeds": [
+  0,
+  1,
+  2,
+  3,
+  4
+ ],
+ "checkpoints": {
+  "variety": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "red_blotch": [
+   4
+  ],
+  "leafroll": [
+   5
+  ],
+  "all": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5
+  ]
+ },
+ "created": "2026-11-30T12:17:18",
+ "torch": "2.14.1+cu130",
+ "by_method": {
+  "ls": {
+   "code_sha256": {
+    "moo_single_task_learning/run_moo.py": "82671b37b010bbdb74826a38dc33611ca4ce328718dbd87320203a0e76f6a12e",
+    "moo_single_task_learning/moo.py": "0ab6e1c36c5be3d2bcf437962372b91663c70fdfad178b19a69b32f711ea3a10",
+    "disease_classification/cnn/train.py": "fcfa982e3e0f4e1f29f82f91f743f6490f8ce7c56e5a687541c30d92ffb26376",
+    "disease_classification/cnn/run_experiments.py": "49b34423cc4a0a7ac5fc9ae5b7b1ace3ba630e19c4e35df355fab92ba7ece57a",
+    "helpers/backbones.py": "b6cbf5072462815888f04cd86f5cea30b66a36c00c6fd5d393f73eed749bb42a",
+    "helpers/cnn_common.py": "5b01e2f3943b6d47089a0c94a74645b55b11a24701b3dc1d6e2b5d9e6bd3a0c1"
+   },
+   "sgd_lr": null
+  },
+  "mgda": {
+   "code_sha256": {
+    "moo_single_task_learning/run_moo.py": "82671b37b010bbdb74826a38dc33611ca4ce328718dbd87320203a0e76f6a12e",
+    "moo_single_task_learning/moo.py": "0ab6e1c36c5be3d2bcf437962372b91663c70fdfad178b19a69b32f711ea3a10",
+    "disease_classification/cnn/train.py": "fcfa982e3e0f4e1f29f82f91f743f6490f8ce7c56e5a687541c30d92ffb26376",
+    "disease_classification/cnn/run_experiments.py": "49b34423cc4a0a7ac5fc9ae5b7b1ace3ba630e19c4e35df355fab92ba7ece57a",
+    "helpers/backbones.py": "b6cbf5072462815888f04cd86f5cea30b66a36c00c6fd5d393f73eed749bb42a",
+    "helpers/cnn_common.py": "5b01e2f3943b6d47089a0c94a74645b55b11a24701b3dc1d6e2b5d9e6bd3a0c1"
+   },
+   "sgd_lr": null
+  },
+  "mgda_gn": {
+   "code_sha256": {
+    "moo_single_task_learning/run_moo.py": "82671b37b010bbdb74826a38dc33611ca4ce328718dbd87320203a0e76f6a12e",
+    "moo_single_task_learning/moo.py": "0ab6e1c36c5be3d2bcf437962372b91663c70fdfad178b19a69b32f711ea3a10",
+    "disease_classification/cnn/train.py": "fcfa982e3e0f4e1f29f82f91f743f6490f8ce7c56e5a687541c30d92ffb26376",
+    "disease_classification/cnn/run_experiments.py": "49b34423cc4a0a7ac5fc9ae5b7b1ace3ba630e19c4e35df355fab92ba7ece57a",
+    "helpers/backbones.py": "b6cbf5072462815888f04cd86f5cea30b66a36c00c6fd5d393f73eed749bb42a",
+    "helpers/cnn_common.py": "5b01e2f3943b6d47089a0c94a74645b55b11a24701b3dc1d6e2b5d9e6bd3a0c1"
+   },
+   "sgd_lr": null
+  },
+  "mgda_ln": {
+   "code_sha256": {
+    "moo_single_task_learning/run_moo.py": "82671b37b010bbdb74826a38dc33611ca4ce328718dbd87320203a0e76f6a12e",
+    "moo_single_task_learning/moo.py": "0ab6e1c36c5be3d2bcf437962372b91663c70fdfad178b19a69b32f711ea3a10",
+    "disease_classification/cnn/train.py": "fcfa982e3e0f4e1f29f82f91f743f6490f8ce7c56e5a687541c30d92ffb26376",
+    "disease_classification/cnn/run_experiments.py": "49b34423cc4a0a7ac5fc9ae5b7b1ace3ba630e19c4e35df355fab92ba7ece57a",
+    "helpers/backbones.py": "b6cbf5072462815888f04cd86f5cea30b66a36c00c6fd5d393f73eed749bb42a",
+    "helpers/cnn_common.py": "5b01e2f3943b6d47089a0c94a74645b55b11a24701b3dc1d6e2b5d9e6bd3a0c1"
+   },
+   "sgd_lr": null
+  }
+ }
+}
