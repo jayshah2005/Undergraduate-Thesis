@@ -234,10 +234,10 @@ def short(setting: tuple[float, float, float]) -> str:
 
 
 def score_rows(block: MR.Block) -> list[str]:
-    """Each model's balanced accuracy and AUC with 95% intervals (204 bands)."""
-    rows = [[name, MR.cell(block.scores.get((name, "all")), "ba"), MR.cell(block.scores.get((name, "all")), "auc")]
+    """Each model's balanced accuracy, AUC and AUPRC with 95% intervals (204 bands), then AUPRC's chance."""
+    rows = [[name] + [MR.cell(block.scores.get((name, "all")), m) for m, _label in MR.SCORE_COLUMNS]
             for name in block.models]
-    return table(["model", "bal. acc. [95% CI]", "AUC [95% CI]"], rows)
+    return table(["model"] + [label for _m, label in MR.SCORE_COLUMNS], rows) + ["", MR.ap_chance(block.panel)]
 
 
 def choice_rows(block: MR.Block, choices: dict) -> list[str]:

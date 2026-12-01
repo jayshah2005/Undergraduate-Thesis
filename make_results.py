@@ -21,7 +21,8 @@ from helpers.log import get_logger  # noqa: E402
 from helpers.logreg import fit_with_validation  # noqa: E402
 from helpers.pca_common import VARIETIES, get_device  # noqa: E402
 from helpers.report_tables import BASELINE, delta, score, table  # noqa: E402
-from helpers.scoring import auc, balanced_accuracy_multiclass, bootstrap_weights, macro_auc  # noqa: E402
+from helpers.scoring import (auc, average_precision, balanced_accuracy_multiclass, bootstrap_weights,  # noqa: E402
+                             macro_auc, macro_average_precision)
 # The disease folder's module: task labels, the leaves each task uses, the folds and the LR baseline.
 # Only this one category's module is imported: the variety folder has modules of the same names.
 import logistic_regression as disease_lr  # noqa: E402
@@ -104,8 +105,12 @@ class Score:
     ba_ci: list[float]
     auc: float
     auc_ci: list[float]
-    seeds: dict[str, np.ndarray]       # {"ba", "auc"}: score of each seed alone (one value for a single fit)
-    boot: dict[str, torch.Tensor]      # {"ba", "auc"}: the ensemble's score in each resample, (B,)
+    seeds: dict[str, np.ndarray]       # {"ba", "auc", "ap"}: score of each seed alone (one value for a single fit)
+    boot: dict[str, torch.Tensor]      # {"ba", "auc", "ap"}: the ensemble's score in each resample, (B,)
+    # AUPRC (average precision), added 2026-12-01: shown with its interval, never marked (the plan marks
+    # balanced accuracy and AUC only).
+    ap: float = float("nan")
+    ap_ci: list[float] = field(default_factory=lambda: [float("nan")] * 2)
 
 
 @dataclass
@@ -156,18 +161,20 @@ def panel_of(idx: np.ndarray, y: np.ndarray, group: np.ndarray, n_classes: int, 
     return Panel(idx=idx, y=yt, n_classes=n_classes, w=w)
 
 
-def metric_pair(panel: Panel, P: torch.Tensor, w: torch.Tensor | None = None) -> tuple[torch.Tensor, torch.Tensor]:
-    """Balanced accuracy and AUC of predictions P on a panel (or on each resample, with w).
+def metric_triple(panel: Panel, P: torch.Tensor, w: torch.Tensor | None = None) -> tuple[torch.Tensor, ...]:
+    """Balanced accuracy, AUC and AUPRC of predictions P on a panel (or on each resample, with w).
 
-    A disease leaf is called positive at P ≥ 0.5; a variety leaf gets its most likely variety. Variety AUC is
-    the mean of the 4 one-vs-rest AUCs.
+    A disease leaf is called positive at P ≥ 0.5; a variety leaf gets its most likely variety. Variety AUC and
+    AUPRC are the means of the 4 one-vs-rest scores.
 
     :param P: P(positive), shape (n,), or class scores, shape (n, K).
-    :return: Two tensors, shape () or (B,).
+    :return: Three tensors, shape () or (B,).
     """
     if panel.n_classes == 2:
-        return balanced_accuracy_multiclass((P >= 0.5).long(), panel.y, 2, w), auc(P, panel.y, w)
-    return balanced_accuracy_multiclass(P.argmax(-1), panel.y, panel.n_classes, w), macro_auc(P, panel.y, w)
+        return (balanced_accuracy_multiclass((P >= 0.5).long(), panel.y, 2, w), auc(P, panel.y, w),
+                average_precision(P, panel.y, w))
+    return (balanced_accuracy_multiclass(P.argmax(-1), panel.y, panel.n_classes, w), macro_auc(P, panel.y, w),
+            macro_average_precision(P, panel.y, w))
 
 
 def score_model(panel: Panel, P_seeds: np.ndarray) -> Score:
@@ -177,15 +184,15 @@ def score_model(panel: Panel, P_seeds: np.ndarray) -> Score:
     """
     P = torch.tensor(P_seeds, dtype=torch.float64, device=panel.y.device)
     ens = P.mean(0)
-    ba, au = metric_pair(panel, ens)
-    ba_boot, au_boot = metric_pair(panel, ens, panel.w)
-    per_seed = [metric_pair(panel, p) for p in P]
+    ba, au, ap = metric_triple(panel, ens)
+    ba_boot, au_boot, ap_boot = metric_triple(panel, ens, panel.w)
+    per_seed = [metric_triple(panel, p) for p in P]
     q = torch.tensor([0.025, 0.975], dtype=torch.float64, device=P.device)
     return Score(ba=ba.item(), ba_ci=torch.quantile(ba_boot, q).tolist(),
                  auc=au.item(), auc_ci=torch.quantile(au_boot, q).tolist(),
-                 seeds={"ba": np.array([s[0].item() for s in per_seed]),
-                        "auc": np.array([s[1].item() for s in per_seed])},
-                 boot={"ba": ba_boot, "auc": au_boot})
+                 seeds={m: np.array([s[i].item() for s in per_seed]) for i, m in enumerate(("ba", "auc", "ap"))},
+                 boot={"ba": ba_boot, "auc": au_boot, "ap": ap_boot},
+                 ap=ap.item(), ap_ci=torch.quantile(ap_boot, q).tolist())
 
 
 def compare(a: Score, b: Score, metric: str) -> Diff:
@@ -540,16 +547,33 @@ def cell(sc, metric: str) -> str:
     return score(getattr(sc, metric), getattr(sc, metric + "_ci"))
 
 
+SCORE_COLUMNS = (("ba", "bal. acc. [95% CI]"), ("auc", "AUC [95% CI]"), ("ap", "AUPRC [95% CI]"))
+
+
 def score_table(block: Block) -> list[str]:
-    """Each model's balanced accuracy and AUC with 95% intervals, 204 bands and RGB."""
-    header = ["model"] + [f"{BANDS_NAME[b]}: {m}" for b in BANDS for m in ("bal. acc. [95% CI]", "AUC [95% CI]")]
+    """Each model's balanced accuracy, AUC and AUPRC with 95% intervals, 204 bands and RGB, then AUPRC's chance."""
+    header = ["model"] + [f"{BANDS_NAME[b]}: {label}" for b in BANDS for _m, label in SCORE_COLUMNS]
     rows = []
     for name in block.models:
         if name == RULE:   # no spectrum: one score, shown under both band sets
-            rows.append([name] + [cell(block.scores.get((RULE, "all")), m) for _b in BANDS for m in ("ba", "auc")])
+            rows.append([name] + [cell(block.scores.get((RULE, "all")), m) for _b in BANDS for m, _l in SCORE_COLUMNS])
             continue
-        rows.append([name] + [cell(block.scores.get((name, b)), m) for b in BANDS for m in ("ba", "auc")])
-    return table(header, rows)
+        rows.append([name] + [cell(block.scores.get((name, b)), m) for b in BANDS for m, _l in SCORE_COLUMNS])
+    return table(header, rows) + ["", ap_chance(block.panel)]
+
+
+def ap_chance(panel: Panel) -> str:
+    """AUPRC's chance level on a panel: the share of positive leaves (the mean class share for variety).
+
+    The resamples keep every row × class cell's size, so this share is the same in every resample.
+    """
+    y = panel.y.double()
+    if panel.n_classes == 2:
+        share = f"the share of diseased leaves, {y.mean().item():.3f}"
+    else:
+        share = f"the mean class share, {1 / panel.n_classes:.3f}"
+    return (f"AUPRC (average precision, added 2026-12-01; descriptive, never marked): chance is {share}; "
+            "AUC's chance is 0.5.")
 
 
 def diff_cells(d: Diff) -> list[str]:
@@ -665,7 +689,9 @@ def to_markdown(r: dict) -> str:
         "**How to read it.** Each score is the seed ensemble (the mean probability of 5 seeds; logistic "
         "regression and the variety-only rule are one fit) on the held-out rows, with a 95% interval from 2000 "
         "resamples of leaves within each row × class (× variety when pooled). Balanced accuracy: chance 0.5 for a "
-        "disease, 0.25 for variety. AUC: chance 0.5. Each comparison A − B is paired (the same resamples for both "
+        "disease, 0.25 for variety. AUC: chance 0.5. AUPRC (average precision, added 2026-12-01): chance is the "
+        "share of positive leaves, given under each table; it is shown with its interval but never marked. "
+        "Each comparison A − B is paired (the same resamples for both "
         "models). It gets ✓ (A better) or ✗ (A worse) only when its 95% interval excludes 0 **and** A beats "
         "(or loses to) B in at least 4 of the 5 seeds trained separately (seed s against seed s; a CNN seed "
         "against the one logistic-regression fit). Two single fits (logistic regression 204 bands − RGB) have "
