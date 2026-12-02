@@ -34,21 +34,19 @@ description: >-
 
 ## Result files
 
-Every run folder (`results/<run>/`, variety and disease, logistic regression and CNN) gets two files, built with `helpers/report_tables.py`, so any two runs can be read side by side:
+Since 2026-12-02 the user wants to see how high balanced accuracy (BA) and AUPRC go, first; the planned comparisons come second.
 
-- `final_report.md`: balanced accuracy only, in the format below.
-- `metrics.md`: every metric (balanced accuracy, accuracy, sensitivity (= recall), specificity, precision, F1) with 95% intervals, then confusion counts, then per variety. Same sections as `final_report.md`, tables built with `report_tables.table`.
+- `RESULTS.md` (repo root, `report_runs.py`): per task, the highest BA and AUPRC of any model (labelled optimistic), beside chance, the variety-only rule, logistic regression and the model chosen on validation; then each task's top 10. `ALL_RUNS.md`: every model ranked. `COMPARISONS.md` (`make_results.py`): the planned comparisons with ✓/✗.
+- Every CNN run folder (variety, disease, within-variety, MOO; plan and tuning grid) gets `final_report.md` and `metrics.md` from `report_runs.py`, never from a per-folder script, so a number is the same on every page. Logistic-regression folders keep their own reports (`report_tables.py`).
 
-`final_report.md` format:
+CNN `final_report.md` format:
 
-- Title `# <Variety|Disease>: <model> [on <varieties>, <bands>]`, then one paragraph: split, score, chance, interval.
-- One `##` section per task (disease) or per input (variety), e.g. `## Red blotch (88 + / 162 −)`, `## Full spectrum (204 bands)`.
-- Each section opens with `main_table`: `model | bal. acc. [95% CI] | Δ vs logistic regression [95% CI] | Fold 1 (R1) … Fold 5 (R5)`, logistic regression first. Then `fold_note`.
-- Disease: one section per task; leafroll and red blotch are always scored separately, never averaged into one number.
-- Extra tables follow in this order, only when they apply: per variety (`column_table`), single seeds (`seed_table`), anything else.
+- Title `# <Variety CNN|Disease CNN|Six-head CNN (MOO)>: <network>, <leaves>, <bands>`; then the training setting in words, what finished (seeds × folds per model), and how to read it.
+- One `##` section per task, e.g. `## Red blotch, pooled, all 998 leaves (637 + / 361 −)`. Leafroll and red blotch are always scored separately, never averaged into one number.
+- Each section: `model | bal. acc. [95% CI] | AUPRC [95% CI] | AUC [95% CI] | Fold k (Rk): BA · AUPRC …`, with *chance*, *variety-only rule* (pooled) and *logistic regression* as italic reference lines, then the folder's models in bold. Then `fold_note`, then per variety (BA · AUPRC) for pooled sets.
+- `metrics.md`: accuracy, sensitivity (= recall), specificity, precision, F1 with 95% intervals and the confusion counts (variety: accuracy, per-variety recall and precision, confusion matrix).
 - Same names everywhere: `logistic regression`, `CNN, mean pool`, `CNN, attention pool`; another backbone uses its `helpers/backbones.LABEL`, e.g. `small ResNet, mean pool`. Three decimals, intervals as `[lo, hi]`.
 - Folds are named `Fold k (Rk)`, never `Rk` alone: each variety has its own rows R1–R5, so a pooled fold tests several field rows.
-- One pair per run folder; no separate comparison file.
 
 ## Numbers
 
@@ -62,4 +60,4 @@ Every run folder (`results/<run>/`, variety and disease, logistic regression and
 - [ ] File + function docstrings; non-obvious decisions have a why comment
 - [ ] Computation silent; logs only from `main()`
 - [ ] Folder named for the question it answers
-- [ ] Every run has `final_report.md` and `metrics.md`, built with `report_tables.py` in the shared format
+- [ ] Every run folder has `final_report.md` and `metrics.md` (rerun `report_runs.py` after new runs)
