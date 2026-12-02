@@ -22,6 +22,15 @@ TOP = 10                                         # models per task in each RESUL
 PLAN_ADAMW = (0.001, 0.01, 0.5)                  # lr, weight decay, dropout of the plan's runs
 GRID_NAME = re.compile(r"_(lr|wd|dropout)\d")    # a tuning-grid folder has one of these in its name
 VARIETY_TASK = "Variety (4 classes), all 998 leaves"
+# Added 2026-12-02 at the user's request: leafroll on all 998 leaves, Cab Franc included (1 leafroll leaf in 250).
+# Not in the plan. Only the six-head models predicted Cab Franc leaves for leafroll (their leafroll head scores every
+# leaf, though Cab Franc was masked in its loss); the single-task leafroll CNNs never saw or scored Cab Franc.
+# Logistic regression and the rule are refitted with Cab Franc in. Cab Franc is almost all negative, so telling the
+# variety apart raises every score here.
+LEAFROLL_ALL = MR.Setting("leafroll", "pooled, all 998 leaves, Cab Franc included (extra; six-head models only)",
+                          "all_with_cab_franc", tuple(VARIETIES))
+ALL_SETTINGS = [*MR.SETTINGS[:MR.SETTINGS.index(MR.LEAFROLL_POOLED) + 1], LEAFROLL_ALL,
+                *MR.SETTINGS[MR.SETTINGS.index(MR.LEAFROLL_POOLED) + 1:]]
 
 
 # --------------------------------------------------------------------------
@@ -97,6 +106,30 @@ def seeds_text(seeds: dict) -> str:
     return "; ".join(parts)
 
 
+def with_cab_franc_baseline(meta998, y: np.ndarray, device: torch.device, bands: str) -> np.ndarray:
+    """Logistic regression (the shared recipe) fitted and scored on all 998 leaves, out of fold, (998,)."""
+    fold = MR.disease_lr.fold_of(meta998)
+    feats = MR.disease_lr.load_features("all", device, bands)
+    p = np.full(len(y), np.nan)
+    for k in MR.FOLDS:
+        tr, va, te = MR.disease_lr.fold_split(fold, k)
+        p[te] = MR.disease_lr.baseline_fold(feats, y, tr, va, te)
+    return p
+
+
+def with_cab_franc_rule(meta998, y: np.ndarray) -> np.ndarray:
+    """The variety-only rule (make_results.variety_rule) with every variety in, Cab Franc too, out of fold, (998,)."""
+    fold, variety = MR.disease_lr.fold_of(meta998), meta998.variety.to_numpy()
+    p = np.full(len(y), np.nan)
+    for k in MR.FOLDS:
+        tr, _va, te = MR.disease_lr.fold_split(fold, k)
+        w = (1 - y[tr]).sum() / y[tr].sum()
+        for v in np.unique(variety[te]):
+            r = y[tr][variety[tr] == v].mean()
+            p[te[variety[te] == v]] = r * w / (r * w + 1 - r)
+    return p
+
+
 def build_tasks(meta998, device: torch.device) -> list[Task]:
     """The variety task and every disease setting, with the same panels (so the same resamples) as make_results.
 
@@ -112,13 +145,21 @@ def build_tasks(meta998, device: torch.device) -> list[Task]:
     tasks = [var]
     group = MR.disease_lr.row_groups(meta998)
     panels, base, rules = {}, {}, {}
-    for s in MR.SETTINGS:
+    for s in ALL_SETTINGS:
         y = MR.disease_lr.task_labels(meta998, s.task)
         idx = np.flatnonzero(meta998.variety.isin(s.scored).to_numpy())
         if (s.task, s.scored) not in panels:
             panels[(s.task, s.scored)] = MR.panel_of(idx, y, group, 2, device)
         panel = panels[(s.task, s.scored)]
         t = Task(f"{MR.TASK_NAME[s.task]}, {s.title}", panel, s, 0.5, float(panel.y.double().mean()))
+        if s is LEAFROLL_ALL:
+            for b in MR.BANDS:
+                P = with_cab_franc_baseline(meta998, y, device, b)
+                t.refs[(MR.BASELINE, b)] = Scored(None, MR.BASELINE, MR.score_model(panel, P[None]), P)
+            P = with_cab_franc_rule(meta998, y)
+            t.refs[(MR.RULE, "all")] = Scored(None, MR.RULE, MR.score_model(panel, P[None]), P)
+            tasks.append(t)
+            continue
         meta = MR.disease_lr.load_meta(s.source)
         to998 = MR.positions(meta998, meta)
         for b in MR.BANDS:
@@ -252,6 +293,8 @@ def model_tasks(m: Model, tasks: list[Task]) -> list[tuple[Task, str, list[int] 
     for task, _title, setting in MR.MOO_TASKS:
         t = tasks[0] if setting is None else by_setting[setting]
         out.append((t, f"prob_{task}", MR.MOO_CHECKPOINTS[task], setting is not None))
+        if setting is MR.LEAFROLL_POOLED:   # the same head on all 998 leaves; selection among six-head models only
+            out.append((by_setting[LEAFROLL_ALL], f"prob_{task}", MR.MOO_CHECKPOINTS[task], True))
     return out
 
 
@@ -540,7 +583,10 @@ def results_markdown(tasks: list[Task], chosen: dict, n_models: int) -> str:
         "disease head). The **variety-only rule** guesses a leaf's disease from its variety's disease rate alone; "
         "a pooled model must beat it to show it sees the disease rather than the variety.", "",
         "## Best score per task", "",
-        "BA · AUPRC unless marked. Leafroll never uses Cab Franc (1 leaf with leafroll).", "",
+        "BA · AUPRC unless marked. Leafroll's planned rows leave out Cab Franc (1 leaf with leafroll in 250). The "
+        "row \"Cab Franc included\" was added on request: only the six-head models predicted Cab Franc leaves (their "
+        "leafroll head never trained on them), and since Cab Franc is almost all negative, recognising it raises "
+        "every score, the rule's too.", "",
         *table(["task", "chance", "variety-only rule", "logistic regression (204 bands)",
                 "highest BA [95% CI] (model)", "highest AUPRC [95% CI] (model)", "chosen on validation"], rows), "",
         "Which model each test row chose on validation:", "",
