@@ -23,13 +23,11 @@ for p in (ROOT, HERE.parent / "logistic_regression", HERE):
 from helpers.backbones import BACKBONES, DEFAULT_BACKBONE, LABEL, WITHOUT_BLOCK_ATTENTION  # noqa: E402
 from helpers.data import load_dataset  # noqa: E402
 from helpers.log import get_logger  # noqa: E402
-from logistic_regression import (BANDS, POOLS, TASKS, bands_label, fold_of, is_pooled,  # noqa: E402
+from logistic_regression import (BANDS, POOLS, TASKS, fold_of, is_pooled,  # noqa: E402
                                  load_meta, load_features, rgb_bands, row_groups, run_baselines, task_labels,
-                                 usable_leaves, variety_label, varieties_of, TASK_NAME, metrics_section)
+                                 usable_leaves, TASK_NAME)
 from helpers.pca_common import get_device  # noqa: E402
 from run_experiments import DEFAULT_POOL, SEEDS, load_cube_list, results_root, run_dir  # noqa: E402
-from helpers.report_tables import (BASELINE, METRICS_INTRO, column_table, delta, fold_note, main_table,  # noqa: E402
-                                   seed_table, table)
 from scoring import all_metrics, balanced_accuracy, bootstrap_weights, per_variety_metrics  # noqa: E402
 from helpers.cnn_common import pad_to_canvas  # noqa: E402
 from model import SECOND_BACKBONE  # noqa: E402
@@ -227,79 +225,9 @@ def compute_metrics(preds: dict, device: torch.device) -> dict:
 # --------------------------------------------------------------------------
 # Tables
 # --------------------------------------------------------------------------
-def to_markdown(metrics: dict, labels: dict, variety: str, bands: str) -> str:
-    """Build final_report.md in the shared format (report_tables): balanced accuracy, one section per task.
-
-    :param metrics: Output of :func:`compute_metrics`.
-    :type metrics: dict
-    :param labels: {task: title from :func:`task_label`}.
-    :type labels: dict
-    :param variety: A variety name, or a key of POOLS.
-    :type variety: str
-    :param bands: A value of BANDS.
-    :type bands: str
-    :return: Markdown text.
-    :rtype: str
-    """
-    pooled = is_pooled(variety)
-    note = " Pooled over varieties, so recognising a variety can raise it; see the per-variety table." if pooled else ""
-    lines = [f"# Disease: whole-leaf CNN on {variety_label(variety)}, {bands_label(bands)}", "",
-             "Every model uses SNV and trains on the 3 training rows; the CNN picks its checkpoint on the validation "
-             "row. Balanced accuracy (0.5 = chance); a leaf counts as positive at P ≥ 0.5; 95% bootstrap interval. "
-             f"CNN = mean probability of 5 seeds. Δ: paired difference to logistic regression.{note} "
-             "Every metric: `metrics.md`.", ""]
-    name = {"baseline": BASELINE}
-    for task, res in metrics.items():
-        models = []
-        for key, m in res.items():
-            line = {"name": name.get(key, key), "bal_acc": m["bal_acc"], "ci95": m["ci95"], "folds": m["per_fold"]}
-            if key != "baseline":
-                line["delta"], line["delta_ci95"] = m["diff_vs_base"], m["diff_ci95"]
-            models.append(line)
-        lines += [f"## {labels[task]}", ""] + main_table(models)
-        lines += ["", fold_note(list(res["baseline"]["per_variety"]) or varieties_of(variety)), ""]
-        if res["baseline"]["per_variety"]:
-            lines += column_table("Balanced accuracy per variety:", list(res["baseline"]["per_variety"]),
-                                  {name.get(k, k): m["per_variety"] for k, m in res.items()}) + [""]
-        cnns = {k: m for k, m in res.items() if k != "baseline"}
-        lines += seed_table({k: m["seeds"] for k, m in cnns.items()}) + [""]
-        lines += ["Median best epoch: " + ", ".join(f"{k} {m['median_best_epoch']:.0f}" for k, m in cnns.items())
-                  + ".", ""]
-        changes = {k: m["vs_reference"] for k, m in cnns.items() if "vs_reference" in m}
-        if changes:
-            lines += ["Each change against the same model without it (ECA, CBAM: same backbone and pooling without "
-                      "the module); paired, on the same resamples:", ""]
-            lines += table(["model", "compared with", "Δ bal. acc. [95% CI]"],
-                           [[k, c["reference"], delta(c["diff"], c["ci95"])] for k, c in changes.items()]) + [""]
-    return "\n".join(lines)
-
-
 # --------------------------------------------------------------------------
 # Figures
 # --------------------------------------------------------------------------
-def metrics_markdown(metrics: dict, labels: dict, variety: str, bands: str) -> str:
-    """Build metrics.md: every metric of every model, one section per task.
-
-    :param metrics: Output of :func:`compute_metrics`.
-    :type metrics: dict
-    :param labels: {task: title from :func:`task_label`}.
-    :type labels: dict
-    :param variety: A variety name, or a key of POOLS.
-    :type variety: str
-    :param bands: A value of BANDS.
-    :type bands: str
-    :return: Markdown text.
-    :rtype: str
-    """
-    lines = [f"# Disease: whole-leaf CNN on {variety_label(variety)}, {bands_label(bands)}: all metrics", "",
-             "A leaf counts as positive (diseased) at P ≥ 0.5; CNN = mean probability of 5 seeds; 95% bootstrap "
-             "intervals. " + METRICS_INTRO, ""]
-    for task, res in metrics.items():
-        models = {BASELINE if k == "baseline" else k: m for k, m in res.items()}
-        lines += [f"## {labels[task]}", ""] + metrics_section(models) + [""]
-    return "\n".join(lines)
-
-
 def fig_balanced_accuracy(metrics: dict, labels: dict, path: Path) -> None:
     """Dot plot: ensemble balanced accuracy with 95% CI, seeds as small ticks, per task.
 
@@ -440,7 +368,7 @@ def fig_attention(preds: dict, meta, variety: str, path: Path, device: torch.dev
 
 def write_report(variety: str, bands: str, root: Path, fig_dir: Path, device: torch.device,
                  backbone: str = DEFAULT_BACKBONE) -> None:
-    """Load one run's predictions → metrics → root/final_report.md, root/metrics.md and the figures in fig_dir.
+    """Load one run's predictions → metrics → the figures in fig_dir (the reports: report_runs.py).
 
     The default backbone's report also holds every other backbone's rows (SECOND_BACKBONE first); each of
     those backbones' own folders then gets a report of its own (no figures).
@@ -471,8 +399,8 @@ def write_report(variety: str, bands: str, root: Path, fig_dir: Path, device: to
     preds = load_predictions(meta, root, variety, bands, device, others, backbone)
     metrics = compute_metrics(preds, device)
 
-    (root / "final_report.md").write_text(to_markdown(metrics, labels, variety, bands))
-    (root / "metrics.md").write_text(metrics_markdown(metrics, labels, variety, bands))
+    # Since 2026-12-02 every run folder's final_report.md and metrics.md come from report_runs.py at the repo root
+    # (one scoring for all reports and RESULTS.md); this script draws the figures only.
     if not default:
         return
     fig_dir.mkdir(parents=True, exist_ok=True)

@@ -19,10 +19,9 @@ from run_experiments import RESULTS, ROWS, SEEDS, VARIETIES, run_name  # noqa: E
 from helpers.backbones import DEFAULT_BACKBONE, LABEL  # noqa: E402
 from helpers.data import load_leaf_sizes  # noqa: E402
 from logistic_regression import (BANDS, INK, MUTED, get_device, get_logger, load_features,  # noqa: E402
-                                 metrics_section, plot_confusion, row_cv)
+                                 plot_confusion, row_cv)
 from logistic_regression import Config as LRConfig  # noqa: E402
-from helpers.report_tables import (BANDS_TITLE, BASELINE, METRICS_INTRO, column_table, fold_note,  # noqa: E402
-                           main_table, seed_table)
+from helpers.report_tables import BASELINE  # noqa: E402
 from model import SECOND_BACKBONE  # noqa: E402
 from scoring import evaluate, row_weights  # noqa: E402
 from helpers.scoring import balanced_accuracy_multiclass  # noqa: E402
@@ -168,73 +167,6 @@ def compute(device: torch.device, augment: bool = True) -> dict:
     return out
 
 
-def to_markdown(r: dict, b: str, augment: bool = True) -> str:
-    """Build one run's final_report.md in the shared format (report_tables): balanced accuracy.
-
-    :param r: Output of :func:`compute`.
-    :type r: dict
-    :param b: The run's input, a value of BANDS.
-    :type b: str
-    :param augment: Whether the CNN runs were trained with rotations and flips.
-    :type augment: bool
-    :return: Markdown text.
-    :rtype: str
-    """
-    def model(name: str, m: dict, vs_lr: list[float] | None = None) -> dict:
-        """One line of the main table."""
-        line = {"name": name, "bal_acc": m["balanced_accuracy"], "ci95": m["balanced_accuracy_ci95"],
-                "folds": [m["per_row"][x] for x in ROWS]}
-        if vs_lr is not None:
-            line["delta"], line["delta_ci95"] = vs_lr[0], vs_lr[1:]
-        return line
-
-    lr = r["lr"][b]
-    cnns = {name: c[b] for name, c in r["cnns"].items()}
-    lines = [f"# Variety: whole-leaf CNN, {BANDS_TITLE[b]}" + ("" if augment else ", trained without augmentation"),
-             "", "Balanced accuracy = the mean of the 4 recalls (chance 0.25), with a 95% bootstrap interval. Every "
-             "model uses SNV, trains on 3 rows and is selected on the validation row: the CNN its checkpoint, "
-             "logistic regression its C. CNN = mean probability of 5 seeds. Δ: paired difference to logistic "
-             "regression on the same input. Every metric: `metrics.md`.", "", f"## {BANDS_TITLE[b]}", ""]
-    lines += main_table([model(BASELINE, lr)] + [model(name, c, r["vs_lr"][name][b]) for name, c in cnns.items()])
-    lines += ["", fold_note(VARIETIES), ""]
-    lines += column_table("Recall per variety:", VARIETIES,
-                          {BASELINE: dict(zip(VARIETIES, lr["recall"])),
-                           **{name: dict(zip(VARIETIES, c["recall"])) for name, c in cnns.items()}})
-    lines += [""] + seed_table({name: c["seed_scores"] for name, c in cnns.items()})
-    epochs = (", ".join(f"{name} {c['median_best_epoch']:.0f}" for name, c in cnns.items()) if len(cnns) > 1
-              else f"{next(iter(cnns.values()))['median_best_epoch']:.0f}")
-    lines += ["", f"Median best epoch: {epochs}.", ""]
-    # The same comparison of inputs goes in both runs' reports, so each report stands alone.
-    lines += ["## 204 bands − RGB (same resampled leaves)", "", "| model | Δ balanced accuracy [95% CI] |", "|---|---|"]
-    lines += [f"| {k} | {v[0]:+.3f} [{v[1]:+.3f}, {v[2]:+.3f}] |" for k, v in r["deltas"].items()]
-    if r["pool_deltas"]:
-        lines += ["", f"## Attention − mean pool, {BANDS_TITLE[b]} (same resampled leaves)", "",
-                  "| backbone | Δ balanced accuracy [95% CI] |", "|---|---|"]
-        lines += [f"| {k} | {v[b][0]:+.3f} [{v[b][1]:+.3f}, {v[b][2]:+.3f}] |" for k, v in r["pool_deltas"].items()]
-    lines += ["", f"Leaf size alone (pixel count, height, width), logistic regression: {r['leaf_size']:.3f}.", ""]
-    return "\n".join(lines)
-
-
-def metrics_markdown(r: dict, b: str, augment: bool = True) -> str:
-    """Build one run's metrics.md: every metric of both models.
-
-    :param r: Output of :func:`compute`.
-    :type r: dict
-    :param b: The run's input, a value of BANDS.
-    :type b: str
-    :param augment: Whether the CNN runs were trained with rotations and flips.
-    :type augment: bool
-    :return: Markdown text.
-    :rtype: str
-    """
-    lines = [f"# Variety: whole-leaf CNN, {BANDS_TITLE[b]}: all metrics"
-             + ("" if augment else ", trained without augmentation"), "",
-             "4 varieties; a leaf is called its most likely one; CNN = mean probability of 5 seeds; 95% bootstrap "
-             "intervals. " + METRICS_INTRO, "", f"## {BANDS_TITLE[b]}", ""]
-    models = {BASELINE: r["lr"][b], **{name: c[b] for name, c in r["cnns"].items()}}
-    return "\n".join(lines + metrics_section(models) + [""])
-
-
 def plot_scores(r: dict, path: Path) -> None:
     """Dot plot: each model's balanced accuracy with its interval, coloured by input bands.
 
@@ -270,35 +202,25 @@ def plot_scores(r: dict, path: Path) -> None:
 
 
 def write_outputs(r: dict, augment: bool = True) -> str:
-    """Write each run's final_report.md and metrics.md, and the figures (_no_augmentation suffix for those runs).
+    """Draw the figures (_no_augmentation suffix for those runs).
+
+    Since 2026-12-02 every run folder's final_report.md and metrics.md come from report_runs.py at the repo
+    root (one scoring for all reports and RESULTS.md); this script draws the figures only.
 
     :param r: Output of :func:`compute`.
     :type r: dict
     :param augment: Whether the CNN runs were trained with rotations and flips.
     :type augment: bool
-    :return: Where the reports went.
+    :return: Where the figures went.
     :rtype: str
     """
     suffix = "" if augment else "_no_augmentation"
     FIG.mkdir(exist_ok=True)
-    # The default runs' reports compare every model; every other run's folder also gets its own pair.
-    reports = [((DEFAULT_BACKBONE, "mean"), r)]
-    for name, (backbone, pooling) in r["runs"].items():
-        if name != CNN:
-            pool_deltas = {k: v for k, v in r["pool_deltas"].items() if k == LABEL[backbone]}
-            own = {**r, "cnns": {name: r["cnns"][name]}, "vs_lr": {name: r["vs_lr"][name]},
-                   "deltas": {name: r["deltas"][name], BASELINE: r["deltas"][BASELINE]}, "pool_deltas": pool_deltas}
-            reports.append(((backbone, pooling), own))
-    for (backbone, pooling), rr in reports:
-        for b in BANDS:
-            run = RESULTS / run_name(b, augment, backbone, pooling)
-            (run / "final_report.md").write_text(to_markdown(rr, b, augment))
-            (run / "metrics.md").write_text(metrics_markdown(rr, b, augment))
     plot_scores(r, FIG / f"scores{suffix}.png")
     for name, m in r["cnns"][CNN].items():
         plot_confusion(m["confusion"], SimpleNamespace(name=name), m["balanced_accuracy"],
                        FIG / f"confusion_{name}{suffix}.png")
-    return "{" + ",".join(run_name(b, augment) for b in BANDS) + "}/{final_report,metrics}.md"
+    return f"figures/scores{suffix}.png and figures/confusion_*{suffix}.png"
 
 
 def main() -> None:
@@ -313,7 +235,7 @@ def main() -> None:
     device = get_device()
     augment = not args.no_augmentation
     md = write_outputs({**compute(device, augment), "leaf_size": leaf_size_control(device)}, augment)
-    log.info("[saved] results/%s, figures/", md)
+    log.info("[saved] %s", md)
 
 
 if __name__ == "__main__":
