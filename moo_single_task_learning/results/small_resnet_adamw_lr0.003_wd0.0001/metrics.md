@@ -80,6 +80,26 @@ Confusion counts (P ≥ 0.5 called positive):
 | six-head small ResNet, AdamW, MGDA-LN | 155 | 100 | 191 | 302 |
 | six-head small ResNet, AdamW, MGDA-LGN | 173 | 82 | 267 | 226 |
 
+## Leafroll, pooled, all 998 leaves, Cab Franc included (extra; six-head models only) (256 + / 742 −)
+
+| model | accuracy [95% CI] | sensitivity [95% CI] | specificity [95% CI] | precision [95% CI] | F1 [95% CI] |
+|---|---|---|---|---|---|
+| six-head small ResNet, AdamW, LS | 0.626 [0.616, 0.636] | 0.703 [0.688, 0.715] | 0.600 [0.588, 0.613] | 0.377 [0.369, 0.386] | 0.491 [0.482, 0.500] |
+| six-head small ResNet, AdamW, MGDA | 0.675 [0.658, 0.691] | 0.508 [0.477, 0.539] | 0.733 [0.713, 0.753] | 0.396 [0.372, 0.419] | 0.445 [0.419, 0.468] |
+| six-head small ResNet, AdamW, MGDA-GN | 0.658 [0.643, 0.672] | 0.676 [0.652, 0.695] | 0.652 [0.633, 0.670] | 0.401 [0.387, 0.416] | 0.504 [0.488, 0.519] |
+| six-head small ResNet, AdamW, MGDA-LN | 0.698 [0.685, 0.711] | 0.605 [0.578, 0.629] | 0.730 [0.714, 0.745] | 0.437 [0.419, 0.454] | 0.507 [0.488, 0.525] |
+| six-head small ResNet, AdamW, MGDA-LGN | 0.610 [0.594, 0.625] | 0.676 [0.645, 0.703] | 0.588 [0.570, 0.605] | 0.361 [0.346, 0.375] | 0.471 [0.452, 0.488] |
+
+Confusion counts (P ≥ 0.5 called positive):
+
+| model | true +, called + | true +, called − | true −, called + | true −, called − |
+|---|---|---|---|---|
+| six-head small ResNet, AdamW, LS | 180 | 76 | 297 | 445 |
+| six-head small ResNet, AdamW, MGDA | 130 | 126 | 198 | 544 |
+| six-head small ResNet, AdamW, MGDA-GN | 173 | 83 | 258 | 484 |
+| six-head small ResNet, AdamW, MGDA-LN | 155 | 101 | 200 | 542 |
+| six-head small ResNet, AdamW, MGDA-LGN | 173 | 83 | 306 | 436 |
+
 ## Red blotch, pooled, all 998 leaves (637 + / 361 −)
 
 | model | accuracy [95% CI] | sensitivity [95% CI] | specificity [95% CI] | precision [95% CI] | F1 [95% CI] |

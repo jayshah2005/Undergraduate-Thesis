@@ -36,6 +36,18 @@ Confusion counts (P ≥ 0.5 called positive):
 |---|---|---|---|---|
 | six-head small ResNet, SGD, UPGrad | 196 | 59 | 247 | 246 |
 
+## Leafroll, pooled, all 998 leaves, Cab Franc included (extra; six-head models only) (256 + / 742 −)
+
+| model | accuracy [95% CI] | sensitivity [95% CI] | specificity [95% CI] | precision [95% CI] | F1 [95% CI] |
+|---|---|---|---|---|---|
+| six-head small ResNet, SGD, UPGrad | 0.645 [0.629, 0.663] | 0.766 [0.742, 0.789] | 0.604 [0.584, 0.624] | 0.400 [0.386, 0.416] | 0.525 [0.509, 0.544] |
+
+Confusion counts (P ≥ 0.5 called positive):
+
+| model | true +, called + | true +, called − | true −, called + | true −, called − |
+|---|---|---|---|---|
+| six-head small ResNet, SGD, UPGrad | 196 | 60 | 294 | 448 |
+
 ## Red blotch, pooled, all 998 leaves (637 + / 361 −)
 
 | model | accuracy [95% CI] | sensitivity [95% CI] | specificity [95% CI] | precision [95% CI] | F1 [95% CI] |

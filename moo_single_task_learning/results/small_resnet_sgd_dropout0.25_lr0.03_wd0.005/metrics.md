@@ -47,6 +47,20 @@ Confusion counts (P ≥ 0.5 called positive):
 | six-head small ResNet, SGD, OSNMF-PGA | 194 | 61 | 218 | 275 |
 | six-head small ResNet, SGD, UPGrad | 161 | 94 | 187 | 306 |
 
+## Leafroll, pooled, all 998 leaves, Cab Franc included (extra; six-head models only) (256 + / 742 −)
+
+| model | accuracy [95% CI] | sensitivity [95% CI] | specificity [95% CI] | precision [95% CI] | F1 [95% CI] |
+|---|---|---|---|---|---|
+| six-head small ResNet, SGD, OSNMF-PGA | 0.646 [0.627, 0.665] | 0.758 [0.719, 0.793] | 0.608 [0.586, 0.628] | 0.400 [0.382, 0.418] | 0.524 [0.501, 0.545] |
+| six-head small ResNet, SGD, UPGrad | 0.695 [0.683, 0.707] | 0.629 [0.609, 0.645] | 0.718 [0.704, 0.732] | 0.435 [0.420, 0.450] | 0.514 [0.499, 0.528] |
+
+Confusion counts (P ≥ 0.5 called positive):
+
+| model | true +, called + | true +, called − | true −, called + | true −, called − |
+|---|---|---|---|---|
+| six-head small ResNet, SGD, OSNMF-PGA | 194 | 62 | 291 | 451 |
+| six-head small ResNet, SGD, UPGrad | 161 | 95 | 209 | 533 |
+
 ## Red blotch, pooled, all 998 leaves (637 + / 361 −)
 
 | model | accuracy [95% CI] | sensitivity [95% CI] | specificity [95% CI] | precision [95% CI] | F1 [95% CI] |

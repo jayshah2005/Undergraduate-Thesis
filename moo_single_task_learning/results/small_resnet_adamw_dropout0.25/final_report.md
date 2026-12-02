@@ -53,6 +53,33 @@ Per variety, balanced accuracy · AUPRC (pooled scores can come from telling the
 | **six-head small ResNet, AdamW, MGDA-LN** | 0.516 · 0.491 | 0.431 · 0.486 | 0.504 · 0.119 |
 | **six-head small ResNet, AdamW, MGDA-LGN** | 0.572 · 0.518 | 0.538 · 0.558 | 0.553 · 0.130 |
 
+## Leafroll, pooled, all 998 leaves, Cab Franc included (extra; six-head models only) (256 + / 742 −)
+
+| model | bal. acc. [95% CI] | AUPRC [95% CI] | AUC [95% CI] | Fold 1 (R1): BA · AUPRC | Fold 2 (R2): BA · AUPRC | Fold 3 (R3): BA · AUPRC | Fold 4 (R4): BA · AUPRC | Fold 5 (R5): BA · AUPRC |
+|---|---|---|---|---|---|---|---|---|
+| *chance* | 0.500 | 0.257 | 0.500 |  |  |  |  |  |
+| *variety-only rule* | 0.766 [0.766, 0.766] | 0.416 [0.416, 0.416] | 0.763 [0.763, 0.763] | 0.784 · 0.536 | 0.799 · 0.549 | 0.805 · 0.597 | 0.625 · 0.196 | 0.791 · 0.414 |
+| *logistic regression (204 bands)* | 0.711 [0.691, 0.731] | 0.377 [0.361, 0.402] | 0.733 [0.717, 0.750] | 0.739 · 0.502 | 0.756 · 0.592 | 0.730 · 0.423 | 0.595 · 0.165 | 0.707 · 0.428 |
+| **six-head small ResNet, AdamW, LS** | 0.657 [0.641, 0.672] | 0.473 [0.447, 0.501] | 0.706 [0.693, 0.719] | 0.705 · 0.524 | 0.670 · 0.628 | 0.517 · 0.483 | 0.546 · 0.235 | 0.788 · 0.439 |
+| **six-head small ResNet, AdamW, MGDA** | 0.648 [0.631, 0.666] | 0.398 [0.376, 0.429] | 0.697 [0.682, 0.713] | 0.599 · 0.438 | 0.776 · 0.523 | 0.503 · 0.464 | 0.524 · 0.223 | 0.772 · 0.426 |
+| **six-head small ResNet, AdamW, MGDA-GN** | 0.679 [0.663, 0.695] | 0.417 [0.400, 0.442] | 0.713 [0.698, 0.729] | 0.755 · 0.549 | 0.766 · 0.616 | 0.428 · 0.250 | 0.629 · 0.237 | 0.795 · 0.436 |
+| **six-head small ResNet, AdamW, MGDA-LN** | 0.669 [0.654, 0.684] | 0.442 [0.426, 0.465] | 0.737 [0.725, 0.747] | 0.773 · 0.556 | 0.771 · 0.604 | 0.498 · 0.463 | 0.621 · 0.255 | 0.701 · 0.440 |
+| **six-head small ResNet, AdamW, MGDA-LGN** | 0.627 [0.615, 0.639] | 0.373 [0.352, 0.404] | 0.668 [0.652, 0.683] | 0.500 · 0.382 | 0.689 · 0.424 | 0.500 · 0.378 | 0.494 · 0.194 | 0.759 · 0.420 |
+
+Fold k tests on row Rk of every variety (4 field rows, since each variety has its own rows R1–R5); the next row (R1 after R5) is validation and the other 3 train.
+
+Per variety, balanced accuracy · AUPRC (pooled scores can come from telling the varieties apart; within one variety the variety-only rule scores exactly chance):
+
+| model | Baco | Cab Franc | Chardonnay | Vidal |
+|---|---|---|---|---|
+| *variety-only rule* | 0.500 · 0.406 | 0.500 · 0.004 | 0.500 · 0.410 | 0.500 · 0.103 |
+| *logistic regression* | 0.489 · 0.372 | 0.490 · 0.006 | 0.453 · 0.416 | 0.555 · 0.163 |
+| **six-head small ResNet, AdamW, LS** | 0.517 · 0.490 | 0.428 · 0.004 | 0.443 · 0.580 | 0.544 · 0.119 |
+| **six-head small ResNet, AdamW, MGDA** | 0.459 · 0.362 | 0.478 · 0.005 | 0.515 · 0.496 | 0.516 · 0.127 |
+| **six-head small ResNet, AdamW, MGDA-GN** | 0.492 · 0.523 | 0.908 · 0.062 | 0.507 · 0.571 | 0.501 · 0.125 |
+| **six-head small ResNet, AdamW, MGDA-LN** | 0.516 · 0.491 | 0.468 · 0.005 | 0.431 · 0.486 | 0.504 · 0.119 |
+| **six-head small ResNet, AdamW, MGDA-LGN** | 0.572 · 0.518 | 0.363 · 0.004 | 0.538 · 0.558 | 0.553 · 0.130 |
+
 ## Red blotch, pooled, all 998 leaves (637 + / 361 −)
 
 | model | bal. acc. [95% CI] | AUPRC [95% CI] | AUC [95% CI] | Fold 1 (R1): BA · AUPRC | Fold 2 (R2): BA · AUPRC | Fold 3 (R3): BA · AUPRC | Fold 4 (R4): BA · AUPRC | Fold 5 (R5): BA · AUPRC |

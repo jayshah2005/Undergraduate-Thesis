@@ -65,6 +65,39 @@ Per variety, balanced accuracy · AUPRC (pooled scores can come from telling the
 | **six-head small ResNet, AdamW, OSNMF-PGA** | 0.507 · 0.464 | 0.435 · 0.504 | 0.500 · 0.185 |
 | **six-head small ResNet, AdamW, UPGrad** | 0.505 · 0.487 | 0.462 · 0.527 | 0.493 · 0.111 |
 
+## Leafroll, pooled, all 998 leaves, Cab Franc included (extra; six-head models only) (256 + / 742 −)
+
+| model | bal. acc. [95% CI] | AUPRC [95% CI] | AUC [95% CI] | Fold 1 (R1): BA · AUPRC | Fold 2 (R2): BA · AUPRC | Fold 3 (R3): BA · AUPRC | Fold 4 (R4): BA · AUPRC | Fold 5 (R5): BA · AUPRC |
+|---|---|---|---|---|---|---|---|---|
+| *chance* | 0.500 | 0.257 | 0.500 |  |  |  |  |  |
+| *variety-only rule* | 0.766 [0.766, 0.766] | 0.416 [0.416, 0.416] | 0.763 [0.763, 0.763] | 0.784 · 0.536 | 0.799 · 0.549 | 0.805 · 0.597 | 0.625 · 0.196 | 0.791 · 0.414 |
+| *logistic regression (204 bands)* | 0.711 [0.691, 0.731] | 0.377 [0.361, 0.402] | 0.733 [0.717, 0.750] | 0.739 · 0.502 | 0.756 · 0.592 | 0.730 · 0.423 | 0.595 · 0.165 | 0.707 · 0.428 |
+| **six-head small ResNet, AdamW, LS** | 0.668 [0.660, 0.677] | 0.426 [0.404, 0.455] | 0.693 [0.682, 0.702] | 0.742 · 0.525 | 0.799 · 0.630 | 0.500 · 0.477 | 0.627 · 0.249 | 0.702 · 0.290 |
+| **six-head small ResNet, AdamW, MGDA** | 0.686 [0.672, 0.699] | 0.468 [0.446, 0.497] | 0.741 [0.729, 0.751] | 0.761 · 0.545 | 0.791 · 0.613 | 0.500 · 0.467 | 0.561 · 0.227 | 0.707 · 0.422 |
+| **six-head small ResNet, AdamW, MGDA-GN** | 0.706 [0.691, 0.721] | 0.471 [0.453, 0.496] | 0.760 [0.750, 0.770] | 0.764 · 0.518 | 0.799 · 0.608 | 0.615 · 0.572 | 0.627 · 0.305 | 0.731 · 0.397 |
+| **six-head small ResNet, AdamW, MGDA-LN** | 0.686 [0.672, 0.700] | 0.476 [0.453, 0.505] | 0.739 [0.727, 0.750] | 0.761 · 0.527 | 0.776 · 0.634 | 0.507 · 0.541 | 0.583 · 0.219 | 0.756 · 0.419 |
+| **six-head small ResNet, AdamW, MGDA-LGN** | 0.679 [0.660, 0.698] | 0.452 [0.425, 0.484] | 0.730 [0.716, 0.744] | 0.647 · 0.477 | 0.791 · 0.622 | 0.591 · 0.516 | 0.618 · 0.245 | 0.725 · 0.434 |
+| **six-head small ResNet, AdamW, SVD-PGA** | 0.717 [0.702, 0.731] | 0.473 [0.456, 0.495] | 0.753 [0.742, 0.764] | 0.751 · 0.536 | 0.791 · 0.621 | 0.624 · 0.568 | 0.642 · 0.228 | 0.780 · 0.410 |
+| **six-head small ResNet, AdamW, OSNMF-PGA** | 0.691 [0.685, 0.696] | 0.457 [0.438, 0.486] | 0.751 [0.742, 0.760] | 0.784 · 0.532 | 0.799 · 0.625 | 0.500 · 0.580 | 0.627 · 0.206 | 0.775 · 0.414 |
+| **six-head small ResNet, AdamW, UPGrad** | 0.690 [0.677, 0.704] | 0.475 [0.450, 0.506] | 0.751 [0.741, 0.761] | 0.757 · 0.573 | 0.791 · 0.610 | 0.524 · 0.527 | 0.627 · 0.291 | 0.760 · 0.419 |
+
+Fold k tests on row Rk of every variety (4 field rows, since each variety has its own rows R1–R5); the next row (R1 after R5) is validation and the other 3 train.
+
+Per variety, balanced accuracy · AUPRC (pooled scores can come from telling the varieties apart; within one variety the variety-only rule scores exactly chance):
+
+| model | Baco | Cab Franc | Chardonnay | Vidal |
+|---|---|---|---|---|
+| *variety-only rule* | 0.500 · 0.406 | 0.500 · 0.004 | 0.500 · 0.410 | 0.500 · 0.103 |
+| *logistic regression* | 0.489 · 0.372 | 0.490 · 0.006 | 0.453 · 0.416 | 0.555 · 0.163 |
+| **six-head small ResNet, AdamW, LS** | 0.509 · 0.449 | 0.436 · 0.005 | 0.435 · 0.540 | 0.524 · 0.114 |
+| **six-head small ResNet, AdamW, MGDA** | 0.593 · 0.509 | 0.496 · 0.004 | 0.477 · 0.530 | 0.496 · 0.125 |
+| **six-head small ResNet, AdamW, MGDA-GN** | 0.493 · 0.489 | 0.498 · 0.004 | 0.454 · 0.522 | 0.500 · 0.132 |
+| **six-head small ResNet, AdamW, MGDA-LN** | 0.580 · 0.519 | 0.484 · 0.005 | 0.435 · 0.539 | 0.498 · 0.129 |
+| **six-head small ResNet, AdamW, MGDA-LGN** | 0.491 · 0.459 | 0.438 · 0.005 | 0.453 · 0.529 | 0.520 · 0.115 |
+| **six-head small ResNet, AdamW, SVD-PGA** | 0.538 · 0.468 | 0.496 · 0.005 | 0.458 · 0.524 | 0.484 · 0.104 |
+| **six-head small ResNet, AdamW, OSNMF-PGA** | 0.507 · 0.464 | 0.498 · 0.006 | 0.435 · 0.504 | 0.500 · 0.185 |
+| **six-head small ResNet, AdamW, UPGrad** | 0.505 · 0.487 | 0.496 · 0.005 | 0.462 · 0.527 | 0.493 · 0.111 |
+
 ## Red blotch, pooled, all 998 leaves (637 + / 361 −)
 
 | model | bal. acc. [95% CI] | AUPRC [95% CI] | AUC [95% CI] | Fold 1 (R1): BA · AUPRC | Fold 2 (R2): BA · AUPRC | Fold 3 (R3): BA · AUPRC | Fold 4 (R4): BA · AUPRC | Fold 5 (R5): BA · AUPRC |

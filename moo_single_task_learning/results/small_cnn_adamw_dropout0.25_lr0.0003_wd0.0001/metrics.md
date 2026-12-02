@@ -113,6 +113,32 @@ Confusion counts (P ≥ 0.5 called positive):
 | six-head CNN, AdamW, OSNMF-PGA | 156 | 99 | 207 | 286 |
 | six-head CNN, AdamW, UPGrad | 191 | 64 | 242 | 251 |
 
+## Leafroll, pooled, all 998 leaves, Cab Franc included (extra; six-head models only) (256 + / 742 −)
+
+| model | accuracy [95% CI] | sensitivity [95% CI] | specificity [95% CI] | precision [95% CI] | F1 [95% CI] |
+|---|---|---|---|---|---|
+| six-head CNN, AdamW, LS | 0.658 [0.644, 0.671] | 0.676 [0.652, 0.699] | 0.652 [0.636, 0.667] | 0.401 [0.388, 0.415] | 0.504 [0.488, 0.518] |
+| six-head CNN, AdamW, MGDA | 0.637 [0.626, 0.648] | 0.719 [0.695, 0.742] | 0.609 [0.597, 0.621] | 0.388 [0.378, 0.399] | 0.504 [0.490, 0.518] |
+| six-head CNN, AdamW, MGDA-GN | 0.683 [0.668, 0.697] | 0.641 [0.605, 0.672] | 0.698 [0.682, 0.713] | 0.423 [0.404, 0.441] | 0.509 [0.487, 0.531] |
+| six-head CNN, AdamW, MGDA-LN | 0.683 [0.668, 0.697] | 0.809 [0.777, 0.840] | 0.640 [0.624, 0.656] | 0.437 [0.422, 0.451] | 0.567 [0.549, 0.585] |
+| six-head CNN, AdamW, MGDA-LGN | 0.602 [0.586, 0.617] | 0.680 [0.648, 0.711] | 0.575 [0.557, 0.593] | 0.356 [0.341, 0.370] | 0.467 [0.449, 0.485] |
+| six-head CNN, AdamW, SVD-PGA | 0.630 [0.616, 0.644] | 0.707 [0.676, 0.738] | 0.604 [0.589, 0.620] | 0.381 [0.367, 0.395] | 0.495 [0.477, 0.514] |
+| six-head CNN, AdamW, OSNMF-PGA | 0.642 [0.625, 0.660] | 0.609 [0.582, 0.637] | 0.654 [0.632, 0.674] | 0.378 [0.360, 0.397] | 0.466 [0.446, 0.487] |
+| six-head CNN, AdamW, UPGrad | 0.629 [0.617, 0.642] | 0.746 [0.719, 0.773] | 0.589 [0.575, 0.602] | 0.385 [0.374, 0.397] | 0.508 [0.493, 0.523] |
+
+Confusion counts (P ≥ 0.5 called positive):
+
+| model | true +, called + | true +, called − | true −, called + | true −, called − |
+|---|---|---|---|---|
+| six-head CNN, AdamW, LS | 173 | 83 | 258 | 484 |
+| six-head CNN, AdamW, MGDA | 184 | 72 | 290 | 452 |
+| six-head CNN, AdamW, MGDA-GN | 164 | 92 | 224 | 518 |
+| six-head CNN, AdamW, MGDA-LN | 207 | 49 | 267 | 475 |
+| six-head CNN, AdamW, MGDA-LGN | 174 | 82 | 315 | 427 |
+| six-head CNN, AdamW, SVD-PGA | 181 | 75 | 294 | 448 |
+| six-head CNN, AdamW, OSNMF-PGA | 156 | 100 | 257 | 485 |
+| six-head CNN, AdamW, UPGrad | 191 | 65 | 305 | 437 |
+
 ## Red blotch, pooled, all 998 leaves (637 + / 361 −)
 
 | model | accuracy [95% CI] | sensitivity [95% CI] | specificity [95% CI] | precision [95% CI] | F1 [95% CI] |

@@ -41,6 +41,27 @@ Per variety, balanced accuracy · AUPRC (pooled scores can come from telling the
 | **six-head small ResNet, SGD, OSNMF-PGA** | 0.555 · 0.517 | 0.461 · 0.535 | 0.513 · 0.155 |
 | **six-head small ResNet, SGD, UPGrad** | 0.594 · 0.522 | 0.433 · 0.564 | 0.510 · 0.153 |
 
+## Leafroll, pooled, all 998 leaves, Cab Franc included (extra; six-head models only) (256 + / 742 −)
+
+| model | bal. acc. [95% CI] | AUPRC [95% CI] | AUC [95% CI] | Fold 1 (R1): BA · AUPRC | Fold 2 (R2): BA · AUPRC | Fold 3 (R3): BA · AUPRC | Fold 4 (R4): BA · AUPRC | Fold 5 (R5): BA · AUPRC |
+|---|---|---|---|---|---|---|---|---|
+| *chance* | 0.500 | 0.257 | 0.500 |  |  |  |  |  |
+| *variety-only rule* | 0.766 [0.766, 0.766] | 0.416 [0.416, 0.416] | 0.763 [0.763, 0.763] | 0.784 · 0.536 | 0.799 · 0.549 | 0.805 · 0.597 | 0.625 · 0.196 | 0.791 · 0.414 |
+| *logistic regression (204 bands)* | 0.711 [0.691, 0.731] | 0.377 [0.361, 0.402] | 0.733 [0.717, 0.750] | 0.739 · 0.502 | 0.756 · 0.592 | 0.730 · 0.423 | 0.595 · 0.165 | 0.707 · 0.428 |
+| **six-head small ResNet, SGD, OSNMF-PGA** | 0.719 [0.698, 0.739] | 0.490 [0.468, 0.521] | 0.768 [0.754, 0.781] | 0.773 · 0.547 | 0.790 · 0.570 | 0.616 · 0.478 | 0.587 · 0.210 | 0.760 · 0.387 |
+| **six-head small ResNet, SGD, UPGrad** | 0.676 [0.660, 0.691] | 0.494 [0.469, 0.521] | 0.751 [0.738, 0.763] | 0.777 · 0.590 | 0.791 · 0.623 | 0.540 · 0.505 | 0.556 · 0.228 | 0.637 · 0.417 |
+
+Fold k tests on row Rk of every variety (4 field rows, since each variety has its own rows R1–R5); the next row (R1 after R5) is validation and the other 3 train.
+
+Per variety, balanced accuracy · AUPRC (pooled scores can come from telling the varieties apart; within one variety the variety-only rule scores exactly chance):
+
+| model | Baco | Cab Franc | Chardonnay | Vidal |
+|---|---|---|---|---|
+| *variety-only rule* | 0.500 · 0.406 | 0.500 · 0.004 | 0.500 · 0.410 | 0.500 · 0.103 |
+| *logistic regression* | 0.489 · 0.372 | 0.490 · 0.006 | 0.453 · 0.416 | 0.555 · 0.163 |
+| **six-head small ResNet, SGD, OSNMF-PGA** | 0.555 · 0.517 | 0.496 · 0.006 | 0.461 · 0.535 | 0.513 · 0.155 |
+| **six-head small ResNet, SGD, UPGrad** | 0.594 · 0.522 | 0.416 · 0.005 | 0.433 · 0.564 | 0.510 · 0.153 |
+
 ## Red blotch, pooled, all 998 leaves (637 + / 361 −)
 
 | model | bal. acc. [95% CI] | AUPRC [95% CI] | AUC [95% CI] | Fold 1 (R1): BA · AUPRC | Fold 2 (R2): BA · AUPRC | Fold 3 (R3): BA · AUPRC | Fold 4 (R4): BA · AUPRC | Fold 5 (R5): BA · AUPRC |

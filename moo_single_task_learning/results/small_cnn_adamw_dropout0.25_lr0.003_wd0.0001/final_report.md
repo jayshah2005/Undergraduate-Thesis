@@ -65,6 +65,39 @@ Per variety, balanced accuracy · AUPRC (pooled scores can come from telling the
 | **six-head CNN, AdamW, OSNMF-PGA** | 0.531 · 0.567 | 0.478 · 0.559 | 0.484 · 0.116 |
 | **six-head CNN, AdamW, UPGrad** | 0.575 · 0.457 | 0.436 · 0.522 | 0.514 · 0.133 |
 
+## Leafroll, pooled, all 998 leaves, Cab Franc included (extra; six-head models only) (256 + / 742 −)
+
+| model | bal. acc. [95% CI] | AUPRC [95% CI] | AUC [95% CI] | Fold 1 (R1): BA · AUPRC | Fold 2 (R2): BA · AUPRC | Fold 3 (R3): BA · AUPRC | Fold 4 (R4): BA · AUPRC | Fold 5 (R5): BA · AUPRC |
+|---|---|---|---|---|---|---|---|---|
+| *chance* | 0.500 | 0.257 | 0.500 |  |  |  |  |  |
+| *variety-only rule* | 0.766 [0.766, 0.766] | 0.416 [0.416, 0.416] | 0.763 [0.763, 0.763] | 0.784 · 0.536 | 0.799 · 0.549 | 0.805 · 0.597 | 0.625 · 0.196 | 0.791 · 0.414 |
+| *logistic regression (204 bands)* | 0.711 [0.691, 0.731] | 0.377 [0.361, 0.402] | 0.733 [0.717, 0.750] | 0.739 · 0.502 | 0.756 · 0.592 | 0.730 · 0.423 | 0.595 · 0.165 | 0.707 · 0.428 |
+| **six-head CNN, AdamW, LS** | 0.713 [0.698, 0.727] | 0.476 [0.451, 0.511] | 0.738 [0.727, 0.749] | 0.682 · 0.606 | 0.786 · 0.640 | 0.683 · 0.397 | 0.625 · 0.225 | 0.766 · 0.393 |
+| **six-head CNN, AdamW, MGDA** | 0.593 [0.577, 0.607] | 0.407 [0.386, 0.437] | 0.701 [0.686, 0.714] | 0.504 · 0.369 | 0.638 · 0.590 | 0.500 · 0.532 | 0.608 · 0.199 | 0.684 · 0.377 |
+| **six-head CNN, AdamW, MGDA-GN** | 0.648 [0.634, 0.663] | 0.416 [0.397, 0.438] | 0.692 [0.678, 0.705] | 0.733 · 0.565 | 0.773 · 0.605 | 0.500 · 0.469 | 0.468 · 0.112 | 0.751 · 0.402 |
+| **six-head CNN, AdamW, MGDA-LN** | 0.671 [0.657, 0.685] | 0.451 [0.427, 0.484] | 0.723 [0.710, 0.737] | 0.706 · 0.510 | 0.791 · 0.625 | 0.521 · 0.481 | 0.625 · 0.175 | 0.743 · 0.378 |
+| **six-head CNN, AdamW, MGDA-LGN** | 0.666 [0.651, 0.680] | 0.483 [0.456, 0.510] | 0.732 [0.715, 0.749] | 0.745 · 0.562 | 0.642 · 0.643 | 0.588 · 0.378 | 0.559 · 0.253 | 0.651 · 0.405 |
+| **six-head CNN, AdamW, SVD-PGA** | 0.673 [0.658, 0.686] | 0.452 [0.436, 0.472] | 0.714 [0.702, 0.727] | 0.751 · 0.553 | 0.717 · 0.616 | 0.512 · 0.330 | 0.556 · 0.236 | 0.751 · 0.419 |
+| **six-head CNN, AdamW, OSNMF-PGA** | 0.712 [0.694, 0.729] | 0.493 [0.468, 0.522] | 0.756 [0.743, 0.769] | 0.784 · 0.571 | 0.791 · 0.612 | 0.706 · 0.460 | 0.587 · 0.262 | 0.683 · 0.454 |
+| **six-head CNN, AdamW, UPGrad** | 0.718 [0.704, 0.732] | 0.469 [0.446, 0.497] | 0.758 [0.746, 0.769] | 0.752 · 0.567 | 0.791 · 0.629 | 0.611 · 0.415 | 0.571 · 0.225 | 0.769 · 0.433 |
+
+Fold k tests on row Rk of every variety (4 field rows, since each variety has its own rows R1–R5); the next row (R1 after R5) is validation and the other 3 train.
+
+Per variety, balanced accuracy · AUPRC (pooled scores can come from telling the varieties apart; within one variety the variety-only rule scores exactly chance):
+
+| model | Baco | Cab Franc | Chardonnay | Vidal |
+|---|---|---|---|---|
+| *variety-only rule* | 0.500 · 0.406 | 0.500 · 0.004 | 0.500 · 0.410 | 0.500 · 0.103 |
+| *logistic regression* | 0.489 · 0.372 | 0.490 · 0.006 | 0.453 · 0.416 | 0.555 · 0.163 |
+| **six-head CNN, AdamW, LS** | 0.504 · 0.498 | 0.480 · 0.005 | 0.450 · 0.545 | 0.526 · 0.166 |
+| **six-head CNN, AdamW, MGDA** | 0.458 · 0.436 | 0.376 · 0.005 | 0.489 · 0.533 | 0.549 · 0.175 |
+| **six-head CNN, AdamW, MGDA-GN** | 0.569 · 0.496 | 0.384 · 0.006 | 0.446 · 0.549 | 0.484 · 0.109 |
+| **six-head CNN, AdamW, MGDA-LN** | 0.509 · 0.423 | 0.480 · 0.004 | 0.415 · 0.531 | 0.519 · 0.106 |
+| **six-head CNN, AdamW, MGDA-LGN** | 0.506 · 0.463 | 0.450 · 0.016 | 0.526 · 0.601 | 0.510 · 0.125 |
+| **six-head CNN, AdamW, SVD-PGA** | 0.496 · 0.420 | 0.460 · 0.009 | 0.543 · 0.549 | 0.472 · 0.099 |
+| **six-head CNN, AdamW, OSNMF-PGA** | 0.531 · 0.567 | 0.436 · 0.004 | 0.478 · 0.559 | 0.484 · 0.116 |
+| **six-head CNN, AdamW, UPGrad** | 0.575 · 0.457 | 0.496 · 0.004 | 0.436 · 0.522 | 0.514 · 0.133 |
+
 ## Red blotch, pooled, all 998 leaves (637 + / 361 −)
 
 | model | bal. acc. [95% CI] | AUPRC [95% CI] | AUC [95% CI] | Fold 1 (R1): BA · AUPRC | Fold 2 (R2): BA · AUPRC | Fold 3 (R3): BA · AUPRC | Fold 4 (R4): BA · AUPRC | Fold 5 (R5): BA · AUPRC |

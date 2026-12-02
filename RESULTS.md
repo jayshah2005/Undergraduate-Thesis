@@ -1,6 +1,6 @@
 # Results: how high can balanced accuracy and AUPRC go?
 
-Built by `report_runs.py` from the saved predictions of 872 trained models (every CNN, single-task and six-head, every tuning-grid setting, 204 bands and RGB). The planned comparisons, with their ✓/✗ marks, are on [COMPARISONS.md](COMPARISONS.md); every model ranked is on [ALL_RUNS.md](ALL_RUNS.md); each run folder has its own `final_report.md` and `metrics.md`.
+Built by `report_runs.py` from the saved predictions of 874 trained models (every CNN, single-task and six-head, every tuning-grid setting, 204 bands and RGB). The planned comparisons, with their ✓/✗ marks, are on [COMPARISONS.md](COMPARISONS.md); every model ranked is on [ALL_RUNS.md](ALL_RUNS.md); each run folder has its own `final_report.md` and `metrics.md`.
 
 **How to read it.** Every score is on field rows the model never trained on (5 folds, one row each). **Balanced accuracy (BA)**: the mean of the share of diseased leaves found and the share of healthy leaves found, calling a leaf diseased at P ≥ 0.5; chance 0.5 (variety: the mean share of each variety found, chance 0.25). **AUPRC**: area under the precision-recall curve (average precision); chance is the share of diseased leaves, so it differs per task (given in the table). Brackets: 95% interval from 2000 resamples of leaves within each field row × class.
 
@@ -8,7 +8,7 @@ Built by `report_runs.py` from the saved predictions of 872 trained models (ever
 
 ## Best score per task
 
-BA · AUPRC unless marked. Leafroll never uses Cab Franc (1 leaf with leafroll).
+BA · AUPRC unless marked. Leafroll's planned rows leave out Cab Franc (1 leaf with leafroll in 250). The row "Cab Franc included" was added on request: only the six-head models predicted Cab Franc leaves (their leafroll head never trained on them), and since Cab Franc is almost all negative, recognising it raises every score, the rule's too.
 
 | task | chance | variety-only rule | logistic regression (204 bands) | highest BA [95% CI] (model) | highest AUPRC [95% CI] (model) | chosen on validation |
 |---|---|---|---|---|---|---|
@@ -17,6 +17,7 @@ BA · AUPRC unless marked. Leafroll never uses Cab Franc (1 leaf with leafroll).
 | [Leafroll, Chardonnay](#leafroll-chardonnay) | 0.500 · 0.488 |  | 0.533 · 0.482 | **0.586 [0.566, 0.606]** [CNN, mean pool · 204 bands · AdamW lr 0.001, weight decay 0.0001, dropout 0.25](disease_classification/within_variety_disease_cnn/results/chardonnay_dropout0.25_wd0.0001/final_report.md) | **0.605 [0.571, 0.646]** [small ResNet, mean pool · 204 bands · AdamW lr 0.001, weight decay 0.01, dropout 0.5](disease_classification/within_variety_disease_cnn/results/chardonnay_small_resnet/final_report.md) | 0.551 · 0.558 |
 | [Leafroll, Vidal](#leafroll-vidal) | 0.500 · 0.104 |  | 0.457 · 0.115 | **0.514 [0.441, 0.595]** [small ResNet + CBAM, attention pool · RGB · AdamW lr 0.001, weight decay 0.01, dropout 0.5](disease_classification/within_variety_disease_cnn/results/vidal_rgb_small_resnet_cbam/final_report.md) | **0.126 [0.094, 0.218]** [CNN + CBAM, attention pool · RGB · AdamW lr 0.001, weight decay 0.01, dropout 0.5](disease_classification/within_variety_disease_cnn/results/vidal_rgb_small_cnn_cbam/final_report.md) | 0.418 · 0.085 |
 | [Leafroll, pooled, Baco + Chardonnay + Vidal (leafroll never uses Cab Franc)](#leafroll-pooled-baco--chardonnay--vidal-leafroll-never-uses-cab-franc) | 0.500 · 0.341 | 0.676 · 0.418 | 0.587 · 0.397 | **0.680 [0.666, 0.694]** [six-head small ResNet, AdamW, MGDA-LN · 204 bands · AdamW lr 0.0003, weight decay 0.1, dropout 0.25](moo_single_task_learning/results/small_resnet_adamw_dropout0.25_lr0.0003_wd0.1/final_report.md) | **0.528 [0.502, 0.559]** [six-head CNN, AdamW, OSNMF-PGA · 204 bands · AdamW lr 0.001, weight decay 0.0001, dropout 0.5](moo_single_task_learning/results/small_cnn_adamw_wd0.0001/final_report.md) | 0.639 · 0.519 |
+| [Leafroll, pooled, all 998 leaves, Cab Franc included (extra; six-head models only)](#leafroll-pooled-all-998-leaves-cab-franc-included-extra-six-head-models-only) | 0.500 · 0.257 | 0.766 · 0.416 | 0.711 · 0.377 | **0.748 [0.734, 0.760]** [six-head small ResNet, AdamW, MGDA-LN · 204 bands · AdamW lr 0.0003, weight decay 0.1, dropout 0.25](moo_single_task_learning/results/small_resnet_adamw_dropout0.25_lr0.0003_wd0.1/final_report.md) | **0.512 [0.484, 0.548]** [six-head CNN, AdamW, OSNMF-PGA · 204 bands · AdamW lr 0.003, weight decay 0.01, dropout 0.5](moo_single_task_learning/results/small_cnn_adamw_lr0.003/final_report.md) | 0.687 · 0.505 |
 | [Red blotch, Baco](#red-blotch-baco) | 0.500 · 0.544 |  | 0.548 · 0.547 | **0.550 [0.497, 0.604]** [small ResNet, mean pool · RGB · AdamW lr 0.001, weight decay 0.01, dropout 0.5](disease_classification/within_variety_disease_cnn/results/baco_rgb_small_resnet/final_report.md) | **0.624 [0.575, 0.690]** [small ResNet, mean pool · RGB · AdamW lr 0.001, weight decay 0.01, dropout 0.5](disease_classification/within_variety_disease_cnn/results/baco_rgb_small_resnet/final_report.md) | 0.547 · 0.569 |
 | [Red blotch, Chardonnay](#red-blotch-chardonnay) | 0.500 · 0.352 |  | 0.597 · 0.467 | **0.628 [0.576, 0.679]** [small ResNet + ECA, mean pool · RGB · AdamW lr 0.001, weight decay 0.01, dropout 0.5](disease_classification/within_variety_disease_cnn/results/chardonnay_rgb_small_resnet_eca/final_report.md) | **0.522 [0.452, 0.600]** [CNN, mean pool · 204 bands · AdamW lr 0.003, weight decay 0.1, dropout 0.25](disease_classification/within_variety_disease_cnn/results/chardonnay_dropout0.25_lr0.003_wd0.1/final_report.md) | 0.578 · 0.522 |
 | [Red blotch, Vidal](#red-blotch-vidal) | 0.500 · 0.692 |  | 0.538 · 0.745 | **0.573 [0.518, 0.628]** [CNN + CBAM, mean pool · RGB · AdamW lr 0.001, weight decay 0.01, dropout 0.5](disease_classification/within_variety_disease_cnn/results/vidal_rgb_small_cnn_cbam/final_report.md) | **0.768 [0.728, 0.814]** [small ResNet + ECA, mean pool · 204 bands · AdamW lr 0.001, weight decay 0.01, dropout 0.5](disease_classification/within_variety_disease_cnn/results/vidal_small_resnet_eca/final_report.md) | 0.576 · 0.761 |
@@ -33,6 +34,7 @@ Which model each test row chose on validation:
 | Leafroll, Chardonnay | CNN + ECA, attention pool · RGB · AdamW lr 0.001, weight decay 0.01, dropout 0.5 | CNN, attention pool · 204 bands · AdamW lr 0.001, weight decay 0.01, dropout 0.5 | CNN, mean pool · 204 bands · AdamW lr 0.003, weight decay 0.0001, dropout 0.5 | small ResNet + CBAM, mean pool · 204 bands · AdamW lr 0.001, weight decay 0.01, dropout 0.5 | CNN + CBAM, attention pool · 204 bands · AdamW lr 0.001, weight decay 0.01, dropout 0.5 |
 | Leafroll, Vidal | CNN, mean pool · 204 bands · AdamW lr 0.001, weight decay 0.01, dropout 0.25 | CNN, mean pool · 204 bands · AdamW lr 0.003, weight decay 0.01, dropout 0.5 | CNN, mean pool · 204 bands · AdamW lr 0.003, weight decay 0.1, dropout 0.25 | small ResNet, mean pool · 204 bands · AdamW lr 0.003, weight decay 0.01, dropout 0.5 | CNN, mean pool · 204 bands · AdamW lr 0.003, weight decay 0.1, dropout 0.5 |
 | Leafroll, pooled, Baco + Chardonnay + Vidal (leafroll never uses Cab Franc) | six-head CNN, AdamW, OSNMF-PGA · 204 bands · AdamW lr 0.003, weight decay 0.0001, dropout 0.25 | six-head small ResNet, AdamW, MGDA-LN · 204 bands · AdamW lr 0.003, weight decay 0.0001, dropout 0.25 | six-head CNN, AdamW, MGDA-LN · 204 bands · AdamW lr 0.003, weight decay 0.1, dropout 0.25 | small ResNet, mean pool · 204 bands · AdamW lr 0.001, weight decay 0.1, dropout 0.5 | six-head small ResNet, AdamW, MGDA-LN · 204 bands · AdamW lr 0.0003, weight decay 0.1, dropout 0.25 |
+| Leafroll, pooled, all 998 leaves, Cab Franc included (extra; six-head models only) | six-head CNN, AdamW, OSNMF-PGA · 204 bands · AdamW lr 0.003, weight decay 0.0001, dropout 0.25 | six-head small ResNet, AdamW, MGDA-LN · 204 bands · AdamW lr 0.003, weight decay 0.0001, dropout 0.25 | six-head CNN, AdamW, MGDA-LN · 204 bands · AdamW lr 0.003, weight decay 0.1, dropout 0.25 | six-head CNN, AdamW, MGDA-LGN · 204 bands · AdamW lr 0.0003, weight decay 0.01, dropout 0.5 | six-head small ResNet, AdamW, MGDA-LN · 204 bands · AdamW lr 0.0003, weight decay 0.1, dropout 0.25 |
 | Red blotch, Baco | CNN, attention pool · 204 bands · AdamW lr 0.001, weight decay 0.01, dropout 0.5 | small ResNet, mean pool · 204 bands · AdamW lr 0.003, weight decay 0.0001, dropout 0.5 | small ResNet + CBAM, mean pool · RGB · AdamW lr 0.001, weight decay 0.01, dropout 0.5 | small ResNet, mean pool · RGB · AdamW lr 0.001, weight decay 0.01, dropout 0.5 | small ResNet + CBAM, mean pool · RGB · AdamW lr 0.001, weight decay 0.01, dropout 0.5 |
 | Red blotch, Chardonnay | CNN, mean pool · 204 bands · AdamW lr 0.003, weight decay 0.0001, dropout 0.5 | small ResNet, mean pool · 204 bands · AdamW lr 0.001, weight decay 0.0001, dropout 0.25 | CNN, mean pool · RGB · AdamW lr 0.001, weight decay 0.01, dropout 0.5 | small ResNet, mean pool · 204 bands · AdamW lr 0.0003, weight decay 0.1, dropout 0.5 | small ResNet, mean pool · 204 bands · AdamW lr 0.0003, weight decay 0.01, dropout 0.25 |
 | Red blotch, Vidal | small ResNet, mean pool · 204 bands · AdamW lr 0.0003, weight decay 0.0001, dropout 0.5 | CNN + ECA, mean pool · RGB · AdamW lr 0.001, weight decay 0.01, dropout 0.5 | small ResNet, mean pool · 204 bands · AdamW lr 0.003, weight decay 0.1, dropout 0.25 | small ResNet + ECA, mean pool · 204 bands · AdamW lr 0.001, weight decay 0.01, dropout 0.5 | CNN + ECA, attention pool · 204 bands · AdamW lr 0.001, weight decay 0.01, dropout 0.5 |
@@ -74,7 +76,7 @@ Top 10 by AUPRC:
 | 9 | [CNN + CBAM, mean pool · 204 bands · AdamW lr 0.001, weight decay 0.01, dropout 0.5](variety_classification/cnn/results/all_small_cnn_cbam/final_report.md) | 5 seeds × 5 folds | 0.925 [0.915, 0.934] | 0.974 [0.970, 0.978] | 0.989 [0.987, 0.991] |
 | 10 | [small ResNet, mean pool · RGB · AdamW lr 0.001, weight decay 0.01, dropout 0.5](variety_classification/cnn/results/rgb_small_resnet/final_report.md) | 5 seeds × 5 folds | 0.912 [0.895, 0.927] | 0.974 [0.966, 0.980] | 0.989 [0.986, 0.992] |
 
-All 349 models: [ALL_RUNS.md](ALL_RUNS.md#variety-4-classes-all-998-leaves).
+All 351 models: [ALL_RUNS.md](ALL_RUNS.md#variety-4-classes-all-998-leaves).
 
 ## Leafroll, Baco
 
@@ -218,7 +220,43 @@ Top 10 by AUPRC:
 | 9 | [six-head CNN, AdamW, UPGrad · 204 bands · AdamW lr 0.003, weight decay 0.1, dropout 0.5](moo_single_task_learning/results/small_cnn_adamw_lr0.003_wd0.1/final_report.md) | seed 0 on all 5 folds | 0.674 [0.657, 0.690] | 0.513 [0.484, 0.548] | 0.700 [0.684, 0.716] |
 | 10 | [six-head CNN, AdamW, UPGrad · 204 bands · AdamW lr 0.001, weight decay 0.1, dropout 0.5](moo_single_task_learning/results/small_cnn_adamw_wd0.1/final_report.md) | seed 0 on all 5 folds | 0.606 [0.592, 0.619] | 0.513 [0.490, 0.538] | 0.681 [0.667, 0.693] |
 
-All 347 models: [ALL_RUNS.md](ALL_RUNS.md#leafroll-pooled-baco--chardonnay--vidal-leafroll-never-uses-cab-franc).
+All 349 models: [ALL_RUNS.md](ALL_RUNS.md#leafroll-pooled-baco--chardonnay--vidal-leafroll-never-uses-cab-franc).
+
+## Leafroll, pooled, all 998 leaves, Cab Franc included (extra; six-head models only)
+
+Chance: BA 0.500, AUPRC 0.257. References: logistic regression (204 bands) BA 0.711 [0.691, 0.731], AUPRC 0.377 [0.361, 0.402]; logistic regression (RGB) BA 0.637 [0.613, 0.662], AUPRC 0.365 [0.339, 0.402]; variety-only rule BA 0.766 [0.766, 0.766], AUPRC 0.416 [0.416, 0.416].
+
+Top 10 by balanced accuracy:
+
+| # | model · bands · setting | seeds | bal. acc. [95% CI] | AUPRC [95% CI] | AUC [95% CI] |
+|---|---|---|---|---|---|
+| 1 | [six-head small ResNet, AdamW, MGDA-LN · 204 bands · AdamW lr 0.0003, weight decay 0.1, dropout 0.25](moo_single_task_learning/results/small_resnet_adamw_dropout0.25_lr0.0003_wd0.1/final_report.md) | seed 0 on folds 1, 3, 4; seeds 0–4 on folds 2, 5 | 0.748 [0.734, 0.760] | 0.493 [0.468, 0.526] | 0.778 [0.768, 0.787] |
+| 2 | [six-head CNN, AdamW, SVD-PGA · 204 bands · AdamW lr 0.003, weight decay 0.01, dropout 0.25](moo_single_task_learning/results/small_cnn_adamw_dropout0.25_lr0.003/final_report.md) | seed 0 on folds 2, 3, 4, 5; seeds 0–4 on fold 1 | 0.747 [0.734, 0.758] | 0.493 [0.475, 0.522] | 0.784 [0.773, 0.794] |
+| 3 | [six-head small ResNet, SGD, OSNMF-PGA · 204 bands · SGD lr 0.003, weight decay 0.005, dropout 0.25, momentum 0.9](moo_single_task_learning/results/small_resnet_sgd_dropout0.25_lr0.003_wd0.005/final_report.md) | seed 0 on all 5 folds | 0.742 [0.726, 0.757] | 0.469 [0.449, 0.499] | 0.766 [0.753, 0.779] |
+| 4 | [six-head CNN, AdamW, UPGrad · 204 bands · AdamW lr 0.003, weight decay 0.1, dropout 0.5](moo_single_task_learning/results/small_cnn_adamw_lr0.003_wd0.1/final_report.md) | seed 0 on all 5 folds | 0.738 [0.721, 0.753] | 0.499 [0.470, 0.532] | 0.766 [0.752, 0.778] |
+| 5 | [six-head CNN, AdamW, LS · 204 bands · AdamW lr 0.001, weight decay 0.0001, dropout 0.5](moo_single_task_learning/results/small_cnn_adamw_wd0.0001/final_report.md) | seed 0 on folds 1, 3, 4, 5; seeds 0–4 on fold 2 | 0.735 [0.722, 0.750] | 0.490 [0.468, 0.516] | 0.781 [0.770, 0.790] |
+| 6 | [six-head CNN, AdamW, SVD-PGA · 204 bands · AdamW lr 0.001, weight decay 0.0001, dropout 0.25](moo_single_task_learning/results/small_cnn_adamw_dropout0.25_wd0.0001/final_report.md) | seed 0 on folds 1, 3, 4; seeds 0–4 on folds 2, 5 | 0.735 [0.721, 0.749] | 0.457 [0.439, 0.479] | 0.748 [0.738, 0.758] |
+| 7 | [six-head CNN, AdamW, OSNMF-PGA · 204 bands · AdamW lr 0.001, weight decay 0.1, dropout 0.5](moo_single_task_learning/results/small_cnn_adamw_wd0.1/final_report.md) | seed 0 on folds 2, 3, 4, 5; seeds 0–4 on fold 1 | 0.733 [0.714, 0.751] | 0.494 [0.469, 0.527] | 0.763 [0.747, 0.780] |
+| 8 | [six-head CNN, AdamW, UPGrad · 204 bands · AdamW lr 0.003, weight decay 0.01, dropout 0.25](moo_single_task_learning/results/small_cnn_adamw_dropout0.25_lr0.003/final_report.md) | seed 0 on folds 1, 2, 3, 4; seeds 0–4 on fold 5 | 0.730 [0.713, 0.748] | 0.504 [0.475, 0.536] | 0.761 [0.746, 0.776] |
+| 9 | [six-head CNN, AdamW, MGDA-GN · 204 bands · AdamW lr 0.001, weight decay 0.0001, dropout 0.5](moo_single_task_learning/results/small_cnn_adamw_wd0.0001/final_report.md) | seed 0 on folds 1, 3, 4, 5; seeds 0–4 on fold 2 | 0.729 [0.711, 0.746] | 0.491 [0.472, 0.520] | 0.764 [0.752, 0.778] |
+| 10 | [six-head CNN, AdamW, SVD-PGA · 204 bands · AdamW lr 0.001, weight decay 0.1, dropout 0.25](moo_single_task_learning/results/small_cnn_adamw_dropout0.25_wd0.1/final_report.md) | seed 0 on folds 1, 2, 3, 4; seeds 0–4 on fold 5 | 0.729 [0.713, 0.745] | 0.455 [0.435, 0.481] | 0.746 [0.735, 0.757] |
+
+Top 10 by AUPRC:
+
+| # | model · bands · setting | seeds | bal. acc. [95% CI] | AUPRC [95% CI] | AUC [95% CI] |
+|---|---|---|---|---|---|
+| 1 | [six-head CNN, AdamW, OSNMF-PGA · 204 bands · AdamW lr 0.003, weight decay 0.01, dropout 0.5](moo_single_task_learning/results/small_cnn_adamw_lr0.003/final_report.md) | seed 0 on all 5 folds | 0.725 [0.710, 0.740] | 0.512 [0.484, 0.548] | 0.778 [0.762, 0.794] |
+| 2 | [six-head CNN, AdamW, OSNMF-PGA · 204 bands · AdamW lr 0.001, weight decay 0.0001, dropout 0.5](moo_single_task_learning/results/small_cnn_adamw_wd0.0001/final_report.md) | seed 0 on all 5 folds | 0.718 [0.698, 0.739] | 0.507 [0.481, 0.537] | 0.760 [0.744, 0.777] |
+| 3 | [six-head CNN, AdamW, UPGrad · 204 bands · AdamW lr 0.003, weight decay 0.01, dropout 0.25](moo_single_task_learning/results/small_cnn_adamw_dropout0.25_lr0.003/final_report.md) | seed 0 on folds 1, 2, 3, 4; seeds 0–4 on fold 5 | 0.730 [0.713, 0.748] | 0.504 [0.475, 0.536] | 0.761 [0.746, 0.776] |
+| 4 | [six-head small ResNet, SGD, OSNMF-PGA · 204 bands · SGD lr 0.01, weight decay 0.005, dropout 0.25, momentum 0.9](moo_single_task_learning/results/small_resnet_sgd_dropout0.25_lr0.01_wd0.005/final_report.md) | seed 0 on all 5 folds | 0.697 [0.677, 0.716] | 0.502 [0.481, 0.529] | 0.750 [0.737, 0.764] |
+| 5 | [six-head CNN, AdamW, UPGrad · 204 bands · AdamW lr 0.003, weight decay 0.1, dropout 0.5](moo_single_task_learning/results/small_cnn_adamw_lr0.003_wd0.1/final_report.md) | seed 0 on all 5 folds | 0.738 [0.721, 0.753] | 0.499 [0.470, 0.532] | 0.766 [0.752, 0.778] |
+| 6 | [six-head CNN, AdamW, OSNMF-PGA · 204 bands · AdamW lr 0.003, weight decay 0.0001, dropout 0.5](moo_single_task_learning/results/small_cnn_adamw_lr0.003_wd0.0001/final_report.md) | seed 0 on all 5 folds | 0.702 [0.686, 0.718] | 0.497 [0.471, 0.528] | 0.774 [0.761, 0.785] |
+| 7 | [six-head small ResNet, SGD, UPGrad · 204 bands · SGD lr 0.003, weight decay 0.005, dropout 0.5, momentum 0.9](moo_single_task_learning/results/small_resnet_sgd_lr0.003_wd0.005/final_report.md) | seed 0 on all 5 folds | 0.721 [0.704, 0.737] | 0.495 [0.468, 0.527] | 0.773 [0.760, 0.784] |
+| 8 | [six-head CNN, AdamW, OSNMF-PGA · 204 bands · AdamW lr 0.001, weight decay 0.1, dropout 0.5](moo_single_task_learning/results/small_cnn_adamw_wd0.1/final_report.md) | seed 0 on folds 2, 3, 4, 5; seeds 0–4 on fold 1 | 0.733 [0.714, 0.751] | 0.494 [0.469, 0.527] | 0.763 [0.747, 0.780] |
+| 9 | [six-head small ResNet, SGD, UPGrad · 204 bands · SGD lr 0.01, weight decay 0.0005, dropout 0.5, momentum 0.9](moo_single_task_learning/results/small_resnet_sgd_lr0.01/final_report.md) | seed 0 on all 5 folds | 0.676 [0.660, 0.691] | 0.494 [0.469, 0.521] | 0.751 [0.738, 0.763] |
+| 10 | [six-head CNN, AdamW, SVD-PGA · 204 bands · AdamW lr 0.003, weight decay 0.01, dropout 0.25](moo_single_task_learning/results/small_cnn_adamw_dropout0.25_lr0.003/final_report.md) | seed 0 on folds 2, 3, 4, 5; seeds 0–4 on fold 1 | 0.747 [0.734, 0.758] | 0.493 [0.475, 0.522] | 0.784 [0.773, 0.794] |
+
+All 293 models: [ALL_RUNS.md](ALL_RUNS.md#leafroll-pooled-all-998-leaves-cab-franc-included-extra-six-head-models-only).
 
 ## Red blotch, Baco
 
@@ -362,7 +400,7 @@ Top 10 by AUPRC:
 | 9 | [six-head CNN, AdamW, UPGrad · 204 bands · AdamW lr 0.0003, weight decay 0.0001, dropout 0.5](moo_single_task_learning/results/small_cnn_adamw_lr0.0003_wd0.0001/final_report.md) | seed 0 on all 5 folds | 0.699 [0.682, 0.715] | 0.857 [0.849, 0.866] | 0.760 [0.748, 0.772] |
 | 10 | [six-head CNN, AdamW, SVD-PGA · 204 bands · AdamW lr 0.001, weight decay 0.01, dropout 0.5](moo_single_task_learning/results/small_cnn_adamw/final_report.md) | 5 seeds × 5 folds | 0.703 [0.690, 0.717] | 0.857 [0.851, 0.864] | 0.769 [0.759, 0.779] |
 
-All 364 models: [ALL_RUNS.md](ALL_RUNS.md#red-blotch-pooled-all-998-leaves).
+All 366 models: [ALL_RUNS.md](ALL_RUNS.md#red-blotch-pooled-all-998-leaves).
 
 ## Red blotch, pooled, trained without Cab Franc (Baco + Chardonnay + Vidal)
 
@@ -434,4 +472,4 @@ Top 10 by AUPRC:
 | 9 | [six-head CNN, AdamW, MGDA-LN · 204 bands · AdamW lr 0.0003, weight decay 0.1, dropout 0.25](moo_single_task_learning/results/small_cnn_adamw_dropout0.25_lr0.0003_wd0.1/final_report.md) | seed 0 on folds 1, 2, 3, 4; seeds 0–4 on fold 5 | 0.604 [0.582, 0.626] | 0.670 [0.642, 0.702] | 0.657 [0.637, 0.677] |
 | 10 | [CNN, attention pool · RGB · AdamW lr 0.001, weight decay 0.01, dropout 0.5](disease_classification/cnn/results/all_rgb/final_report.md) | 5 seeds × 5 folds | 0.593 [0.571, 0.615] | 0.667 [0.644, 0.693] | 0.655 [0.635, 0.675] |
 
-All 364 models: [ALL_RUNS.md](ALL_RUNS.md#red-blotch-pooled-all-998-leaves-scored-without-cab-franc-same-models-as-all-998).
+All 366 models: [ALL_RUNS.md](ALL_RUNS.md#red-blotch-pooled-all-998-leaves-scored-without-cab-franc-same-models-as-all-998).
