@@ -1,7 +1,8 @@
 # Analysis plan (fixed 2026-11-25, before the runs)
 
 Everything here was decided before any of the runs it covers. Results go on one page, `RESULTS.md`, built by one
-script from the saved predictions.
+script from the saved predictions. (Since 2026-12-02 that page is `COMPARISONS.md`, unchanged; `RESULTS.md` now
+shows the best score per task, at the user's request.)
 
 ## Data, the same for every model
 

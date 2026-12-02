@@ -76,7 +76,7 @@ This average over rows only picks which method is rerun; it never picks a row's 
 
 [score_grid.py](score_grid.py) scores the tuned models in [RESULTS.md](RESULTS.md). Each tuned model is
 compared with the plan's setting, with logistic regression and, for pooled sets, with the variety-only
-rule. It uses RESULTS.md's panels, resamples and two-part rule:
+rule. It uses the panels, resamples and two-part rule of [COMPARISONS.md](../COMPARISONS.md):
 
     .venv/bin/python tuning_grid/score_grid.py
 

@@ -1,6 +1,6 @@
 # Variety classification
 
-Predicting a leaf's variety (Baco / Cab Franc / Chardonnay / Vidal), and how much of the score needs more than a colour photograph. Results: each model folder's `results/<bands>/final_report.md`; the CNN report also lists logistic regression.
+Predicting a leaf's variety (Baco / Cab Franc / Chardonnay / Vidal), and how much of the score needs more than a colour photograph. Results: each model folder's `results/<run>/final_report.md` (built by `report_runs.py` at the repo root for the CNN; it also lists logistic regression), and the best per task on [RESULTS.md](../RESULTS.md).
 
 | path | what it is |
 |---|---|

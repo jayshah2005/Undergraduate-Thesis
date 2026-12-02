@@ -44,7 +44,7 @@ Cab Franc has essentially no leafroll positives, so leafroll training and scorin
 
 ## Results
 
-Every model, score and planned comparison is on one page, [`RESULTS.md`](RESULTS.md), built from the saved predictions by `make_results.py` (run from the repo root: `.venv/bin/python make_results.py`, about 20 s; models still training are listed as not finished). What is compared, and when a difference counts, was fixed before the runs in [`ANALYSIS_PLAN.md`](ANALYSIS_PLAN.md). Everything tried so far, kept or removed: [`TESTED.md`](TESTED.md).
+Start at [`RESULTS.md`](RESULTS.md): the highest balanced accuracy and AUPRC reached on each task, beside chance, the variety-only rule and logistic regression, then each task's top models. [`ALL_RUNS.md`](ALL_RUNS.md) ranks every trained model, and every run folder has its own `final_report.md` (balanced accuracy and AUPRC, per fold and per variety) and `metrics.md` (every other metric). All three are built from the saved predictions by `report_runs.py` (run from the repo root: `.venv/bin/python report_runs.py`, about 5 min). The planned comparisons, with their ✓/✗ marks, are on [`COMPARISONS.md`](COMPARISONS.md), built by `make_results.py` (models still training are listed as not finished). What is compared, and when a difference counts, was fixed before the runs in [`ANALYSIS_PLAN.md`](ANALYSIS_PLAN.md). Everything tried so far, kept or removed: [`TESTED.md`](TESTED.md).
 
 ---
 
@@ -69,7 +69,7 @@ Shared code, in [`helpers/`](helpers/):
 | `cnn_common.py` | masked batch norm, mask erosion, canvas padding, augmentation, leaf pooling for the whole-leaf CNNs |
 | `backbones.py` | the CNN backbones (own small CNN, small ResNet), chosen with `--backbone` |
 | `log.py` | terminal + log-file output |
-| `report_tables.py` | the shared report format: every run gets `final_report.md` (balanced accuracy, Δ vs logistic regression, Fold 1 (R1) … Fold 5 (R5)) and `metrics.md` (every metric) |
+| `report_tables.py` | shared Markdown tables; the logistic-regression folders' reports use its `final_report.md` format (balanced accuracy, Δ vs logistic regression, Fold 1 (R1) … Fold 5 (R5)); the CNN run folders' reports come from `report_runs.py` |
 | `diagram.py` | drawing pieces (cubes, boxes, arrows, legend) for the poster schematics: pipeline and the model architectures |
 | `leaf_sources.csv` | leaf → camera image, matched by exact pixel values; read by `data.load_capture_ids` |
 
