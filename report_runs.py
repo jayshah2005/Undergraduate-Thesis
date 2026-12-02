@@ -1,0 +1,602 @@
+"""Build RESULTS.md (the best balanced accuracy and AUPRC per task), ALL_RUNS.md (every model ranked) and every run folder's report."""
+from __future__ import annotations
+
+import json
+import re
+import warnings
+from dataclasses import dataclass, field
+from pathlib import Path
+
+import numpy as np
+import torch
+
+import make_results as MR   # panels, resamples and scores: a number here equals the same number in COMPARISONS.md
+from helpers.log import get_logger
+from helpers.pca_common import VARIETIES, get_device
+from helpers.report_tables import FOLDS as FOLD_NAMES, cell as fmt, fold_note, table
+from scoring import all_metrics   # the disease folder's yes/no metrics (imported through make_results' path)
+
+ROOT = MR.ROOT
+OUT, ALL_OUT = ROOT / "RESULTS.md", ROOT / "ALL_RUNS.md"
+TOP = 10                                         # models per task in each RESULTS.md ranking
+PLAN_ADAMW = (0.001, 0.01, 0.5)                  # lr, weight decay, dropout of the plan's runs
+GRID_NAME = re.compile(r"_(lr|wd|dropout)\d")    # a tuning-grid folder has one of these in its name
+VARIETY_TASK = "Variety (4 classes), all 998 leaves"
+
+
+# --------------------------------------------------------------------------
+# Tasks: the scored sets of leaves
+# --------------------------------------------------------------------------
+@dataclass
+class Task:
+    """One scored task: the variety task or one of make_results.SETTINGS."""
+
+    title: str
+    panel: MR.Panel
+    setting: MR.Setting | None          # None for variety
+    chance_ba: float
+    chance_ap: float
+    refs: dict = field(default_factory=dict)        # {(name, bands): Scored} logistic regression, the rule
+    entries: list = field(default_factory=list)     # [Scored] every finished CNN, all folders
+
+    @property
+    def binary(self) -> bool:
+        return self.setting is not None
+
+
+@dataclass
+class Model:
+    """One trained model: a folder holding seed<s>/fold<k>.npz."""
+
+    kind: str          # "variety", "disease" or "moo"
+    folder: Path       # the run folder, where the report goes
+    path: Path         # the model's own folder
+    name: str          # e.g. "small ResNet + CBAM, mean pool"
+    bands: str         # "all" or "rgb"
+    setting: str       # training setting in words
+    plan: bool         # the plan's setting (not a tuning-grid one)
+    source: str = "all"       # disease: the leaves it trained on
+    task: str | None = None   # disease: "leafroll" or "red_blotch"
+    seeds: dict = field(default_factory=dict)   # {fold: [seeds with a file]}
+
+    @property
+    def label(self) -> str:
+        """Name, bands and setting in one line, for the rankings."""
+        return f"{self.name} · {MR.BANDS_NAME[self.bands]} · {self.setting}"
+
+    @property
+    def report(self) -> str:
+        """Link target of the run folder's report, relative to the repo root."""
+        return f"{self.folder.relative_to(ROOT)}/final_report.md"
+
+
+@dataclass
+class Scored:
+    """One model (or reference) on one task: its scores and the predictions they came from."""
+
+    model: Model | None
+    name: str
+    score: MR.Score
+    P: np.ndarray                    # ensemble on the panel's leaves, (n,) or (n, K)
+    val: np.ndarray | None = None    # (5 folds,) seed 0's validation loss, the one selection uses; None if not comparable
+
+
+def seeds_text(seeds: dict) -> str:
+    """Which seeds finished on which folds, e.g. "5 seeds × 5 folds" or "seed 0 on all 5 folds; seeds 0–4 on folds 2, 4"."""
+    if all(sorted(v) == list(MR.SEEDS) for v in seeds.values()) and len(seeds) == 5:
+        return "5 seeds × 5 folds"
+    groups: dict = {}
+    for k in sorted(seeds):
+        groups.setdefault(tuple(sorted(seeds[k])), []).append(k + 1)
+    parts = []
+    for s, folds in sorted(groups.items(), key=lambda g: len(g[0])):
+        who = f"seed {s[0]}" if len(s) == 1 else ("seeds 0–4" if s == tuple(MR.SEEDS) else
+                                                  "seeds " + ", ".join(map(str, s)))
+        where = "all 5 folds" if len(folds) == 5 else ("fold " if len(folds) == 1 else "folds ") + ", ".join(map(str, folds))
+        parts.append(f"{who} on {where}")
+    return "; ".join(parts)
+
+
+def build_tasks(meta998, device: torch.device) -> list[Task]:
+    """The variety task and every disease setting, with the same panels (so the same resamples) as make_results.
+
+    Logistic regression (204 bands and RGB) and, on pooled sets, the variety-only rule are scored as references.
+    """
+    y_var = meta998.variety.map(VARIETIES.index).to_numpy()
+    fold998 = MR.disease_lr.fold_of(meta998)
+    vp = MR.panel_of(np.arange(MR.N_LEAVES), y_var, fold998, len(VARIETIES), device)
+    var = Task(VARIETY_TASK, vp, None, 1 / len(VARIETIES), 1 / len(VARIETIES))
+    for b in MR.BANDS:
+        P = MR.variety_lr(meta998, b)
+        var.refs[(MR.BASELINE, b)] = Scored(None, MR.BASELINE, MR.score_model(vp, P), P[0])
+    tasks = [var]
+    group = MR.disease_lr.row_groups(meta998)
+    panels, base, rules = {}, {}, {}
+    for s in MR.SETTINGS:
+        y = MR.disease_lr.task_labels(meta998, s.task)
+        idx = np.flatnonzero(meta998.variety.isin(s.scored).to_numpy())
+        if (s.task, s.scored) not in panels:
+            panels[(s.task, s.scored)] = MR.panel_of(idx, y, group, 2, device)
+        panel = panels[(s.task, s.scored)]
+        t = Task(f"{MR.TASK_NAME[s.task]}, {s.title}", panel, s, 0.5, float(panel.y.double().mean()))
+        meta = MR.disease_lr.load_meta(s.source)
+        to998 = MR.positions(meta998, meta)
+        for b in MR.BANDS:
+            if (s.source, s.task, b) not in base:
+                p = np.full(MR.N_LEAVES, np.nan)
+                p[to998] = MR.disease_lr.run_baselines(meta, MR.disease_lr.load_features(s.source, device, b),
+                                                       [s.task])[s.task]
+                base[(s.source, s.task, b)] = p
+            P = base[(s.source, s.task, b)][panel.idx]
+            t.refs[(MR.BASELINE, b)] = Scored(None, MR.BASELINE, MR.score_model(panel, P[None]), P)
+        if s.pooled:
+            if (s.source, s.task) not in rules:
+                p = np.full(MR.N_LEAVES, np.nan)
+                p[to998] = MR.variety_rule(meta, s.task)
+                rules[(s.source, s.task)] = p
+            P = rules[(s.source, s.task)][panel.idx]
+            t.refs[(MR.RULE, "all")] = Scored(None, MR.RULE, MR.score_model(panel, P[None]), P)
+        tasks.append(t)
+    return tasks
+
+
+# --------------------------------------------------------------------------
+# Finding every trained model
+# --------------------------------------------------------------------------
+def flat_config(folder: Path) -> dict:
+    """A run folder's config.json with its nested training settings lifted to the top."""
+    cfg = json.loads((folder / "config.json").read_text())
+    return {**cfg, **cfg.get("training", {}), **cfg.get("train_config", {})}
+
+
+def adamw_setting(c: dict) -> tuple[str, bool]:
+    """An AdamW setting in words, and whether it is the plan's."""
+    s = (c["lr"], c["weight_decay"], c["dropout"])
+    return f"AdamW lr {s[0]:g}, weight decay {s[1]:g}, dropout {s[2]:g}", s == PLAN_ADAMW
+
+
+def seed_map(path: Path) -> dict:
+    """{fold: [seeds with a file]} for one model folder."""
+    out: dict = {}
+    for f in path.glob("seed*/fold*.npz"):
+        out.setdefault(int(f.stem[4:]), []).append(int(f.parent.name[4:]))
+    return out
+
+
+def find_models() -> list[Model]:
+    """Every model folder of the three CNN categories (smoke runs left out)."""
+    models = []
+    for folder in sorted(p for p in MR.VARIETY_CNN.iterdir() if (p / "config.json").exists()):
+        c = flat_config(folder)
+        text, _plan = adamw_setting(c)
+        models.append(Model("variety", folder, folder, MR.cnn_name(c["backbone"], c["pooling"]), c["bands"], text,
+                            not GRID_NAME.search(folder.name)))
+    for root in (MR.DISEASE_CNN, MR.WITHIN_CNN):
+        for folder in sorted(p for p in root.iterdir() if (p / "config.json").exists()):
+            c = flat_config(folder)
+            text, _plan = adamw_setting(c)
+            for run in sorted((folder / "runs").glob("*/*")):
+                if run.parent.name in MR.TASK_NAME:
+                    models.append(Model("disease", folder, run, MR.cnn_name(c["backbone"], run.name), c["bands"], text,
+                                        not GRID_NAME.search(folder.name), source=c["variety"], task=run.parent.name))
+    for folder in sorted(p for p in MR.MOO.iterdir() if (p / "config.json").exists()):
+        c = flat_config(folder)
+        cfg = json.loads((folder / "config.json").read_text())
+        opt, net = c["optimizer"], c["backbone"]
+        bands = "rgb" if folder.name.startswith(f"{net}_{opt}_rgb") else "all"
+        for method in MR.METHODS:
+            if not (folder / method).is_dir():
+                continue
+            if opt == "adamw":
+                text, _plan = adamw_setting(c)
+            else:
+                lr = cfg.get("by_method", {}).get(method, {}).get("sgd_lr")
+                text = (f"SGD lr {lr:g}" if lr else "SGD lr ?") + (f", weight decay {c['sgd_weight_decay']:g}, "
+                                                                    f"dropout {c['dropout']:g}, momentum 0.9")
+            models.append(Model("moo", folder, folder / method, MR.moo_name(net, opt, method), bands, text,
+                                not GRID_NAME.search(folder.name)))
+    for m in models:
+        m.seeds = seed_map(m.path)
+    return models
+
+
+# --------------------------------------------------------------------------
+# Reading and scoring
+# --------------------------------------------------------------------------
+def read_model(m: Model, to998: np.ndarray, paths: np.ndarray) -> dict:
+    """A model's predictions over the 998 leaves, as the mean over the seeds that finished each fold.
+
+    :return: {key: (998, *shape) ensemble, NaN where untested}, {key: (5,) seed 0's validation loss per fold}.
+    """
+    keys = {"variety": [("prob", "val_loss")], "disease": [("prob", "val_loss")],
+            "moo": [(f"prob_{c}", f"val_loss_{c}") for c in MR.MOO_CHECKPOINTS]}[m.kind]
+    shape = {"variety": (4,), "disease": (), "moo": (6,)}[m.kind]
+    stack = {k: np.full((len(MR.SEEDS), MR.N_LEAVES, *shape), np.nan) for k, _ in keys}
+    val = {k: np.full(5, np.nan) for k, _ in keys}
+    for k, seeds in m.seeds.items():
+        for s in seeds:
+            try:
+                d = dict(np.load(m.path / f"seed{s}" / f"fold{k}.npz"))
+            except (OSError, ValueError, EOFError):   # the queue is still writing it: left for the next build
+                continue
+            leaves = to998[d["test_idx"]]
+            if "paths" in d:
+                assert list(d["paths"]) == list(paths[leaves]), f"{m.path}: leaf order differs"
+            for pk, vk in keys:
+                stack[pk][s, leaves] = d[pk]
+                if s == 0:
+                    v = np.asarray(d[vk], dtype=float)
+                    val[pk][k] = np.nanmin(v) if np.isfinite(v).any() else np.inf   # a diverged run is the worst
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", RuntimeWarning)   # leaves no seed tested: NaN, as wanted
+        return {k: np.nanmean(v, 0) for k, v in stack.items()}, val
+
+
+def model_tasks(m: Model, tasks: list[Task]) -> list[tuple[Task, str, list[int] | None, bool]]:
+    """The tasks a model is scored on: (task, prediction key, heads or None, its validation loss is comparable).
+
+    Selection compares validation losses of the same kind on the same validation leaves: the variety CNNs'
+    cross-entropy among themselves; for a disease, the class-weighted cross-entropy of the single-task CNNs and
+    of the six-head model's disease head (same leaves, same weighting). The six-head variety heads use a
+    different loss, so they are ranked but never selected.
+    """
+    by_setting = {t.setting: t for t in tasks if t.setting is not None}
+    if m.kind == "variety":
+        return [(tasks[0], "prob", None, True)]
+    if m.kind == "disease":
+        out = [(t, "prob", None, True) for s, t in by_setting.items() if s.source == m.source and s.task == m.task]
+        if m.source == "baco_chardonnay_vidal" and m.task == "leafroll":   # leafroll never uses Cab Franc anyway
+            out.append((by_setting[MR.LEAFROLL_POOLED], "prob", None, True))
+        return out
+    out = []
+    for task, _title, setting in MR.MOO_TASKS:
+        t = tasks[0] if setting is None else by_setting[setting]
+        out.append((t, f"prob_{task}", MR.MOO_CHECKPOINTS[task], setting is not None))
+    return out
+
+
+def score_all(models: list[Model], tasks: list[Task], meta998) -> dict:
+    """Score every finished model on each of its tasks; {model path: [(Task, Scored) or (Task, why not)]}."""
+    paths = meta998.path.to_numpy()
+    to998 = {}
+    out = {}
+    for m in models:
+        out[m.path] = []
+        if not m.seeds:
+            continue
+        if m.kind == "disease":
+            if m.source not in to998:
+                to998[m.source] = MR.positions(meta998, MR.disease_lr.load_meta(m.source))
+            idx = to998[m.source]
+        else:
+            idx = np.arange(MR.N_LEAVES)
+        done = len(m.seeds) == 5
+        pred, val = read_model(m, idx, paths) if done else (None, None)
+        for t, key, heads, comparable in model_tasks(m, tasks):
+            if not done:
+                out[m.path].append((t, f"in progress ({sum(map(len, m.seeds.values()))} fold files, "
+                                       f"{len(m.seeds)} of 5 folds)"))
+                continue
+            P = pred[key][t.panel.idx]
+            if heads is not None:
+                P = P[:, heads]
+                P = P[:, 0] if len(heads) == 1 else P
+            if not np.isfinite(P).all():
+                out[m.path].append((t, "diverged (no prediction for some leaves)"))
+                continue
+            sc = Scored(m, m.name, MR.score_model(t.panel, P[None]), P, val[key] if comparable else None)
+            t.entries.append(sc)
+            out[m.path].append((t, sc))
+    return out
+
+
+def sub_metric(t: Task, P: np.ndarray, mask: np.ndarray) -> tuple[float, float]:
+    """Balanced accuracy and AUPRC on a subset of a task's leaves (point values)."""
+    sub = MR.Panel(idx=t.panel.idx[mask], y=t.panel.y[torch.tensor(mask, device=t.panel.y.device)],
+                   n_classes=t.panel.n_classes, w=None)
+    ba, _au, ap = MR.metric_triple(sub, torch.tensor(P[mask], dtype=torch.float64, device=t.panel.y.device))
+    return ba.item(), ap.item()
+
+
+def chosen_on_validation(t: Task, fold: np.ndarray) -> tuple[Scored, list[str]] | None:
+    """Each test fold takes the model with the lowest seed-0 validation loss on that fold's own validation row.
+
+    The test rows choose nothing. Candidates are every finished model of the task whose loss is comparable
+    (see :func:`model_tasks`). Returns the combined predictions' score and the model each fold took.
+    """
+    cands = [e for e in t.entries if e.val is not None]
+    if not cands:
+        return None
+    vals = np.array([e.val for e in cands])
+    chosen = np.where(np.isfinite(vals), vals, np.inf).argmin(0)
+    P = np.full_like(cands[0].P, np.nan)
+    for k in MR.FOLDS:
+        P[fold == k] = cands[chosen[k]].P[fold == k]
+    names = [cands[c].model.label for c in chosen]
+    return Scored(None, "chosen on validation", MR.score_model(t.panel, P[None]), P), names
+
+
+# --------------------------------------------------------------------------
+# Per-folder reports
+# --------------------------------------------------------------------------
+def counts(t: Task) -> str:
+    """"(637 + / 361 −)" for a disease task, "(998 leaves)" for variety."""
+    if not t.binary:
+        return f"({len(t.panel.idx)} leaves)"
+    pos = int(t.panel.y.sum())
+    return f"({pos} + / {len(t.panel.idx) - pos} −)"
+
+
+def score_cells(sc: MR.Score) -> list[str]:
+    """Balanced accuracy, AUPRC and AUC with intervals."""
+    return [fmt(sc.ba, sc.ba_ci), fmt(sc.ap, sc.ap_ci), fmt(sc.auc, sc.auc_ci)]
+
+
+def fold_cells(t: Task, s: Scored, fold: np.ndarray) -> list[str]:
+    """Each fold's balanced accuracy · AUPRC."""
+    out = []
+    for k in MR.FOLDS:
+        ba, ap = sub_metric(t, s.P, fold == k)
+        out.append(f"{ba:.3f} · {ap:.3f}")
+    return out
+
+
+def task_section(t: Task, rows: list, bands: str, fold: np.ndarray, varieties: np.ndarray) -> list[str]:
+    """One task in a run folder's final_report.md: references, then this folder's models, then per variety."""
+    head = ["model", "bal. acc. [95% CI]", "AUPRC [95% CI]", "AUC [95% CI]",
+            *[f"{f}: BA · AUPRC" for f in FOLD_NAMES]]
+    body = [["*chance*", f"{t.chance_ba:.3f}", f"{t.chance_ap:.3f}", "0.500", *[""] * 5]]
+    refs = [t.refs[k] for k in ((MR.RULE, "all"), (MR.BASELINE, bands)) if k in t.refs]
+    for r in refs:
+        body.append([f"*{r.name}" + (f" ({MR.BANDS_NAME[bands]})*" if r.name == MR.BASELINE else "*"),
+                     *score_cells(r.score), *fold_cells(t, r, fold)])
+    for name, s in rows:
+        if isinstance(s, Scored):
+            body.append([f"**{name}**", *score_cells(s.score), *fold_cells(t, s, fold)])
+        else:
+            body.append([f"**{name}**", s, *[""] * 7])
+    lines = [f"## {t.title} {counts(t)}", "", *table(head, body), "",
+             fold_note(sorted(set(varieties)))]
+    scored = [(n, s) for n, s in rows if isinstance(s, Scored)]
+    vs = sorted(set(varieties))
+    if t.binary and len(vs) > 1 and scored:
+        prow = [[f"*{r.name}*", *(" · ".join(f"{x:.3f}" for x in sub_metric(t, r.P, varieties == v)) for v in vs)]
+                for r in refs]
+        prow += [[f"**{n}**", *(" · ".join(f"{x:.3f}" for x in sub_metric(t, s.P, varieties == v)) for v in vs)]
+                 for n, s in scored]
+        lines += ["", "Per variety, balanced accuracy · AUPRC (pooled scores can come from telling the varieties "
+                  "apart; within one variety the variety-only rule scores exactly chance):", "",
+                  *table(["model", *vs], prow)]
+    return lines + [""]
+
+
+def binary_metric_rows(t: Task, rows: list) -> list[str]:
+    """Every yes/no metric with its interval, then the confusion counts."""
+    y = t.panel.y.double()
+    mets, cnt = [], []
+    for name, s in rows:
+        if not isinstance(s, Scored):
+            continue
+        m = all_metrics(torch.tensor(s.P, dtype=torch.float64, device=y.device), y, t.panel.w)
+        mets.append([name, *(fmt(m[k], m[k + "_ci95"]) for k in ("accuracy", "sensitivity", "specificity",
+                                                                    "precision", "f1"))])
+        cnt.append([name, *(f"{m[k]:.0f}" for k in ("tp", "fn", "fp", "tn"))])
+    return (table(["model", "accuracy [95% CI]", "sensitivity [95% CI]", "specificity [95% CI]",
+                   "precision [95% CI]", "F1 [95% CI]"], mets)
+            + ["", "Confusion counts (P ≥ 0.5 called positive):", "",
+               *table(["model", "true +, called +", "true +, called −", "true −, called +", "true −, called −"], cnt)])
+
+
+def variety_metric_rows(t: Task, rows: list) -> list[str]:
+    """Accuracy with its interval, per-variety recall and precision, and the confusion matrix."""
+    y = t.panel.y
+    acc, per, conf = [], [], []
+    for name, s in rows:
+        if not isinstance(s, Scored):
+            continue
+        pred = torch.tensor(s.P, device=y.device).argmax(-1)
+        hit = (pred == y).double()
+        boot = (t.panel.w * hit).sum(1) / t.panel.w.sum(1)
+        q = torch.quantile(boot, torch.tensor([0.025, 0.975], dtype=torch.float64, device=y.device)).tolist()
+        acc.append([name, fmt(hit.mean().item(), q)])
+        for k, v in enumerate(VARIETIES):
+            tp = int(((pred == k) & (y == k)).sum())
+            rec, prec = tp / max(int((y == k).sum()), 1), tp / max(int((pred == k).sum()), 1)
+            per.append([name, v, f"{rec:.3f}", f"{prec:.3f}"])
+            conf.append([name, v, *(str(int(((y == k) & (pred == j)).sum())) for j in range(len(VARIETIES)))])
+    return (table(["model", "accuracy [95% CI]"], acc) + ["", *table(["model", "variety", "recall", "precision"], per)]
+            + ["", "Confusion counts (rows = true variety, columns = predicted):", "",
+               *table(["model", "true \\ predicted", *VARIETIES], conf)])
+
+
+def folder_title(ms: list[Model]) -> str:
+    """Title of a run folder's report."""
+    m = ms[0]
+    what = {"variety": "Variety CNN", "disease": "Disease CNN", "moo": "Six-head CNN (MOO)"}[m.kind]
+    if m.kind == "disease":
+        src = {"all": "all 998 leaves", "baco_chardonnay_vidal": "Baco + Chardonnay + Vidal"}.get(m.source, m.source)
+        return f"{what}: {MR.LABEL[flat_config(m.folder)['backbone']]}, {src}, {MR.BANDS_NAME[m.bands]}"
+    if m.kind == "moo":
+        net, opt = m.name.split(", ")[:2]   # "six-head CNN", "AdamW"
+        return f"{what}: {net.replace('six-head ', '')}, {opt}, {MR.BANDS_NAME[m.bands]}"
+    return f"{what}: {m.name}, {MR.BANDS_NAME[m.bands]}"
+
+
+INTRO = ("**How to read it.** Each fold tests one held-out field row, never seen in training; the row after it "
+         "picks the training epoch (validation). A model's score uses the mean probability of the seeds that "
+         "finished each fold. Balanced accuracy (BA) calls a leaf diseased at P ≥ 0.5 (for variety, its most likely "
+         "variety); chance is 0.5 (0.25 for variety). AUPRC is the area under the precision-recall curve (average "
+         "precision); its chance level is the share of diseased leaves, given in the *chance* line. 95% intervals "
+         "come from 2000 resamples of leaves within each field row × class. *Italic* lines are references on the "
+         "same leaves; **bold** lines are this folder's models. Every model ranked: [ALL_RUNS.md]({up}ALL_RUNS.md); "
+         "the best per task: [RESULTS.md]({up}RESULTS.md); every other metric: `metrics.md` here.")
+
+
+def folder_reports(models: list[Model], scored: dict, meta998) -> int:
+    """Write final_report.md and metrics.md in every run folder; returns how many folders."""
+    fold998 = MR.disease_lr.fold_of(meta998)
+    var998 = meta998.variety.to_numpy()
+    by_folder: dict = {}
+    for m in models:
+        by_folder.setdefault(m.folder, []).append(m)
+    n = 0
+    for folder, ms in by_folder.items():
+        if not any(m.seeds for m in ms):
+            continue
+        m0 = ms[0]
+        up = "../" * len(folder.relative_to(ROOT).parts)
+        same = len({m.setting for m in ms}) == 1   # a plan SGD folder: each method has its own rate
+        if m0.plan:
+            plan = ("the plan's SGD setting; each method's rate was chosen on the validation rows"
+                    if "SGD" in m0.setting else "the plan's setting")
+        else:
+            plan = ("a tuning-grid setting ([tuning_grid/README.md]"
+                    f"({up}tuning_grid/README.md)); the plan's AdamW setting is lr 0.001, weight decay 0.01, "
+                    "dropout 0.5")
+        what = [f"{MR.TASK_NAME[m.task] + ', ' if m.task else ''}{m.name}"
+                + ("" if same else f" ({m.setting})") + ": "
+                + (seeds_text(m.seeds) if len(m.seeds) == 5 else f"in progress ({len(m.seeds)} of 5 folds so far)")
+                for m in ms if m.seeds]
+        lines = [f"# {folder_title(ms)}", "",
+                 f"**Training.** {m0.setting if same else 'see each model below'} ({plan}). "
+                 f"Folder `{folder.relative_to(ROOT)}`.", "",
+                 "**What finished.**", "", *(f"- {w}" for w in what), "", INTRO.format(up=up), ""]
+        mlines = [f"# {folder_title(ms)}: every metric", "",
+                  "Same models, leaves and resamples as `final_report.md`. Sensitivity (= recall): share of positive "
+                  "leaves called positive. Specificity: share of negative leaves called negative. Precision: share "
+                  "of positive calls that are right. F1: harmonic mean of precision and sensitivity. A leaf is "
+                  "called positive at P ≥ 0.5.", ""]
+        tasks_here: dict = {}
+        for m in ms:
+            for t, s in scored.get(m.path, []):
+                tasks_here.setdefault(t.title, (t, []))[1].append((m.name, s))
+        for title, (t, rows) in tasks_here.items():
+            fold, varieties = fold998[t.panel.idx], var998[t.panel.idx]
+            lines += task_section(t, rows, m0.bands, fold, varieties)
+            mlines += [f"## {title} {counts(t)}", "",
+                       *(binary_metric_rows(t, rows) if t.binary else variety_metric_rows(t, rows)), ""]
+        (folder / "final_report.md").write_text("\n".join(lines))
+        (folder / "metrics.md").write_text("\n".join(mlines))
+        n += 1
+    return n
+
+
+# --------------------------------------------------------------------------
+# RESULTS.md and ALL_RUNS.md
+# --------------------------------------------------------------------------
+def link(s: Scored, up: str = "") -> str:
+    """A model's label linked to its folder's report."""
+    return f"[{s.model.label}]({up}{s.model.report})"
+
+
+def ref_cell(t: Task, key: tuple) -> str:
+    """A reference's BA · AUPRC, or blank."""
+    r = t.refs.get(key)
+    return "" if r is None else f"{r.score.ba:.3f} · {r.score.ap:.3f}"
+
+
+def best(t: Task, metric: str) -> Scored | None:
+    """The finished model with the highest test score."""
+    return max(t.entries, key=lambda e: getattr(e.score, metric), default=None)
+
+
+def ranking(t: Task, metric: str, n: int | None, up: str = "") -> list[str]:
+    """Models of a task sorted by one score (ties broken by the other)."""
+    other = "ap" if metric == "ba" else "ba"
+    es = sorted(t.entries, key=lambda e: (-getattr(e.score, metric), -getattr(e.score, other)))[:n]
+    rows = [[str(i + 1), link(e, up), seeds_text(e.model.seeds), fmt(e.score.ba, e.score.ba_ci),
+             fmt(e.score.ap, e.score.ap_ci), fmt(e.score.auc, e.score.auc_ci)] for i, e in enumerate(es)]
+    return table(["#", "model · bands · setting", "seeds", "bal. acc. [95% CI]", "AUPRC [95% CI]", "AUC [95% CI]"], rows)
+
+
+def results_markdown(tasks: list[Task], chosen: dict, n_models: int) -> str:
+    """RESULTS.md: the best score per task, then each task's top models."""
+    rows = []
+    for t in tasks:
+        bb, ba = best(t, "ba"), best(t, "ap")
+        c = chosen.get(t.title)
+        rows.append([f"[{t.title}](#{anchor(t.title)})", f"{t.chance_ba:.3f} · {t.chance_ap:.3f}",
+                     ref_cell(t, (MR.RULE, "all")), ref_cell(t, (MR.BASELINE, "all")),
+                     "" if bb is None else f"**{fmt(bb.score.ba, bb.score.ba_ci)}** {link(bb)}",
+                     "" if ba is None else f"**{fmt(ba.score.ap, ba.score.ap_ci)}** {link(ba)}",
+                     "" if c is None else f"{c[0].score.ba:.3f} · {c[0].score.ap:.3f}"])
+    lines = [
+        "# Results: how high can balanced accuracy and AUPRC go?", "",
+        f"Built by `report_runs.py` from the saved predictions of {n_models} trained models (every CNN, single-task "
+        "and six-head, every tuning-grid setting, 204 bands and RGB). The planned comparisons, with their ✓/✗ "
+        "marks, are on [COMPARISONS.md](COMPARISONS.md); every model ranked is on [ALL_RUNS.md](ALL_RUNS.md); "
+        "each run folder has its own `final_report.md` and `metrics.md`.", "",
+        "**How to read it.** Every score is on field rows the model never trained on (5 folds, one row each). "
+        "**Balanced accuracy (BA)**: the mean of the share of diseased leaves found and the share of healthy "
+        "leaves found, calling a leaf diseased at P ≥ 0.5; chance 0.5 (variety: the mean share of each variety "
+        "found, chance 0.25). **AUPRC**: area under the precision-recall curve (average precision); chance is the "
+        "share of diseased leaves, so it differs per task (given in the table). Brackets: 95% interval from 2000 "
+        "resamples of leaves within each field row × class.", "",
+        "**Read the best scores as optimistic.** \"Highest\" is the best test score among hundreds of models, so "
+        "it is partly luck: picking the maximum of many noisy scores overstates how well that model would do on "
+        "new leaves. The honest counterpart is the last column: each test row takes the model with the lowest "
+        "validation loss on its own validation row (the test row chooses nothing), from every model of that task "
+        "whose loss is comparable (variety: the variety CNNs; disease: the single-task CNNs and the six-head "
+        "disease head). The **variety-only rule** guesses a leaf's disease from its variety's disease rate alone; "
+        "a pooled model must beat it to show it sees the disease rather than the variety.", "",
+        "## Best score per task", "",
+        "BA · AUPRC unless marked. Leafroll never uses Cab Franc (1 leaf with leafroll).", "",
+        *table(["task", "chance", "variety-only rule", "logistic regression (204 bands)",
+                "highest BA [95% CI] (model)", "highest AUPRC [95% CI] (model)", "chosen on validation"], rows), "",
+        "Which model each test row chose on validation:", "",
+        *table(["task", *FOLD_NAMES], [[t.title, *chosen[t.title][1]] for t in tasks if t.title in chosen]), "",
+    ]
+    for t in tasks:
+        lines += [f"## {t.title}", "",
+                  f"Chance: BA {t.chance_ba:.3f}, AUPRC {t.chance_ap:.3f}. References: "
+                  + "; ".join(f"{r.name}{'' if k[0] == MR.RULE else f' ({MR.BANDS_NAME[k[1]]})'} "
+                              f"BA {fmt(r.score.ba, r.score.ba_ci)}, AUPRC {fmt(r.score.ap, r.score.ap_ci)}"
+                              for k, r in t.refs.items()) + ".", "",
+                  f"Top {TOP} by balanced accuracy:", "", *ranking(t, "ba", TOP), "",
+                  f"Top {TOP} by AUPRC:", "", *ranking(t, "ap", TOP), "",
+                  f"All {len(t.entries)} models: [ALL_RUNS.md](ALL_RUNS.md#{anchor(t.title)}).", ""]
+    return "\n".join(lines)
+
+
+def anchor(title: str) -> str:
+    """GitHub's heading anchor for a title."""
+    a = re.sub(r"[^\w\- ]", "", title.lower()).replace(" ", "-")
+    return a
+
+
+def all_runs_markdown(tasks: list[Task], pending: list[Model]) -> str:
+    """ALL_RUNS.md: every finished model of every task, ranked by balanced accuracy, and what is unfinished."""
+    lines = ["# Every model, ranked", "",
+             "Built by `report_runs.py`; see [RESULTS.md](RESULTS.md) for how to read the scores. Sorted by balanced "
+             "accuracy on the held-out rows; ties broken by AUPRC. Each name links to its run folder's report.", ""]
+    for t in tasks:
+        lines += [f"## {t.title}", "", f"Chance: BA {t.chance_ba:.3f}, AUPRC {t.chance_ap:.3f}.", "",
+                  *ranking(t, "ba", None), ""]
+    lines += ["## Not finished", "", f"{len(pending)} models have started but have no prediction yet for some fold "
+              "(the GPU queue is running them). Models the queue has not started are not listed; COMPARISONS.md "
+              "lists the plan's.", "",
+              *table(["model · bands · setting", "folder", "fold files so far"],
+                     [[m.label, f"`{m.path.relative_to(ROOT)}`", str(sum(map(len, m.seeds.values())))]
+                      for m in pending]), ""]
+    return "\n".join(lines)
+
+
+def main() -> None:
+    """Score every model -> each run folder's reports, RESULTS.md and ALL_RUNS.md."""
+    log = get_logger("report_runs")
+    device = get_device()
+    meta998 = MR.load_dataset()[0]
+    tasks = build_tasks(meta998, device)
+    models = find_models()
+    scored = score_all(models, tasks, meta998)
+    n_folders = folder_reports(models, scored, meta998)
+    fold998 = MR.disease_lr.fold_of(meta998)
+    chosen = {t.title: c for t in tasks if (c := chosen_on_validation(t, fold998[t.panel.idx])) is not None}
+    finished = [m for m in models if len(m.seeds) == 5]
+    OUT.write_text(results_markdown(tasks, chosen, len(finished)))
+    ALL_OUT.write_text(all_runs_markdown(tasks, [m for m in models if m.seeds and len(m.seeds) < 5]))
+    log.info("[saved] RESULTS.md, ALL_RUNS.md and %d run folders' reports (%d finished models)", n_folders, len(finished))
+
+
+if __name__ == "__main__":
+    main()

@@ -12,7 +12,7 @@ ROOT = HERE.parent
 for p in (ROOT, HERE):
     if str(p) not in sys.path:
         sys.path.insert(0, str(p))
-import make_results as MR  # noqa: E402  (RESULTS.md's panels, scores and two-part rule, so the two pages agree)
+import make_results as MR  # noqa: E402  (COMPARISONS.md's panels, scores and two-part rule, so the pages agree)
 from grid import PLAN, SETTINGS  # noqa: E402
 from helpers.log import get_logger  # noqa: E402
 from helpers.pca_common import get_device  # noqa: E402
@@ -177,10 +177,10 @@ def plan_name(network: str) -> str:
 
 
 def disease_part(meta998, device, partial: bool = False) -> tuple[list[MR.Block], dict]:
-    """Every disease setting of RESULTS.md: the tuned CNNs beside the plan's, logistic regression and the rule.
+    """Every disease setting of COMPARISONS.md: the tuned CNNs beside the plan's, logistic regression and the rule.
 
     The panels, logistic regression, the rule and the plan's CNNs come from make_results, so the scores
-    and resamples equal RESULTS.md's.
+    and resamples equal COMPARISONS.md's.
 
     :param partial: See :func:`disease_tuned`.
     :type partial: bool
@@ -300,7 +300,7 @@ def to_markdown(disease: list[MR.Block], choices: dict) -> str:
         "**How to read it.** Each test row (fold) uses the setting with the lowest validation loss on its own "
         "validation row: the mean over 5 seeds of each seed's lowest loss. The test rows choose nothing. A "
         "tuned model's prediction for a leaf comes from the setting that leaf's row chose. Scores, intervals "
-        "and resamples are those of [RESULTS.md](../RESULTS.md), and \"plan\" is the plan's model (lr 1e-3, "
+        "and resamples are those of [COMPARISONS.md](../COMPARISONS.md), and \"plan\" is the plan's model (lr 1e-3, "
         "weight decay 1e-2, dropout 0.5), the same row as there. A comparison gets ✓ (A better) or ✗ (A worse) "
         "only when its paired 95% interval excludes 0 and A beats (or loses to) B in at least 4 of the 5 seeds.",
         "",

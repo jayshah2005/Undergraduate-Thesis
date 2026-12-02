@@ -1,4 +1,4 @@
-"""Build RESULTS.md: every model of ANALYSIS_PLAN.md scored on one page, with every planned comparison."""
+"""Build COMPARISONS.md: every model of ANALYSIS_PLAN.md scored on one page, with every planned comparison."""
 from __future__ import annotations
 
 import json
@@ -29,7 +29,7 @@ import logistic_regression as disease_lr  # noqa: E402
 
 assert Path(disease_lr.__file__).resolve().parent == DISEASE_LR, f"wrong module: {disease_lr.__file__}"
 
-OUT = ROOT / "RESULTS.md"
+OUT = ROOT / "COMPARISONS.md"   # was RESULTS.md until 2026-12-02; RESULTS.md is now report_runs.py's best scores
 VARIETY_CNN = ROOT / "variety_classification" / "cnn" / "results"
 DISEASE_CNN = ROOT / "disease_classification" / "cnn" / "results"
 WITHIN_CNN = ROOT / "disease_classification" / "within_variety_disease_cnn" / "results"
@@ -680,12 +680,13 @@ def sgd_table(rates: dict) -> list[str]:
 
 
 def to_markdown(r: dict) -> str:
-    """RESULTS.md: how to read it, a summary of the marks, then variety, disease and MOO in full."""
+    """COMPARISONS.md: how to read it, a summary of the marks, then variety, disease and MOO in full."""
     disease, moo = r["disease"], r["moo"]
     lines = [
-        "# Results", "",
+        "# Planned comparisons", "",
         "Built by `make_results.py` from the saved predictions; the plan, fixed before the runs, is "
-        "[ANALYSIS_PLAN.md](ANALYSIS_PLAN.md).", "",
+        "[ANALYSIS_PLAN.md](ANALYSIS_PLAN.md). The best score per task, from every model including the tuning "
+        "grid, is on [RESULTS.md](RESULTS.md).", "",
         "**How to read it.** Each score is the seed ensemble (the mean probability of 5 seeds; logistic "
         "regression and the variety-only rule are one fit) on the held-out rows, with a 95% interval from 2000 "
         "resamples of leaves within each row × class (× variety when pooled). Balanced accuracy: chance 0.5 for a "
@@ -748,7 +749,7 @@ def to_markdown(r: dict) -> str:
 
 
 def main() -> None:
-    """Score everything that has finished → RESULTS.md."""
+    """Score everything that has finished → COMPARISONS.md."""
     log = get_logger("make_results")
     r = compute(get_device())
     OUT.write_text(to_markdown(r))
