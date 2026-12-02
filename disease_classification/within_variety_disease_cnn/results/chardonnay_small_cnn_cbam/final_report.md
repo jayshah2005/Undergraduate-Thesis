@@ -1,41 +1,34 @@
-# Disease: whole-leaf CNN on Chardonnay, full spectrum
+# Disease CNN: CNN + CBAM, Chardonnay, 204 bands
 
-Every model uses SNV and trains on the 3 training rows; the CNN picks its checkpoint on the validation row. Balanced accuracy (0.5 = chance); a leaf counts as positive at P ≥ 0.5; 95% bootstrap interval. CNN = mean probability of 3 seeds. Δ: paired difference to logistic regression. Every metric: `metrics.md`.
+**Training.** AdamW lr 0.001, weight decay 0.01, dropout 0.5 (the plan's setting). Folder `disease_classification/within_variety_disease_cnn/results/chardonnay_small_cnn_cbam`.
 
-## Leafroll (122 + / 128 −)
+**What finished.**
 
-| model | bal. acc. [95% CI] | Δ vs logistic regression [95% CI] | Fold 1 (R1) | Fold 2 (R2) | Fold 3 (R3) | Fold 4 (R4) | Fold 5 (R5) |
-|---|---|---|---|---|---|---|---|
-| logistic regression | 0.537 [0.477, 0.596] | — | 0.483 | 0.511 | 0.556 | 0.325 | 0.572 |
-| CNN + CBAM, mean pool | 0.529 [0.493, 0.562] | -0.007 [-0.075, +0.057] | 0.466 | 0.397 | 0.471 | 0.487 | 0.520 |
-| CNN + CBAM, attention pool | 0.565 [0.533, 0.601] | +0.028 [-0.036, +0.092] | 0.500 | 0.494 | 0.502 | 0.500 | 0.523 |
+- Leafroll, CNN + CBAM, attention pool: 5 seeds × 5 folds
+- Leafroll, CNN + CBAM, mean pool: 5 seeds × 5 folds
+- Red blotch, CNN + CBAM, attention pool: 5 seeds × 5 folds
+- Red blotch, CNN + CBAM, mean pool: 5 seeds × 5 folds
 
-Fold k tests on row Rk of Chardonnay; the next row (R1 after R5) is validation and the other 3 train.
+**How to read it.** Each fold tests one held-out field row, never seen in training; the row after it picks the training epoch (validation). A model's score uses the mean probability of the seeds that finished each fold. Balanced accuracy (BA) calls a leaf diseased at P ≥ 0.5 (for variety, its most likely variety); chance is 0.5 (0.25 for variety). AUPRC is the area under the precision-recall curve (average precision); its chance level is the share of diseased leaves, given in the *chance* line. 95% intervals come from 2000 resamples of leaves within each field row × class. *Italic* lines are references on the same leaves; **bold** lines are this folder's models. Every model ranked: [ALL_RUNS.md](../../../../ALL_RUNS.md); the best per task: [RESULTS.md](../../../../RESULTS.md); every other metric: `metrics.md` here.
 
-Single seeds (the ensemble above averages their probabilities):
+## Leafroll, Chardonnay (122 + / 128 −)
 
-| model | seeds | mean ± SD |
-|---|---|---|
-| CNN + CBAM, mean pool | 0.581, 0.512, 0.573 | 0.555 ± 0.038 |
-| CNN + CBAM, attention pool | 0.555, 0.542, 0.562 | 0.553 ± 0.010 |
-
-Median best epoch: CNN + CBAM, mean pool 8, CNN + CBAM, attention pool 8.
-
-## Red blotch (88 + / 162 −)
-
-| model | bal. acc. [95% CI] | Δ vs logistic regression [95% CI] | Fold 1 (R1) | Fold 2 (R2) | Fold 3 (R3) | Fold 4 (R4) | Fold 5 (R5) |
-|---|---|---|---|---|---|---|---|
-| logistic regression | 0.605 [0.547, 0.662] | — | 0.529 | 0.525 | 0.686 | 0.620 | 0.525 |
-| CNN + CBAM, mean pool | 0.594 [0.541, 0.646] | -0.011 [-0.068, +0.043] | 0.510 | 0.525 | 0.806 | 0.526 | 0.537 |
-| CNN + CBAM, attention pool | 0.566 [0.514, 0.619] | -0.039 [-0.101, +0.021] | 0.474 | 0.500 | 0.725 | 0.494 | 0.562 |
+| model | bal. acc. [95% CI] | AUPRC [95% CI] | AUC [95% CI] | Fold 1 (R1): BA · AUPRC | Fold 2 (R2): BA · AUPRC | Fold 3 (R3): BA · AUPRC | Fold 4 (R4): BA · AUPRC | Fold 5 (R5): BA · AUPRC |
+|---|---|---|---|---|---|---|---|---|
+| *chance* | 0.500 | 0.488 | 0.500 |  |  |  |  |  |
+| *logistic regression (204 bands)* | 0.533 [0.473, 0.593] | 0.482 [0.443, 0.546] | 0.528 [0.458, 0.599] | 0.481 · 0.526 | 0.511 · 0.695 | 0.653 · 0.750 | 0.375 · 0.148 | 0.624 · 0.509 |
+| **CNN + CBAM, attention pool** | 0.561 [0.533, 0.593] | 0.561 [0.527, 0.608] | 0.571 [0.539, 0.601] | 0.500 · 0.497 | 0.500 · 0.657 | 0.471 · 0.651 | 0.487 · 0.171 | 0.547 · 0.509 |
+| **CNN + CBAM, mean pool** | 0.535 [0.499, 0.568] | 0.566 [0.528, 0.612] | 0.555 [0.522, 0.585] | 0.463 · 0.515 | 0.462 · 0.712 | 0.471 · 0.690 | 0.487 · 0.169 | 0.501 · 0.478 |
 
 Fold k tests on row Rk of Chardonnay; the next row (R1 after R5) is validation and the other 3 train.
 
-Single seeds (the ensemble above averages their probabilities):
+## Red blotch, Chardonnay (88 + / 162 −)
 
-| model | seeds | mean ± SD |
-|---|---|---|
-| CNN + CBAM, mean pool | 0.534, 0.543, 0.595 | 0.558 ± 0.033 |
-| CNN + CBAM, attention pool | 0.549, 0.533, 0.565 | 0.549 ± 0.016 |
+| model | bal. acc. [95% CI] | AUPRC [95% CI] | AUC [95% CI] | Fold 1 (R1): BA · AUPRC | Fold 2 (R2): BA · AUPRC | Fold 3 (R3): BA · AUPRC | Fold 4 (R4): BA · AUPRC | Fold 5 (R5): BA · AUPRC |
+|---|---|---|---|---|---|---|---|---|
+| *chance* | 0.500 | 0.352 | 0.500 |  |  |  |  |  |
+| *logistic regression (204 bands)* | 0.597 [0.537, 0.656] | 0.467 [0.396, 0.550] | 0.566 [0.491, 0.637] | 0.494 · 0.677 | 0.450 · 0.512 | 0.790 · 0.831 | 0.507 · 0.435 | 0.700 · 0.303 |
+| **CNN + CBAM, attention pool** | 0.591 [0.538, 0.642] | 0.489 [0.422, 0.573] | 0.584 [0.525, 0.642] | 0.529 · 0.676 | 0.525 · 0.507 | 0.673 · 0.768 | 0.510 · 0.414 | 0.575 · 0.264 |
+| **CNN + CBAM, mean pool** | 0.560 [0.505, 0.614] | 0.498 [0.429, 0.582] | 0.577 [0.518, 0.636] | 0.514 · 0.686 | 0.550 · 0.535 | 0.626 · 0.838 | 0.526 · 0.364 | 0.600 · 0.283 |
 
-Median best epoch: CNN + CBAM, mean pool 7, CNN + CBAM, attention pool 7.
+Fold k tests on row Rk of Chardonnay; the next row (R1 after R5) is validation and the other 3 train.

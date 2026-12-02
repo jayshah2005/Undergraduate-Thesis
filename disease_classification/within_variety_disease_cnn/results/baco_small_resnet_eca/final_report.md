@@ -1,41 +1,34 @@
-# Disease: whole-leaf CNN on Baco, full spectrum
+# Disease CNN: small ResNet + ECA, Baco, 204 bands
 
-Every model uses SNV and trains on the 3 training rows; the CNN picks its checkpoint on the validation row. Balanced accuracy (0.5 = chance); a leaf counts as positive at P ≥ 0.5; 95% bootstrap interval. CNN = mean probability of 3 seeds. Δ: paired difference to logistic regression. Every metric: `metrics.md`.
+**Training.** AdamW lr 0.001, weight decay 0.01, dropout 0.5 (the plan's setting). Folder `disease_classification/within_variety_disease_cnn/results/baco_small_resnet_eca`.
 
-## Leafroll (107 + / 141 −)
+**What finished.**
 
-| model | bal. acc. [95% CI] | Δ vs logistic regression [95% CI] | Fold 1 (R1) | Fold 2 (R2) | Fold 3 (R3) | Fold 4 (R4) | Fold 5 (R5) |
-|---|---|---|---|---|---|---|---|
-| logistic regression | 0.524 [0.464, 0.587] | — | 0.534 | 0.585 | 0.511 | 0.562 | 0.486 |
-| small ResNet + ECA, mean pool | 0.491 [0.464, 0.522] | -0.033 [-0.102, +0.034] | 0.524 | 0.489 | 0.500 | 0.500 | 0.500 |
-| small ResNet + ECA, attention pool | 0.586 [0.552, 0.617] | +0.061 [-0.008, +0.128] | 0.550 | 0.605 | 0.500 | 0.500 | 0.500 |
+- Leafroll, small ResNet + ECA, attention pool: 5 seeds × 5 folds
+- Leafroll, small ResNet + ECA, mean pool: 5 seeds × 5 folds
+- Red blotch, small ResNet + ECA, attention pool: 5 seeds × 5 folds
+- Red blotch, small ResNet + ECA, mean pool: 5 seeds × 5 folds
 
-Fold k tests on row Rk of Baco; the next row (R1 after R5) is validation and the other 3 train.
+**How to read it.** Each fold tests one held-out field row, never seen in training; the row after it picks the training epoch (validation). A model's score uses the mean probability of the seeds that finished each fold. Balanced accuracy (BA) calls a leaf diseased at P ≥ 0.5 (for variety, its most likely variety); chance is 0.5 (0.25 for variety). AUPRC is the area under the precision-recall curve (average precision); its chance level is the share of diseased leaves, given in the *chance* line. 95% intervals come from 2000 resamples of leaves within each field row × class. *Italic* lines are references on the same leaves; **bold** lines are this folder's models. Every model ranked: [ALL_RUNS.md](../../../../ALL_RUNS.md); the best per task: [RESULTS.md](../../../../RESULTS.md); every other metric: `metrics.md` here.
 
-Single seeds (the ensemble above averages their probabilities):
+## Leafroll, Baco (107 + / 141 −)
 
-| model | seeds | mean ± SD |
-|---|---|---|
-| small ResNet + ECA, mean pool | 0.456, 0.563, 0.585 | 0.535 ± 0.069 |
-| small ResNet + ECA, attention pool | 0.560, 0.500, 0.595 | 0.552 ± 0.048 |
-
-Median best epoch: small ResNet + ECA, mean pool 9, small ResNet + ECA, attention pool 5.
-
-## Red blotch (135 + / 113 −)
-
-| model | bal. acc. [95% CI] | Δ vs logistic regression [95% CI] | Fold 1 (R1) | Fold 2 (R2) | Fold 3 (R3) | Fold 4 (R4) | Fold 5 (R5) |
-|---|---|---|---|---|---|---|---|
-| logistic regression | 0.506 [0.445, 0.565] | — | 0.483 | 0.528 | 0.462 | 0.560 | 0.465 |
-| small ResNet + ECA, mean pool | 0.531 [0.487, 0.579] | +0.026 [-0.050, +0.102] | 0.500 | 0.560 | 0.495 | 0.500 | 0.458 |
-| small ResNet + ECA, attention pool | 0.537 [0.494, 0.579] | +0.031 [-0.037, +0.101] | 0.469 | 0.544 | 0.467 | 0.580 | 0.498 |
+| model | bal. acc. [95% CI] | AUPRC [95% CI] | AUC [95% CI] | Fold 1 (R1): BA · AUPRC | Fold 2 (R2): BA · AUPRC | Fold 3 (R3): BA · AUPRC | Fold 4 (R4): BA · AUPRC | Fold 5 (R5): BA · AUPRC |
+|---|---|---|---|---|---|---|---|---|
+| *chance* | 0.500 | 0.431 | 0.500 |  |  |  |  |  |
+| *logistic regression (204 bands)* | 0.438 [0.385, 0.493] | 0.424 [0.383, 0.491] | 0.468 [0.402, 0.538] | 0.463 · 0.636 | 0.490 · 0.568 | 0.432 · 0.494 | 0.375 · 0.188 | 0.536 · 0.449 |
+| **small ResNet + ECA, attention pool** | 0.565 [0.543, 0.586] | 0.486 [0.462, 0.530] | 0.564 [0.547, 0.580] | 0.554 · 0.545 | 0.494 · 0.550 | 0.500 · 0.414 | 0.500 · 0.256 | 0.500 · 0.545 |
+| **small ResNet + ECA, mean pool** | 0.559 [0.517, 0.601] | 0.493 [0.463, 0.536] | 0.550 [0.520, 0.581] | 0.502 · 0.667 | 0.542 · 0.582 | 0.500 · 0.509 | 0.500 · 0.256 | 0.500 · 0.596 |
 
 Fold k tests on row Rk of Baco; the next row (R1 after R5) is validation and the other 3 train.
 
-Single seeds (the ensemble above averages their probabilities):
+## Red blotch, Baco (135 + / 113 −)
 
-| model | seeds | mean ± SD |
-|---|---|---|
-| small ResNet + ECA, mean pool | 0.528, 0.534, 0.496 | 0.519 ± 0.021 |
-| small ResNet + ECA, attention pool | 0.478, 0.515, 0.551 | 0.515 ± 0.037 |
+| model | bal. acc. [95% CI] | AUPRC [95% CI] | AUC [95% CI] | Fold 1 (R1): BA · AUPRC | Fold 2 (R2): BA · AUPRC | Fold 3 (R3): BA · AUPRC | Fold 4 (R4): BA · AUPRC | Fold 5 (R5): BA · AUPRC |
+|---|---|---|---|---|---|---|---|---|
+| *chance* | 0.500 | 0.544 | 0.500 |  |  |  |  |  |
+| *logistic regression (204 bands)* | 0.548 [0.489, 0.601] | 0.547 [0.501, 0.613] | 0.526 [0.453, 0.595] | 0.521 · 0.756 | 0.490 · 0.611 | 0.523 · 0.524 | 0.620 · 0.705 | 0.524 · 0.464 |
+| **small ResNet + ECA, attention pool** | 0.489 [0.440, 0.538] | 0.550 [0.512, 0.611] | 0.498 [0.444, 0.556] | 0.481 · 0.686 | 0.485 · 0.645 | 0.472 · 0.558 | 0.500 · 0.707 | 0.381 · 0.449 |
+| **small ResNet + ECA, mean pool** | 0.509 [0.457, 0.559] | 0.562 [0.519, 0.633] | 0.522 [0.463, 0.584] | 0.486 · 0.692 | 0.528 · 0.652 | 0.453 · 0.519 | 0.500 · 0.699 | 0.479 · 0.481 |
 
-Median best epoch: small ResNet + ECA, mean pool 5, small ResNet + ECA, attention pool 4.
+Fold k tests on row Rk of Baco; the next row (R1 after R5) is validation and the other 3 train.

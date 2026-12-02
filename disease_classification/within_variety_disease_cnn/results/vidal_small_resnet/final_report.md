@@ -1,57 +1,34 @@
-# Disease: whole-leaf CNN on Vidal, full spectrum
+# Disease CNN: small ResNet, Vidal, 204 bands
 
-Every model uses SNV and trains on the 3 training rows; the CNN picks its checkpoint on the validation row. Balanced accuracy (0.5 = chance); a leaf counts as positive at P ≥ 0.5; 95% bootstrap interval. CNN = mean probability of 3 seeds. Δ: paired difference to logistic regression. Every metric: `metrics.md`.
+**Training.** AdamW lr 0.001, weight decay 0.01, dropout 0.5 (the plan's setting). Folder `disease_classification/within_variety_disease_cnn/results/vidal_small_resnet`.
 
-## Leafroll (26 + / 224 −)
+**What finished.**
 
-| model | bal. acc. [95% CI] | Δ vs logistic regression [95% CI] | Fold 1 (R1) | Fold 2 (R2) | Fold 3 (R3) | Fold 4 (R4) | Fold 5 (R5) |
-|---|---|---|---|---|---|---|---|
-| logistic regression | 0.557 [0.486, 0.628] | — | 0.535 | 0.489 | 0.468 | 0.589 | 0.406 |
-| small ResNet, mean pool | 0.513 [0.441, 0.589] | -0.043 [-0.121, +0.031] | 0.568 | 0.375 | 0.628 | 0.491 | 0.490 |
-| small ResNet, attention pool | 0.432 [0.377, 0.488] | -0.125 [-0.213, -0.038] | 0.472 | 0.386 | 0.521 | 0.488 | 0.740 |
-| small ResNet, mean ∥ max pool | 0.459 [0.405, 0.522] | -0.097 [-0.188, -0.002] | 0.445 | 0.500 | 0.255 | 0.488 | 0.719 |
+- Leafroll, small ResNet, attention pool: 5 seeds × 5 folds
+- Leafroll, small ResNet, mean pool: 5 seeds × 5 folds
+- Red blotch, small ResNet, attention pool: 5 seeds × 5 folds
+- Red blotch, small ResNet, mean pool: 5 seeds × 5 folds
 
-Fold k tests on row Rk of Vidal; the next row (R1 after R5) is validation and the other 3 train.
+**How to read it.** Each fold tests one held-out field row, never seen in training; the row after it picks the training epoch (validation). A model's score uses the mean probability of the seeds that finished each fold. Balanced accuracy (BA) calls a leaf diseased at P ≥ 0.5 (for variety, its most likely variety); chance is 0.5 (0.25 for variety). AUPRC is the area under the precision-recall curve (average precision); its chance level is the share of diseased leaves, given in the *chance* line. 95% intervals come from 2000 resamples of leaves within each field row × class. *Italic* lines are references on the same leaves; **bold** lines are this folder's models. Every model ranked: [ALL_RUNS.md](../../../../ALL_RUNS.md); the best per task: [RESULTS.md](../../../../RESULTS.md); every other metric: `metrics.md` here.
 
-Single seeds (the ensemble above averages their probabilities):
+## Leafroll, Vidal (26 + / 224 −)
 
-| model | seeds | mean ± SD |
-|---|---|---|
-| small ResNet, mean pool | 0.507, 0.580, 0.526 | 0.538 ± 0.038 |
-| small ResNet, attention pool | 0.458, 0.443, 0.431 | 0.444 ± 0.013 |
-| small ResNet, mean ∥ max pool | 0.393, 0.438, 0.573 | 0.468 ± 0.093 |
-
-Median best epoch: small ResNet, mean pool 14, small ResNet, attention pool 2, small ResNet, mean ∥ max pool 1.
-
-Each change against the same model without it (ECA, CBAM: same backbone and pooling without the module; mean ∥ max: the same backbone's mean pool); paired, on the same resamples:
-
-| model | compared with | Δ bal. acc. [95% CI] |
-|---|---|---|
-| small ResNet, mean ∥ max pool | small ResNet, mean pool | -0.054 [-0.159, +0.056] |
-
-## Red blotch (173 + / 77 −)
-
-| model | bal. acc. [95% CI] | Δ vs logistic regression [95% CI] | Fold 1 (R1) | Fold 2 (R2) | Fold 3 (R3) | Fold 4 (R4) | Fold 5 (R5) |
-|---|---|---|---|---|---|---|---|
-| logistic regression | 0.547 [0.488, 0.606] | — | 0.450 | 0.632 | 0.602 | 0.535 | 0.553 |
-| small ResNet, mean pool | 0.503 [0.450, 0.556] | -0.044 [-0.119, +0.029] | 0.612 | 0.564 | 0.505 | 0.450 | 0.512 |
-| small ResNet, attention pool | 0.509 [0.456, 0.560] | -0.038 [-0.115, +0.037] | 0.695 | 0.540 | 0.505 | 0.484 | 0.481 |
-| small ResNet, mean ∥ max pool | 0.523 [0.466, 0.576] | -0.024 [-0.103, +0.053] | 0.570 | 0.556 | 0.596 | 0.512 | 0.480 |
+| model | bal. acc. [95% CI] | AUPRC [95% CI] | AUC [95% CI] | Fold 1 (R1): BA · AUPRC | Fold 2 (R2): BA · AUPRC | Fold 3 (R3): BA · AUPRC | Fold 4 (R4): BA · AUPRC | Fold 5 (R5): BA · AUPRC |
+|---|---|---|---|---|---|---|---|---|
+| *chance* | 0.500 | 0.104 | 0.500 |  |  |  |  |  |
+| *logistic regression (204 bands)* | 0.457 [0.370, 0.543] | 0.115 [0.079, 0.223] | 0.432 [0.335, 0.543] | 0.412 · 0.120 | 0.530 · 0.272 | 0.255 · 0.054 | 0.589 · 0.279 | 0.458 · 0.046 |
+| **small ResNet, attention pool** | 0.482 [0.412, 0.552] | 0.099 [0.091, 0.126] | 0.461 [0.394, 0.526] | 0.497 · 0.146 | 0.477 · 0.124 | 0.553 · 0.102 | 0.488 · 0.276 | 0.771 · 0.143 |
+| **small ResNet, mean pool** | 0.492 [0.419, 0.569] | 0.106 [0.092, 0.164] | 0.469 [0.399, 0.547] | 0.568 · 0.184 | 0.375 · 0.109 | 0.596 · 0.230 | 0.551 · 0.285 | 0.688 · 0.061 |
 
 Fold k tests on row Rk of Vidal; the next row (R1 after R5) is validation and the other 3 train.
 
-Single seeds (the ensemble above averages their probabilities):
+## Red blotch, Vidal (173 + / 77 −)
 
-| model | seeds | mean ± SD |
-|---|---|---|
-| small ResNet, mean pool | 0.498, 0.565, 0.495 | 0.519 ± 0.040 |
-| small ResNet, attention pool | 0.505, 0.513, 0.526 | 0.514 ± 0.010 |
-| small ResNet, mean ∥ max pool | 0.490, 0.602, 0.552 | 0.548 ± 0.056 |
+| model | bal. acc. [95% CI] | AUPRC [95% CI] | AUC [95% CI] | Fold 1 (R1): BA · AUPRC | Fold 2 (R2): BA · AUPRC | Fold 3 (R3): BA · AUPRC | Fold 4 (R4): BA · AUPRC | Fold 5 (R5): BA · AUPRC |
+|---|---|---|---|---|---|---|---|---|
+| *chance* | 0.500 | 0.692 | 0.500 |  |  |  |  |  |
+| *logistic regression (204 bands)* | 0.538 [0.476, 0.601] | 0.745 [0.702, 0.790] | 0.566 [0.492, 0.636] | 0.581 · 0.869 | 0.616 · 0.825 | 0.589 · 0.855 | 0.494 · 0.704 | 0.506 · 0.761 |
+| **small ResNet, attention pool** | 0.495 [0.445, 0.544] | 0.725 [0.686, 0.767] | 0.529 [0.472, 0.584] | 0.605 · 0.899 | 0.493 · 0.737 | 0.518 · 0.857 | 0.502 · 0.609 | 0.542 · 0.779 |
+| **small ResNet, mean pool** | 0.546 [0.490, 0.600] | 0.752 [0.708, 0.802] | 0.577 [0.517, 0.635] | 0.612 · 0.868 | 0.620 · 0.728 | 0.554 · 0.870 | 0.508 · 0.590 | 0.542 · 0.800 |
 
-Median best epoch: small ResNet, mean pool 8, small ResNet, attention pool 9, small ResNet, mean ∥ max pool 12.
-
-Each change against the same model without it (ECA, CBAM: same backbone and pooling without the module; mean ∥ max: the same backbone's mean pool); paired, on the same resamples:
-
-| model | compared with | Δ bal. acc. [95% CI] |
-|---|---|---|
-| small ResNet, mean ∥ max pool | small ResNet, mean pool | +0.020 [-0.029, +0.068] |
+Fold k tests on row Rk of Vidal; the next row (R1 after R5) is validation and the other 3 train.

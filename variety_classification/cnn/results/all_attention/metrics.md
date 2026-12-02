@@ -1,36 +1,25 @@
-# Variety: whole-leaf CNN, Full spectrum (204 bands): all metrics
+# Variety CNN: CNN, attention pool, 204 bands: every metric
 
-4 varieties; a leaf is called its most likely one; CNN = mean probability of 3 seeds; 95% bootstrap intervals. Sensitivity (= recall): share of positive leaves called positive. Specificity: share of negative leaves called negative. Precision: share of positive calls that are right. F1: harmonic mean of precision and sensitivity. Balanced accuracy: mean of sensitivity and specificity (for variety, mean sensitivity over the 4 varieties). Balanced accuracy alone, with folds and differences to logistic regression: `final_report.md`.
+Same models, leaves and resamples as `final_report.md`. Sensitivity (= recall): share of positive leaves called positive. Specificity: share of negative leaves called negative. Precision: share of positive calls that are right. F1: harmonic mean of precision and sensitivity. A leaf is called positive at P ≥ 0.5.
 
-## Full spectrum (204 bands)
+## Variety (4 classes), all 998 leaves (998 leaves)
 
-| model | bal. acc. [95% CI] | accuracy [95% CI] | macro F1 [95% CI] |
+| model | accuracy [95% CI] |
+|---|---|
+| CNN, attention pool | 0.885 [0.873, 0.897] |
+
+| model | variety | recall | precision |
 |---|---|---|---|
-| logistic regression | 0.874 [0.853, 0.894] | 0.874 [0.853, 0.894] | 0.875 [0.855, 0.894] |
-| CNN, attention pool | 0.895 [0.876, 0.914] | 0.895 [0.877, 0.914] | 0.895 [0.876, 0.913] |
-
-Per variety, against the other three:
-
-| model | variety | sensitivity (recall) | specificity | precision | F1 |
-|---|---|---|---|---|---|
-| logistic regression | Baco | 0.907 | 0.971 | 0.911 | 0.909 |
-| logistic regression | Cab Franc | 0.848 | 0.957 | 0.869 | 0.858 |
-| logistic regression | Chardonnay | 0.944 | 0.992 | 0.975 | 0.959 |
-| logistic regression | Vidal | 0.796 | 0.912 | 0.751 | 0.773 |
-| CNN, attention pool | Baco | 0.931 | 0.995 | 0.983 | 0.957 |
-| CNN, attention pool | Cab Franc | 0.876 | 0.937 | 0.823 | 0.849 |
-| CNN, attention pool | Chardonnay | 0.976 | 0.980 | 0.942 | 0.959 |
-| CNN, attention pool | Vidal | 0.796 | 0.948 | 0.836 | 0.816 |
+| CNN, attention pool | Baco | 0.931 | 0.943 |
+| CNN, attention pool | Cab Franc | 0.808 | 0.860 |
+| CNN, attention pool | Chardonnay | 0.992 | 0.958 |
+| CNN, attention pool | Vidal | 0.808 | 0.780 |
 
 Confusion counts (rows = true variety, columns = predicted):
 
 | model | true \ predicted | Baco | Cab Franc | Chardonnay | Vidal |
 |---|---|---|---|---|---|
-| logistic regression | Baco | 225 | 0 | 2 | 21 |
-| logistic regression | Cab Franc | 0 | 212 | 2 | 36 |
-| logistic regression | Chardonnay | 0 | 5 | 236 | 9 |
-| logistic regression | Vidal | 22 | 27 | 2 | 199 |
-| CNN, attention pool | Baco | 231 | 0 | 13 | 4 |
-| CNN, attention pool | Cab Franc | 0 | 219 | 1 | 30 |
-| CNN, attention pool | Chardonnay | 0 | 1 | 244 | 5 |
-| CNN, attention pool | Vidal | 4 | 46 | 1 | 199 |
+| CNN, attention pool | Baco | 231 | 0 | 9 | 8 |
+| CNN, attention pool | Cab Franc | 0 | 202 | 1 | 47 |
+| CNN, attention pool | Chardonnay | 0 | 0 | 248 | 2 |
+| CNN, attention pool | Vidal | 14 | 33 | 1 | 202 |

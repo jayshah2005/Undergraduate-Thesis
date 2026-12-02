@@ -1,66 +1,31 @@
-# Disease: whole-leaf CNN on Baco + Chardonnay + Vidal, full spectrum
+# Disease CNN: small ResNet, Baco + Chardonnay + Vidal, 204 bands
 
-Every model uses SNV and trains on the 3 training rows; the CNN picks its checkpoint on the validation row. Balanced accuracy (0.5 = chance); a leaf counts as positive at P ≥ 0.5; 95% bootstrap interval. CNN = mean probability of 3 seeds. Δ: paired difference to logistic regression. Pooled over varieties, so recognising a variety can raise it; see the per-variety table. Every metric: `metrics.md`.
+**Training.** AdamW lr 0.001, weight decay 0.01, dropout 0.5 (the plan's setting). Folder `disease_classification/cnn/results/baco_chardonnay_vidal_small_resnet`.
 
-## Leafroll (255 + / 493 −)
+**What finished.**
 
-| model | bal. acc. [95% CI] | Δ vs logistic regression [95% CI] | Fold 1 (R1) | Fold 2 (R2) | Fold 3 (R3) | Fold 4 (R4) | Fold 5 (R5) |
-|---|---|---|---|---|---|---|---|
-| logistic regression | 0.572 [0.540, 0.604] | — | 0.568 | 0.560 | 0.692 | 0.478 | 0.594 |
-| small ResNet, mean pool | 0.585 [0.564, 0.605] | +0.014 [-0.022, +0.049] | 0.572 | 0.643 | 0.548 | 0.540 | 0.634 |
-| small ResNet, attention pool | 0.612 [0.588, 0.636] | +0.040 [+0.002, +0.075] | 0.489 | 0.668 | 0.611 | 0.522 | 0.645 |
+- Red blotch, small ResNet, attention pool: 5 seeds × 5 folds
+- Red blotch, small ResNet, mean pool: 5 seeds × 5 folds
 
-Fold k tests on row Rk of every variety (3 field rows, since each variety has its own rows R1–R5); the next row (R1 after R5) is validation and the other 3 train.
+**How to read it.** Each fold tests one held-out field row, never seen in training; the row after it picks the training epoch (validation). A model's score uses the mean probability of the seeds that finished each fold. Balanced accuracy (BA) calls a leaf diseased at P ≥ 0.5 (for variety, its most likely variety); chance is 0.5 (0.25 for variety). AUPRC is the area under the precision-recall curve (average precision); its chance level is the share of diseased leaves, given in the *chance* line. 95% intervals come from 2000 resamples of leaves within each field row × class. *Italic* lines are references on the same leaves; **bold** lines are this folder's models. Every model ranked: [ALL_RUNS.md](../../../../ALL_RUNS.md); the best per task: [RESULTS.md](../../../../RESULTS.md); every other metric: `metrics.md` here.
 
-Balanced accuracy per variety:
+## Red blotch, pooled, trained without Cab Franc (Baco + Chardonnay + Vidal) (396 + / 352 −)
 
-| model | Baco | Chardonnay | Vidal |
-|---|---|---|---|
-| logistic regression | 0.471 | 0.478 | 0.522 |
-| small ResNet, mean pool | 0.503 | 0.442 | 0.505 |
-| small ResNet, attention pool | 0.518 | 0.520 | 0.502 |
-
-Single seeds (the ensemble above averages their probabilities):
-
-| model | seeds | mean ± SD |
-|---|---|---|
-| small ResNet, mean pool | 0.584, 0.575, 0.559 | 0.573 ± 0.012 |
-| small ResNet, attention pool | 0.617, 0.609, 0.601 | 0.609 ± 0.008 |
-
-Median best epoch: small ResNet, mean pool 17, small ResNet, attention pool 18.
-
-## Red blotch (396 + / 352 −)
-
-| model | bal. acc. [95% CI] | Δ vs logistic regression [95% CI] | Fold 1 (R1) | Fold 2 (R2) | Fold 3 (R3) | Fold 4 (R4) | Fold 5 (R5) |
-|---|---|---|---|---|---|---|---|
-| logistic regression | 0.600 [0.573, 0.626] | — | 0.576 | 0.624 | 0.663 | 0.521 | 0.604 |
-| small ResNet, mean pool | 0.595 [0.571, 0.619] | -0.004 [-0.038, +0.028] | 0.558 | 0.586 | 0.623 | 0.571 | 0.630 |
-| small ResNet, attention pool | 0.594 [0.571, 0.616] | -0.006 [-0.038, +0.025] | 0.522 | 0.626 | 0.599 | 0.578 | 0.650 |
-| small ResNet, mean ∥ max pool | 0.619 [0.598, 0.640] | +0.020 [-0.012, +0.051] | 0.602 | 0.599 | 0.664 | 0.543 | 0.653 |
+| model | bal. acc. [95% CI] | AUPRC [95% CI] | AUC [95% CI] | Fold 1 (R1): BA · AUPRC | Fold 2 (R2): BA · AUPRC | Fold 3 (R3): BA · AUPRC | Fold 4 (R4): BA · AUPRC | Fold 5 (R5): BA · AUPRC |
+|---|---|---|---|---|---|---|---|---|
+| *chance* | 0.500 | 0.529 | 0.500 |  |  |  |  |  |
+| *variety-only rule* | 0.619 [0.619, 0.619] | 0.650 [0.650, 0.650] | 0.650 [0.650, 0.650] | 0.587 · 0.707 | 0.589 · 0.599 | 0.691 · 0.730 | 0.571 · 0.542 | 0.666 · 0.596 |
+| *logistic regression (204 bands)* | 0.580 [0.557, 0.605] | 0.646 [0.618, 0.679] | 0.638 [0.614, 0.662] | 0.582 · 0.764 | 0.572 · 0.682 | 0.662 · 0.689 | 0.501 · 0.574 | 0.609 · 0.581 |
+| **small ResNet, attention pool** | 0.587 [0.564, 0.609] | 0.636 [0.612, 0.662] | 0.641 [0.621, 0.662] | 0.535 · 0.745 | 0.575 · 0.681 | 0.610 · 0.762 | 0.577 · 0.585 | 0.642 · 0.635 |
+| **small ResNet, mean pool** | 0.604 [0.580, 0.626] | 0.657 [0.629, 0.688] | 0.651 [0.628, 0.673] | 0.576 · 0.773 | 0.588 · 0.691 | 0.639 · 0.736 | 0.579 · 0.599 | 0.611 · 0.602 |
 
 Fold k tests on row Rk of every variety (3 field rows, since each variety has its own rows R1–R5); the next row (R1 after R5) is validation and the other 3 train.
 
-Balanced accuracy per variety:
+Per variety, balanced accuracy · AUPRC (pooled scores can come from telling the varieties apart; within one variety the variety-only rule scores exactly chance):
 
 | model | Baco | Chardonnay | Vidal |
 |---|---|---|---|
-| logistic regression | 0.462 | 0.542 | 0.545 |
-| small ResNet, mean pool | 0.481 | 0.545 | 0.553 |
-| small ResNet, attention pool | 0.487 | 0.541 | 0.542 |
-| small ResNet, mean ∥ max pool | 0.514 | 0.557 | 0.564 |
-
-Single seeds (the ensemble above averages their probabilities):
-
-| model | seeds | mean ± SD |
-|---|---|---|
-| small ResNet, mean pool | 0.578, 0.623, 0.572 | 0.591 ± 0.028 |
-| small ResNet, attention pool | 0.591, 0.592, 0.597 | 0.593 ± 0.004 |
-| small ResNet, mean ∥ max pool | 0.576, 0.612, 0.616 | 0.601 ± 0.022 |
-
-Median best epoch: small ResNet, mean pool 10, small ResNet, attention pool 13, small ResNet, mean ∥ max pool 11.
-
-Each change against the same model without it (ECA, CBAM: same backbone and pooling without the module; mean ∥ max: the same backbone's mean pool); paired, on the same resamples:
-
-| model | compared with | Δ bal. acc. [95% CI] |
-|---|---|---|
-| small ResNet, mean ∥ max pool | small ResNet, mean pool | +0.024 [+0.003, +0.047] |
+| *variety-only rule* | 0.500 · 0.565 | 0.500 · 0.343 | 0.500 · 0.701 |
+| *logistic regression* | 0.452 · 0.522 | 0.521 · 0.495 | 0.491 · 0.741 |
+| **small ResNet, attention pool** | 0.469 · 0.515 | 0.540 · 0.466 | 0.539 · 0.735 |
+| **small ResNet, mean pool** | 0.462 · 0.522 | 0.551 · 0.475 | 0.565 · 0.754 |

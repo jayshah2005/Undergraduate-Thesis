@@ -1,41 +1,34 @@
-# Disease: whole-leaf CNN on Vidal, full spectrum
+# Disease CNN: CNN + ECA, Vidal, 204 bands
 
-Every model uses SNV and trains on the 3 training rows; the CNN picks its checkpoint on the validation row. Balanced accuracy (0.5 = chance); a leaf counts as positive at P ≥ 0.5; 95% bootstrap interval. CNN = mean probability of 3 seeds. Δ: paired difference to logistic regression. Every metric: `metrics.md`.
+**Training.** AdamW lr 0.001, weight decay 0.01, dropout 0.5 (the plan's setting). Folder `disease_classification/within_variety_disease_cnn/results/vidal_small_cnn_eca`.
 
-## Leafroll (26 + / 224 −)
+**What finished.**
 
-| model | bal. acc. [95% CI] | Δ vs logistic regression [95% CI] | Fold 1 (R1) | Fold 2 (R2) | Fold 3 (R3) | Fold 4 (R4) | Fold 5 (R5) |
-|---|---|---|---|---|---|---|---|
-| logistic regression | 0.557 [0.486, 0.628] | — | 0.535 | 0.489 | 0.468 | 0.589 | 0.406 |
-| CNN + ECA, mean pool | 0.453 [0.388, 0.518] | -0.103 [-0.196, -0.014] | 0.611 | 0.504 | 0.606 | 0.500 | 0.500 |
-| CNN + ECA, attention pool | 0.517 [0.455, 0.579] | -0.039 [-0.125, +0.038] | 0.718 | 0.527 | 0.500 | 0.500 | 0.760 |
+- Leafroll, CNN + ECA, attention pool: 5 seeds × 5 folds
+- Leafroll, CNN + ECA, mean pool: 5 seeds × 5 folds
+- Red blotch, CNN + ECA, attention pool: 5 seeds × 5 folds
+- Red blotch, CNN + ECA, mean pool: 5 seeds × 5 folds
 
-Fold k tests on row Rk of Vidal; the next row (R1 after R5) is validation and the other 3 train.
+**How to read it.** Each fold tests one held-out field row, never seen in training; the row after it picks the training epoch (validation). A model's score uses the mean probability of the seeds that finished each fold. Balanced accuracy (BA) calls a leaf diseased at P ≥ 0.5 (for variety, its most likely variety); chance is 0.5 (0.25 for variety). AUPRC is the area under the precision-recall curve (average precision); its chance level is the share of diseased leaves, given in the *chance* line. 95% intervals come from 2000 resamples of leaves within each field row × class. *Italic* lines are references on the same leaves; **bold** lines are this folder's models. Every model ranked: [ALL_RUNS.md](../../../../ALL_RUNS.md); the best per task: [RESULTS.md](../../../../RESULTS.md); every other metric: `metrics.md` here.
 
-Single seeds (the ensemble above averages their probabilities):
+## Leafroll, Vidal (26 + / 224 −)
 
-| model | seeds | mean ± SD |
-|---|---|---|
-| CNN + ECA, mean pool | 0.438, 0.463, 0.443 | 0.448 ± 0.014 |
-| CNN + ECA, attention pool | 0.546, 0.425, 0.424 | 0.465 ± 0.070 |
-
-Median best epoch: CNN + ECA, mean pool 11, CNN + ECA, attention pool 7.
-
-## Red blotch (173 + / 77 −)
-
-| model | bal. acc. [95% CI] | Δ vs logistic regression [95% CI] | Fold 1 (R1) | Fold 2 (R2) | Fold 3 (R3) | Fold 4 (R4) | Fold 5 (R5) |
-|---|---|---|---|---|---|---|---|
-| logistic regression | 0.547 [0.488, 0.606] | — | 0.450 | 0.632 | 0.602 | 0.535 | 0.553 |
-| CNN + ECA, mean pool | 0.502 [0.456, 0.547] | -0.046 [-0.118, +0.027] | 0.632 | 0.528 | 0.547 | 0.439 | 0.498 |
-| CNN + ECA, attention pool | 0.510 [0.469, 0.552] | -0.037 [-0.104, +0.032] | 0.684 | 0.500 | 0.469 | 0.498 | 0.571 |
+| model | bal. acc. [95% CI] | AUPRC [95% CI] | AUC [95% CI] | Fold 1 (R1): BA · AUPRC | Fold 2 (R2): BA · AUPRC | Fold 3 (R3): BA · AUPRC | Fold 4 (R4): BA · AUPRC | Fold 5 (R5): BA · AUPRC |
+|---|---|---|---|---|---|---|---|---|
+| *chance* | 0.500 | 0.104 | 0.500 |  |  |  |  |  |
+| *logistic regression (204 bands)* | 0.457 [0.370, 0.543] | 0.115 [0.079, 0.223] | 0.432 [0.335, 0.543] | 0.412 · 0.120 | 0.530 · 0.272 | 0.255 · 0.054 | 0.589 · 0.279 | 0.458 · 0.046 |
+| **CNN + ECA, attention pool** | 0.457 [0.386, 0.536] | 0.089 [0.082, 0.114] | 0.417 [0.356, 0.482] | 0.585 · 0.271 | 0.451 · 0.105 | 0.344 · 0.097 | 0.500 · 0.344 | 0.812 · 0.577 |
+| **CNN + ECA, mean pool** | 0.400 [0.355, 0.452] | 0.099 [0.088, 0.139] | 0.414 [0.363, 0.474] | 0.468 · 0.237 | 0.455 · 0.127 | 0.596 · 0.118 | 0.500 · 0.239 | 0.500 · 0.044 |
 
 Fold k tests on row Rk of Vidal; the next row (R1 after R5) is validation and the other 3 train.
 
-Single seeds (the ensemble above averages their probabilities):
+## Red blotch, Vidal (173 + / 77 −)
 
-| model | seeds | mean ± SD |
-|---|---|---|
-| CNN + ECA, mean pool | 0.474, 0.517, 0.608 | 0.533 ± 0.068 |
-| CNN + ECA, attention pool | 0.517, 0.492, 0.534 | 0.514 ± 0.021 |
+| model | bal. acc. [95% CI] | AUPRC [95% CI] | AUC [95% CI] | Fold 1 (R1): BA · AUPRC | Fold 2 (R2): BA · AUPRC | Fold 3 (R3): BA · AUPRC | Fold 4 (R4): BA · AUPRC | Fold 5 (R5): BA · AUPRC |
+|---|---|---|---|---|---|---|---|---|
+| *chance* | 0.500 | 0.692 | 0.500 |  |  |  |  |  |
+| *logistic regression (204 bands)* | 0.538 [0.476, 0.601] | 0.745 [0.702, 0.790] | 0.566 [0.492, 0.636] | 0.581 · 0.869 | 0.616 · 0.825 | 0.589 · 0.855 | 0.494 · 0.704 | 0.506 · 0.761 |
+| **CNN + ECA, attention pool** | 0.510 [0.466, 0.554] | 0.719 [0.681, 0.770] | 0.535 [0.483, 0.583] | 0.645 · 0.886 | 0.524 · 0.738 | 0.481 · 0.858 | 0.525 · 0.597 | 0.558 · 0.772 |
+| **CNN + ECA, mean pool** | 0.486 [0.443, 0.531] | 0.731 [0.698, 0.777] | 0.559 [0.515, 0.602] | 0.645 · 0.876 | 0.540 · 0.732 | 0.481 · 0.862 | 0.439 · 0.659 | 0.498 · 0.778 |
 
-Median best epoch: CNN + ECA, mean pool 8, CNN + ECA, attention pool 5.
+Fold k tests on row Rk of Vidal; the next row (R1 after R5) is validation and the other 3 train.

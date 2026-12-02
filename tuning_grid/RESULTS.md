@@ -2,7 +2,7 @@
 
 Built by `tuning_grid/score_grid.py` from the saved predictions. The grid and the rule for choosing a setting are in [README.md](README.md), fixed before the runs. This is an extra analysis, not one of the plan's comparisons ([ANALYSIS_PLAN.md](../ANALYSIS_PLAN.md), "Extra").
 
-**How to read it.** Each test row (fold) uses the setting with the lowest validation loss on its own validation row: the mean over 5 seeds of each seed's lowest loss. The test rows choose nothing. A tuned model's prediction for a leaf comes from the setting that leaf's row chose. Scores, intervals and resamples are those of [RESULTS.md](../RESULTS.md), and "plan" is the plan's model (lr 1e-3, weight decay 1e-2, dropout 0.5), the same row as there. A comparison gets ✓ (A better) or ✗ (A worse) only when its paired 95% interval excludes 0 and A beats (or loses to) B in at least 4 of the 5 seeds.
+**How to read it.** Each test row (fold) uses the setting with the lowest validation loss on its own validation row: the mean over 5 seeds of each seed's lowest loss. The test rows choose nothing. A tuned model's prediction for a leaf comes from the setting that leaf's row chose. Scores, intervals and resamples are those of [COMPARISONS.md](../COMPARISONS.md), and "plan" is the plan's model (lr 1e-3, weight decay 1e-2, dropout 0.5), the same row as there. A comparison gets ✓ (A better) or ✗ (A worse) only when its paired 95% interval excludes 0 and A beats (or loses to) B in at least 4 of the 5 seeds.
 
 ## Summary
 
