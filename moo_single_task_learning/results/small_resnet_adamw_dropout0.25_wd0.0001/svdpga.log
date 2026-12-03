@@ -1,0 +1,11 @@
+[2026-12-02 06:48:12] small_resnet_adamw_dropout0.25_wd0.0001 svdpga: 998 leaves, 204 bands, canvas 212, padding check 4.4e-16
+[2026-12-02 06:50:28] svdpga seed 0 fold 0: best epochs variety 2, red_blotch 11, leafroll 10, all 2 of 26, 135 s
+[2026-12-02 06:54:49] svdpga seed 0 fold 1: best epochs variety 35, red_blotch 34, leafroll 14, all 35 of 50, 261 s
+[2026-12-02 06:59:04] svdpga seed 0 fold 2: best epochs variety 34, red_blotch 30, leafroll 1, all 34 of 49, 255 s
+[2026-12-02 07:04:09] svdpga seed 0 fold 3: best epochs variety 26, red_blotch 26, leafroll 44, all 26 of 59, 305 s
+[2026-12-02 07:08:38] svdpga seed 0 fold 4: best epochs variety 1, red_blotch 30, leafroll 37, all 1 of 52, 270 s
+[2026-12-02 11:33:10] small_resnet_adamw_dropout0.25_wd0.0001 svdpga: 998 leaves, 204 bands, canvas 212, padding check 4.4e-16
+[2026-12-02 11:37:41] svdpga seed 1 fold 2: best epochs variety 37, red_blotch 24, leafroll 12, all 37 of 52, 271 s
+[2026-12-02 11:44:38] svdpga seed 2 fold 2: best epochs variety 56, red_blotch 54, leafroll 34, all 71 of 80, 417 s
+[2026-12-02 11:49:08] svdpga seed 3 fold 2: best epochs variety 18, red_blotch 32, leafroll 37, all 18 of 52, 270 s
+[2026-12-02 11:51:45] svdpga seed 4 fold 2: best epochs variety 1, red_blotch 15, leafroll 9, all 15 of 30, 157 s
