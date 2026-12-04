@@ -1,0 +1,6 @@
+[2026-12-03 11:46:55] small_cnn_sgd_lr0.01_wd5e-05 ls: 998 leaves, 204 bands, canvas 212, padding check 4.4e-16, SGD lr 0.01
+[2026-12-03 11:47:42] ls seed 0 fold 0: best epochs variety 17, red_blotch 3, leafroll 37, all 17 of 52, 47 s
+[2026-12-03 11:48:44] ls seed 0 fold 1: best epochs variety 51, red_blotch 3, leafroll 26, all 46 of 66, 62 s
+[2026-12-03 11:49:59] ls seed 0 fold 2: best epochs variety 50, red_blotch 72, leafroll 3, all 53 of 80, 74 s
+[2026-12-03 11:50:44] ls seed 0 fold 3: best epochs variety 26, red_blotch 19, leafroll 33, all 26 of 48, 45 s
+[2026-12-03 11:51:18] ls seed 0 fold 4: best epochs variety 21, red_blotch 13, leafroll 21, all 21 of 36, 34 s

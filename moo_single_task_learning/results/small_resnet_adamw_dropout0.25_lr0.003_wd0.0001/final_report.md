@@ -9,6 +9,9 @@
 - six-head small ResNet, AdamW, MGDA-GN: seed 0 on all 5 folds
 - six-head small ResNet, AdamW, MGDA-LN: seed 0 on folds 1, 3, 4, 5; seeds 0–4 on fold 2
 - six-head small ResNet, AdamW, MGDA-LGN: seed 0 on all 5 folds
+- six-head small ResNet, AdamW, SVD-PGA: seed 0 on all 5 folds
+- six-head small ResNet, AdamW, OSNMF-PGA: seed 0 on all 5 folds
+- six-head small ResNet, AdamW, UPGrad: seed 0 on all 5 folds
 
 **How to read it.** Each fold tests one held-out field row, never seen in training; the row after it picks the training epoch (validation). A model's score uses the mean probability of the seeds that finished each fold. Balanced accuracy (BA) calls a leaf diseased at P ≥ 0.5 (for variety, its most likely variety); chance is 0.5 (0.25 for variety). AUPRC is the area under the precision-recall curve (average precision); its chance level is the share of diseased leaves, given in the *chance* line. 95% intervals come from 2000 resamples of leaves within each field row × class. *Italic* lines are references on the same leaves; **bold** lines are this folder's models. Every model ranked: [ALL_RUNS.md](../../../ALL_RUNS.md); the best per task: [RESULTS.md](../../../RESULTS.md); every other metric: `metrics.md` here.
 
@@ -23,6 +26,9 @@
 | **six-head small ResNet, AdamW, MGDA-GN** | 0.770 [0.754, 0.787] | 0.831 [0.816, 0.846] | 0.930 [0.924, 0.935] | 0.290 · 0.452 | 0.775 · 0.836 | 0.940 · 0.978 | 0.975 · 0.989 | 0.875 · 0.963 |
 | **six-head small ResNet, AdamW, MGDA-LN** | 0.787 [0.769, 0.805] | 0.887 [0.873, 0.901] | 0.952 [0.945, 0.958] | 0.400 · 0.585 | 0.945 · 0.987 | 0.980 · 0.998 | 0.785 · 0.870 | 0.825 · 0.892 |
 | **six-head small ResNet, AdamW, MGDA-LGN** | 0.820 [0.803, 0.835] | 0.902 [0.892, 0.912] | 0.941 [0.936, 0.946] | 0.505 · 0.644 | 0.920 · 0.962 | 0.959 · 0.997 | 0.850 · 0.957 | 0.865 · 0.995 |
+| **six-head small ResNet, AdamW, SVD-PGA** | 0.788 [0.774, 0.802] | 0.919 [0.907, 0.931] | 0.962 [0.956, 0.968] | 0.370 · 0.596 | 0.975 · 0.991 | 0.990 · 1.000 | 0.680 · 0.923 | 0.925 · 0.968 |
+| **six-head small ResNet, AdamW, OSNMF-PGA** | 0.833 [0.818, 0.848] | 0.937 [0.925, 0.948] | 0.966 [0.959, 0.973] | 0.390 · 0.610 | 0.985 · 0.985 | 0.985 · 0.994 | 0.915 · 0.966 | 0.890 · 0.961 |
+| **six-head small ResNet, AdamW, UPGrad** | 0.872 [0.860, 0.883] | 0.959 [0.953, 0.965] | 0.980 [0.977, 0.983] | 0.455 · 0.602 | 0.965 · 0.997 | 0.985 · 0.999 | 0.975 · 0.998 | 0.980 · 1.000 |
 
 Fold k tests on row Rk of every variety (4 field rows, since each variety has its own rows R1–R5); the next row (R1 after R5) is validation and the other 3 train.
 
@@ -38,6 +44,9 @@ Fold k tests on row Rk of every variety (4 field rows, since each variety has it
 | **six-head small ResNet, AdamW, MGDA-GN** | 0.630 [0.621, 0.639] | 0.479 [0.464, 0.499] | 0.648 [0.637, 0.658] | 0.657 · 0.533 | 0.670 · 0.609 | 0.500 · 0.505 | 0.515 · 0.250 | 0.716 · 0.439 |
 | **six-head small ResNet, AdamW, MGDA-LN** | 0.620 [0.606, 0.634] | 0.490 [0.468, 0.521] | 0.665 [0.653, 0.677] | 0.631 · 0.525 | 0.701 · 0.635 | 0.500 · 0.651 | 0.552 · 0.210 | 0.589 · 0.421 |
 | **six-head small ResNet, AdamW, MGDA-LGN** | 0.600 [0.583, 0.617] | 0.472 [0.448, 0.503] | 0.661 [0.644, 0.677] | 0.543 · 0.469 | 0.682 · 0.589 | 0.500 · 0.532 | 0.526 · 0.202 | 0.553 · 0.384 |
+| **six-head small ResNet, AdamW, SVD-PGA** | 0.615 [0.602, 0.628] | 0.517 [0.498, 0.541] | 0.690 [0.677, 0.703] | 0.635 · 0.577 | 0.701 · 0.625 | 0.509 · 0.533 | 0.523 · 0.179 | 0.704 · 0.377 |
+| **six-head small ResNet, AdamW, OSNMF-PGA** | 0.630 [0.611, 0.647] | 0.482 [0.461, 0.512] | 0.674 [0.657, 0.692] | 0.528 · 0.506 | 0.674 · 0.614 | 0.629 · 0.541 | 0.508 · 0.203 | 0.696 · 0.399 |
+| **six-head small ResNet, AdamW, UPGrad** | 0.587 [0.566, 0.607] | 0.474 [0.449, 0.504] | 0.637 [0.616, 0.654] | 0.558 · 0.560 | 0.684 · 0.635 | 0.563 · 0.475 | 0.533 · 0.225 | 0.607 · 0.435 |
 
 Fold k tests on row Rk of every variety (3 field rows, since each variety has its own rows R1–R5); the next row (R1 after R5) is validation and the other 3 train.
 
@@ -52,6 +61,9 @@ Per variety, balanced accuracy · AUPRC (pooled scores can come from telling the
 | **six-head small ResNet, AdamW, MGDA-GN** | 0.614 · 0.509 | 0.431 · 0.544 | 0.488 · 0.128 |
 | **six-head small ResNet, AdamW, MGDA-LN** | 0.589 · 0.521 | 0.458 · 0.521 | 0.509 · 0.115 |
 | **six-head small ResNet, AdamW, MGDA-LGN** | 0.572 · 0.512 | 0.511 · 0.523 | 0.492 · 0.111 |
+| **six-head small ResNet, AdamW, SVD-PGA** | 0.502 · 0.512 | 0.477 · 0.566 | 0.480 · 0.115 |
+| **six-head small ResNet, AdamW, OSNMF-PGA** | 0.578 · 0.485 | 0.467 · 0.534 | 0.501 · 0.114 |
+| **six-head small ResNet, AdamW, UPGrad** | 0.517 · 0.485 | 0.436 · 0.536 | 0.507 · 0.137 |
 
 ## Leafroll, pooled, all 998 leaves, Cab Franc included (extra; six-head models only) (256 + / 742 −)
 
@@ -65,6 +77,9 @@ Per variety, balanced accuracy · AUPRC (pooled scores can come from telling the
 | **six-head small ResNet, AdamW, MGDA-GN** | 0.651 [0.641, 0.660] | 0.387 [0.372, 0.413] | 0.672 [0.660, 0.683] | 0.612 · 0.457 | 0.777 · 0.608 | 0.420 · 0.270 | 0.559 · 0.239 | 0.796 · 0.436 |
 | **six-head small ResNet, AdamW, MGDA-LN** | 0.652 [0.639, 0.664] | 0.446 [0.423, 0.479] | 0.711 [0.699, 0.722] | 0.737 · 0.506 | 0.791 · 0.630 | 0.381 · 0.278 | 0.588 · 0.209 | 0.648 · 0.415 |
 | **six-head small ResNet, AdamW, MGDA-LGN** | 0.616 [0.599, 0.632] | 0.388 [0.367, 0.418] | 0.698 [0.683, 0.714] | 0.523 · 0.399 | 0.767 · 0.576 | 0.450 · 0.354 | 0.539 · 0.199 | 0.627 · 0.384 |
+| **six-head small ResNet, AdamW, SVD-PGA** | 0.668 [0.654, 0.680] | 0.499 [0.480, 0.525] | 0.762 [0.751, 0.771] | 0.699 · 0.567 | 0.728 · 0.606 | 0.509 · 0.529 | 0.600 · 0.178 | 0.791 · 0.377 |
+| **six-head small ResNet, AdamW, OSNMF-PGA** | 0.655 [0.636, 0.673] | 0.430 [0.407, 0.461] | 0.709 [0.692, 0.724] | 0.600 · 0.486 | 0.748 · 0.597 | 0.652 · 0.536 | 0.563 · 0.200 | 0.618 · 0.212 |
+| **six-head small ResNet, AdamW, UPGrad** | 0.662 [0.643, 0.680] | 0.400 [0.379, 0.429] | 0.712 [0.696, 0.728] | 0.701 · 0.554 | 0.688 · 0.424 | 0.573 · 0.400 | 0.627 · 0.219 | 0.719 · 0.435 |
 
 Fold k tests on row Rk of every variety (4 field rows, since each variety has its own rows R1–R5); the next row (R1 after R5) is validation and the other 3 train.
 
@@ -79,6 +94,9 @@ Per variety, balanced accuracy · AUPRC (pooled scores can come from telling the
 | **six-head small ResNet, AdamW, MGDA-GN** | 0.614 · 0.509 | 0.865 · 0.019 | 0.431 · 0.544 | 0.488 · 0.128 |
 | **six-head small ResNet, AdamW, MGDA-LN** | 0.589 · 0.521 | 0.922 · 0.038 | 0.458 · 0.521 | 0.509 · 0.115 |
 | **six-head small ResNet, AdamW, MGDA-LGN** | 0.572 · 0.512 | 0.376 · 0.008 | 0.511 · 0.523 | 0.492 · 0.111 |
+| **six-head small ResNet, AdamW, SVD-PGA** | 0.502 · 0.512 | 0.442 · 0.005 | 0.477 · 0.566 | 0.480 · 0.115 |
+| **six-head small ResNet, AdamW, OSNMF-PGA** | 0.578 · 0.485 | 0.347 · 0.006 | 0.467 · 0.534 | 0.501 · 0.114 |
+| **six-head small ResNet, AdamW, UPGrad** | 0.517 · 0.485 | 0.430 · 0.009 | 0.436 · 0.536 | 0.507 · 0.137 |
 
 ## Red blotch, pooled, all 998 leaves (637 + / 361 −)
 
@@ -92,6 +110,9 @@ Per variety, balanced accuracy · AUPRC (pooled scores can come from telling the
 | **six-head small ResNet, AdamW, MGDA-GN** | 0.672 [0.659, 0.684] | 0.829 [0.819, 0.839] | 0.739 [0.727, 0.750] | 0.621 · 0.788 | 0.692 · 0.851 | 0.682 · 0.898 | 0.652 · 0.769 | 0.684 · 0.839 |
 | **six-head small ResNet, AdamW, MGDA-LN** | 0.682 [0.667, 0.698] | 0.848 [0.841, 0.857] | 0.754 [0.744, 0.764] | 0.632 · 0.847 | 0.672 · 0.859 | 0.770 · 0.910 | 0.667 · 0.795 | 0.667 · 0.854 |
 | **six-head small ResNet, AdamW, MGDA-LGN** | 0.681 [0.667, 0.694] | 0.839 [0.827, 0.850] | 0.748 [0.734, 0.763] | 0.673 · 0.850 | 0.683 · 0.870 | 0.749 · 0.911 | 0.669 · 0.773 | 0.669 · 0.849 |
+| **six-head small ResNet, AdamW, SVD-PGA** | 0.663 [0.647, 0.679] | 0.826 [0.816, 0.837] | 0.730 [0.718, 0.742] | 0.640 · 0.851 | 0.682 · 0.849 | 0.674 · 0.907 | 0.629 · 0.761 | 0.666 · 0.850 |
+| **six-head small ResNet, AdamW, OSNMF-PGA** | 0.600 [0.588, 0.614] | 0.809 [0.801, 0.818] | 0.698 [0.688, 0.709] | 0.405 · 0.762 | 0.638 · 0.860 | 0.678 · 0.874 | 0.592 · 0.764 | 0.686 · 0.849 |
+| **six-head small ResNet, AdamW, UPGrad** | 0.670 [0.654, 0.684] | 0.830 [0.820, 0.842] | 0.734 [0.722, 0.747] | 0.669 · 0.820 | 0.666 · 0.859 | 0.741 · 0.901 | 0.658 · 0.778 | 0.662 · 0.864 |
 
 Fold k tests on row Rk of every variety (4 field rows, since each variety has its own rows R1–R5); the next row (R1 after R5) is validation and the other 3 train.
 
@@ -106,6 +127,9 @@ Per variety, balanced accuracy · AUPRC (pooled scores can come from telling the
 | **six-head small ResNet, AdamW, MGDA-GN** | 0.515 · 0.549 | 0.488 · 0.951 | 0.519 · 0.399 | 0.482 · 0.690 |
 | **six-head small ResNet, AdamW, MGDA-LN** | 0.496 · 0.545 | 0.494 · 0.963 | 0.524 · 0.402 | 0.512 · 0.690 |
 | **six-head small ResNet, AdamW, MGDA-LGN** | 0.482 · 0.528 | 0.584 · 0.965 | 0.511 · 0.438 | 0.514 · 0.725 |
+| **six-head small ResNet, AdamW, SVD-PGA** | 0.532 · 0.547 | 0.516 · 0.944 | 0.490 · 0.316 | 0.471 · 0.708 |
+| **six-head small ResNet, AdamW, OSNMF-PGA** | 0.459 · 0.528 | 0.561 · 0.955 | 0.571 · 0.450 | 0.448 · 0.682 |
+| **six-head small ResNet, AdamW, UPGrad** | 0.480 · 0.541 | 0.582 · 0.952 | 0.472 · 0.311 | 0.506 · 0.705 |
 
 ## Red blotch, pooled, all 998 leaves, scored without Cab Franc (same models as all 998) (396 + / 352 −)
 
@@ -119,6 +143,9 @@ Per variety, balanced accuracy · AUPRC (pooled scores can come from telling the
 | **six-head small ResNet, AdamW, MGDA-GN** | 0.578 [0.563, 0.593] | 0.631 [0.614, 0.653] | 0.634 [0.618, 0.649] | 0.587 · 0.711 | 0.596 · 0.669 | 0.523 · 0.729 | 0.508 · 0.521 | 0.643 · 0.567 |
 | **six-head small ResNet, AdamW, MGDA-LN** | 0.611 [0.592, 0.631] | 0.642 [0.626, 0.663] | 0.644 [0.630, 0.658] | 0.593 · 0.702 | 0.579 · 0.635 | 0.695 · 0.757 | 0.562 · 0.539 | 0.623 · 0.582 |
 | **six-head small ResNet, AdamW, MGDA-LGN** | 0.591 [0.574, 0.607] | 0.640 [0.616, 0.668] | 0.647 [0.628, 0.666] | 0.595 · 0.734 | 0.571 · 0.656 | 0.654 · 0.780 | 0.558 · 0.569 | 0.629 · 0.590 |
+| **six-head small ResNet, AdamW, SVD-PGA** | 0.574 [0.557, 0.590] | 0.629 [0.607, 0.653] | 0.616 [0.600, 0.631] | 0.604 · 0.722 | 0.592 · 0.681 | 0.505 · 0.779 | 0.531 · 0.563 | 0.605 · 0.534 |
+| **six-head small ResNet, AdamW, OSNMF-PGA** | 0.526 [0.511, 0.542] | 0.594 [0.575, 0.615] | 0.589 [0.576, 0.602] | 0.378 · 0.614 | 0.596 · 0.651 | 0.517 · 0.777 | 0.490 · 0.514 | 0.651 · 0.657 |
+| **six-head small ResNet, AdamW, UPGrad** | 0.580 [0.562, 0.597] | 0.632 [0.611, 0.657] | 0.624 [0.608, 0.640] | 0.579 · 0.727 | 0.580 · 0.663 | 0.641 · 0.737 | 0.555 · 0.545 | 0.605 · 0.586 |
 
 Fold k tests on row Rk of every variety (3 field rows, since each variety has its own rows R1–R5); the next row (R1 after R5) is validation and the other 3 train.
 
@@ -133,3 +160,6 @@ Per variety, balanced accuracy · AUPRC (pooled scores can come from telling the
 | **six-head small ResNet, AdamW, MGDA-GN** | 0.515 · 0.549 | 0.519 · 0.399 | 0.482 · 0.690 |
 | **six-head small ResNet, AdamW, MGDA-LN** | 0.496 · 0.545 | 0.524 · 0.402 | 0.512 · 0.690 |
 | **six-head small ResNet, AdamW, MGDA-LGN** | 0.482 · 0.528 | 0.511 · 0.438 | 0.514 · 0.725 |
+| **six-head small ResNet, AdamW, SVD-PGA** | 0.532 · 0.547 | 0.490 · 0.316 | 0.471 · 0.708 |
+| **six-head small ResNet, AdamW, OSNMF-PGA** | 0.459 · 0.528 | 0.571 · 0.450 | 0.448 · 0.682 |
+| **six-head small ResNet, AdamW, UPGrad** | 0.480 · 0.541 | 0.472 · 0.311 | 0.506 · 0.705 |

@@ -1,0 +1,6 @@
+[2026-12-03 02:55:33] small_resnet_adamw_wd0.0001 upgrad: 998 leaves, 204 bands, canvas 212, padding check 4.4e-16
+[2026-12-03 03:00:43] upgrad seed 0 fold 0: best epochs variety 45, red_blotch 45, leafroll 21, all 45 of 60, 310 s
+[2026-12-03 03:04:25] upgrad seed 0 fold 1: best epochs variety 28, red_blotch 16, leafroll 17, all 17 of 43, 222 s
+[2026-12-03 03:11:20] upgrad seed 0 fold 2: best epochs variety 65, red_blotch 63, leafroll 29, all 72 of 80, 415 s
+[2026-12-03 03:16:35] upgrad seed 0 fold 3: best epochs variety 46, red_blotch 19, leafroll 27, all 46 of 61, 315 s
+[2026-12-03 03:23:28] upgrad seed 0 fold 4: best epochs variety 66, red_blotch 36, leafroll 76, all 66 of 80, 413 s
