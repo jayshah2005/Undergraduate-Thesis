@@ -1,0 +1,6 @@
+[2026-12-04 06:52:29] small_cnn_sgd_lr0.003 mgda_ln: 998 leaves, 204 bands, canvas 212, padding check 4.4e-16, SGD lr 0.003
+[2026-12-04 06:53:47] mgda_ln seed 0 fold 0: best epochs variety 3, red_blotch 16, leafroll 12, all 3 of 31, 78 s
+[2026-12-04 06:55:22] mgda_ln seed 0 fold 1: best epochs variety 23, red_blotch 16, leafroll 17, all 23 of 38, 95 s
+[2026-12-04 06:56:32] mgda_ln seed 0 fold 2: best epochs variety 12, red_blotch 5, leafroll 1, all 13 of 28, 70 s
+[2026-12-04 06:59:06] mgda_ln seed 0 fold 3: best epochs variety 35, red_blotch 47, leafroll 30, all 24 of 62, 153 s
+[2026-12-04 07:02:25] mgda_ln seed 0 fold 4: best epochs variety 48, red_blotch 71, leafroll 63, all 60 of 80, 199 s
