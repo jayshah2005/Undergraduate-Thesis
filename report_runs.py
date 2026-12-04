@@ -1,4 +1,4 @@
-"""Build RESULTS.md (the best balanced accuracy and AUPRC per task), ALL_RUNS.md (every model ranked) and every run folder's report."""
+"""Build RESULTS.md (scores per task, models chosen on validation loss), ALL_RUNS.md and every run folder's report."""
 from __future__ import annotations
 
 import json
@@ -18,7 +18,8 @@ from scoring import all_metrics   # the disease folder's yes/no metrics (importe
 
 ROOT = MR.ROOT
 OUT, ALL_OUT = ROOT / "RESULTS.md", ROOT / "ALL_RUNS.md"
-TOP = 10                                         # models per task in each RESULTS.md ranking
+TOP = 10                                         # models per task in RESULTS.md's validation-loss ranking
+TOP_TEST = 5                                     # and in each of its optimistic test-score rankings
 PLAN_ADAMW = (0.001, 0.01, 0.5)                  # lr, weight decay, dropout of the plan's runs
 GRID_NAME = re.compile(r"_(lr|wd|dropout)\d")    # a tuning-grid folder has one of these in its name
 VARIETY_TASK = "Variety (4 classes), all 998 leaves"
@@ -341,24 +342,6 @@ def sub_metric(t: Task, P: np.ndarray, mask: np.ndarray) -> tuple[float, float]:
     return ba.item(), ap.item()
 
 
-def chosen_on_validation(t: Task, fold: np.ndarray) -> tuple[Scored, list[str]] | None:
-    """Each test fold takes the model with the lowest seed-0 validation loss on that fold's own validation row.
-
-    The test rows choose nothing. Candidates are every finished model of the task whose loss is comparable
-    (see :func:`model_tasks`). Returns the combined predictions' score and the model each fold took.
-    """
-    cands = [e for e in t.entries if e.val is not None]
-    if not cands:
-        return None
-    vals = np.array([e.val for e in cands])
-    chosen = np.where(np.isfinite(vals), vals, np.inf).argmin(0)
-    P = np.full_like(cands[0].P, np.nan)
-    for k in MR.FOLDS:
-        P[fold == k] = cands[chosen[k]].P[fold == k]
-    names = [cands[c].model.label for c in chosen]
-    return Scored(None, "chosen on validation", MR.score_model(t.panel, P[None]), P), names
-
-
 # --------------------------------------------------------------------------
 # Per-folder reports
 # --------------------------------------------------------------------------
@@ -539,32 +522,67 @@ def ref_cell(t: Task, key: tuple) -> str:
 
 
 def best(t: Task, metric: str) -> Scored | None:
-    """The finished model with the highest test score."""
+    """The finished model with the highest test score (optimistic: the maximum over many noisy scores)."""
     return max(t.entries, key=lambda e: getattr(e.score, metric), default=None)
 
 
+def mean_val(e: Scored) -> float:
+    """Mean over the 5 folds of seed 0's lowest validation loss; inf when a fold diverged or has no seed-0 file.
+
+    Every model of a task shares the same validation rows, so the means compare. A missing fold counts as
+    worst rather than being skipped, so no model is ranked on four folds against others' five.
+    """
+    v = np.where(np.isfinite(e.val), e.val, np.inf)
+    return float(v.mean())
+
+
+def by_validation(t: Task) -> tuple[list[Scored], list[Scored]]:
+    """A task's models with a comparable validation loss, lowest mean first; then the others (by test BA)."""
+    ranked = sorted((e for e in t.entries if e.val is not None), key=lambda e: (mean_val(e), -e.score.ba))
+    other = sorted((e for e in t.entries if e.val is None), key=lambda e: (-e.score.ba, -e.score.ap))
+    return ranked, other
+
+
+def val_cell(e: Scored) -> str:
+    """Mean validation loss, or why there is none."""
+    if e.val is None:
+        return "not comparable"
+    v = mean_val(e)
+    return f"{v:.4f}" if np.isfinite(v) else "diverged"
+
+
+def rank_rows(es: list[Scored], up: str = "", start: int = 0) -> list[list[str]]:
+    """Ranking rows: place, linked model, seeds, mean validation loss, BA, AUPRC, AUC."""
+    return [[str(start + i + 1), link(e, up), seeds_text(e.model.seeds), val_cell(e), fmt(e.score.ba, e.score.ba_ci),
+             fmt(e.score.ap, e.score.ap_ci), fmt(e.score.auc, e.score.auc_ci)] for i, e in enumerate(es)]
+
+
+RANK_HEAD = ["#", "model · bands · setting", "seeds", "mean val. loss", "bal. acc. [95% CI]", "AUPRC [95% CI]",
+             "AUC [95% CI]"]
+
+
 def ranking(t: Task, metric: str, n: int | None, up: str = "") -> list[str]:
-    """Models of a task sorted by one score (ties broken by the other)."""
+    """Models of a task sorted by one test score (ties broken by the other): the optimistic view."""
     other = "ap" if metric == "ba" else "ba"
     es = sorted(t.entries, key=lambda e: (-getattr(e.score, metric), -getattr(e.score, other)))[:n]
-    rows = [[str(i + 1), link(e, up), seeds_text(e.model.seeds), fmt(e.score.ba, e.score.ba_ci),
-             fmt(e.score.ap, e.score.ap_ci), fmt(e.score.auc, e.score.auc_ci)] for i, e in enumerate(es)]
-    return table(["#", "model · bands · setting", "seeds", "bal. acc. [95% CI]", "AUPRC [95% CI]", "AUC [95% CI]"], rows)
+    return table(RANK_HEAD, rank_rows(es, up))
 
 
-def results_markdown(tasks: list[Task], chosen: dict, n_models: int) -> str:
-    """RESULTS.md: the best score per task, then each task's top models."""
+def results_markdown(tasks: list[Task], n_models: int) -> str:
+    """RESULTS.md: per task, the model with the lowest mean validation loss, then the models ranked by it."""
     rows = []
     for t in tasks:
+        ranked, _ = by_validation(t)
+        top = ranked[0] if ranked and np.isfinite(mean_val(ranked[0])) else None
         bb, ba = best(t, "ba"), best(t, "ap")
-        c = chosen.get(t.title)
         rows.append([f"[{t.title}](#{anchor(t.title)})", f"{t.chance_ba:.3f} · {t.chance_ap:.3f}",
                      ref_cell(t, (MR.RULE, "all")), ref_cell(t, (MR.BASELINE, "all")),
-                     "" if bb is None else f"**{fmt(bb.score.ba, bb.score.ba_ci)}** {link(bb)}",
-                     "" if ba is None else f"**{fmt(ba.score.ap, ba.score.ap_ci)}** {link(ba)}",
-                     "" if c is None else f"{c[0].score.ba:.3f} · {c[0].score.ap:.3f}"])
+                     "" if top is None else f"**{fmt(top.score.ba, top.score.ba_ci)} · "
+                                            f"{fmt(top.score.ap, top.score.ap_ci)}**",
+                     "" if top is None else f"{link(top)} ({seeds_text(top.model.seeds)})",
+                     "" if bb is None else f"{bb.score.ba:.3f} · {ba.score.ap:.3f}"])
     lines = [
-        "# Results: how high can balanced accuracy and AUPRC go?", "",
+        "# Results: balanced accuracy and AUPRC, models chosen on validation loss", "",
         f"Built by `report_runs.py` from the saved predictions of {n_models} trained models (every CNN, single-task "
         "and six-head, every tuning-grid setting, 204 bands and RGB). The planned comparisons, with their ✓/✗ "
         "marks, are on [COMPARISONS.md](COMPARISONS.md); every model ranked is on [ALL_RUNS.md](ALL_RUNS.md); "
@@ -575,31 +593,44 @@ def results_markdown(tasks: list[Task], chosen: dict, n_models: int) -> str:
         "found, chance 0.25). **AUPRC**: area under the precision-recall curve (average precision); chance is the "
         "share of diseased leaves, so it differs per task (given in the table). Brackets: 95% interval from 2000 "
         "resamples of leaves within each field row × class.", "",
-        "**Read the best scores as optimistic.** \"Highest\" is the best test score among hundreds of models, so "
-        "it is partly luck: picking the maximum of many noisy scores overstates how well that model would do on "
-        "new leaves. The honest counterpart is the last column: each test row takes the model with the lowest "
-        "validation loss on its own validation row (the test row chooses nothing), from every model of that task "
-        "whose loss is comparable (variety: the variety CNNs; disease: the single-task CNNs and the six-head "
-        "disease head). The **variety-only rule** guesses a leaf's disease from its variety's disease rate alone; "
-        "a pooled model must beat it to show it sees the disease rather than the variety.", "",
-        "## Best score per task", "",
-        "BA · AUPRC unless marked. Leafroll's planned rows leave out Cab Franc (1 leaf with leafroll in 250). The "
-        "row \"Cab Franc included\" was added on request: only the six-head models predicted Cab Franc leaves (their "
-        "leafroll head never trained on them), and since Cab Franc is almost all negative, recognising it raises "
-        "every score, the rule's too.", "",
+        "**One model per task, chosen on validation loss, never on the test rows.** Each fold trains on three "
+        "rows, stops early on the next row (its validation row), and is scored on the held-out test row. The "
+        "model reported for a task is the one whose seed-0 validation loss, averaged over the 5 folds, is lowest; "
+        "its score is that one model on all 5 test rows. Candidates are every finished model of the task whose "
+        "loss is comparable: variety, the variety CNNs (the six-head variety heads use a different loss, so they "
+        "are listed but never chosen); disease, the single-task CNNs and the six-head disease head (the same "
+        "class-weighted cross-entropy on the same leaves). **Highest test score** is the best of hundreds of "
+        "models on the test rows themselves; it is optimistic, since picking the maximum of many noisy scores "
+        "overstates how a model does on new leaves. The **variety-only rule** guesses a leaf's disease from its "
+        "variety's disease rate alone; a pooled model must beat it to show it sees the disease rather "
+        "than the variety.", "",
+        "## Score per task", "",
+        "BA · AUPRC. Leafroll's planned rows leave out Cab Franc (1 leaf with leafroll in 250). The row \"Cab "
+        "Franc included\" was added on request: only the six-head models predicted Cab Franc leaves, and their "
+        "leafroll validation loss leaves Cab Franc out, so the choice there ignores the Cab Franc leaves it is "
+        "scored on; since Cab Franc is almost all negative, recognising it raises every score, the rule's too. "
+        "The row \"scored without Cab Franc\" uses the same models and validation losses as all 998 leaves, so it "
+        "makes the same choice.", "",
         *table(["task", "chance", "variety-only rule", "logistic regression (204 bands)",
-                "highest BA [95% CI] (model)", "highest AUPRC [95% CI] (model)", "chosen on validation"], rows), "",
-        "Which model each test row chose on validation:", "",
-        *table(["task", *FOLD_NAMES], [[t.title, *chosen[t.title][1]] for t in tasks if t.title in chosen]), "",
+                "lowest validation loss: BA [95% CI] · AUPRC [95% CI]", "model (seeds)",
+                "highest test BA · AUPRC (optimistic)"], rows), "",
     ]
     for t in tasks:
+        ranked, other = by_validation(t)
         lines += [f"## {t.title}", "",
                   f"Chance: BA {t.chance_ba:.3f}, AUPRC {t.chance_ap:.3f}. References: "
                   + "; ".join(f"{r.name}{'' if k[0] == MR.RULE else f' ({MR.BANDS_NAME[k[1]]})'} "
                               f"BA {fmt(r.score.ba, r.score.ba_ci)}, AUPRC {fmt(r.score.ap, r.score.ap_ci)}"
-                              for k, r in t.refs.items()) + ".", "",
-                  f"Top {TOP} by balanced accuracy:", "", *ranking(t, "ba", TOP), "",
-                  f"Top {TOP} by AUPRC:", "", *ranking(t, "ap", TOP), "",
+                              for k, r in t.refs.items()) + ".", ""]
+        lines += [f"Top {TOP} by mean validation loss (seed 0, mean over the 5 folds; lower is better; #1 is the model "
+                  "reported for this task):", "",
+                  *table(RANK_HEAD, rank_rows(ranked[:TOP])), ""]
+        if other:
+            lines += [f"{len(other)} models have no comparable validation loss (six-head variety heads) and are "
+                      "not ranked here; they are on ALL_RUNS.md.", ""]
+        lines += [f"Highest test scores (optimistic, chosen on the test rows), top {TOP_TEST} by balanced "
+                  "accuracy:", "", *ranking(t, "ba", TOP_TEST), "",
+                  f"Top {TOP_TEST} by AUPRC (optimistic):", "", *ranking(t, "ap", TOP_TEST), "",
                   f"All {len(t.entries)} models: [ALL_RUNS.md](ALL_RUNS.md#{anchor(t.title)}).", ""]
     return "\n".join(lines)
 
@@ -611,13 +642,16 @@ def anchor(title: str) -> str:
 
 
 def all_runs_markdown(tasks: list[Task], pending: list[Model]) -> str:
-    """ALL_RUNS.md: every finished model of every task, ranked by balanced accuracy, and what is unfinished."""
-    lines = ["# Every model, ranked", "",
-             "Built by `report_runs.py`; see [RESULTS.md](RESULTS.md) for how to read the scores. Sorted by balanced "
-             "accuracy on the held-out rows; ties broken by AUPRC. Each name links to its run folder's report.", ""]
+    """ALL_RUNS.md: every finished model of every task, ranked by mean validation loss, and what is unfinished."""
+    lines = ["# Every model, ranked by validation loss", "",
+             "Built by `report_runs.py`; see [RESULTS.md](RESULTS.md) for how to read the scores. Sorted by seed 0's "
+             "validation loss, averaged over the 5 folds (lower is better; never the test rows); ties broken by "
+             "balanced accuracy. Models whose loss is not comparable (the six-head variety heads) come last, sorted "
+             "by test balanced accuracy. Each name links to its run folder's report.", ""]
     for t in tasks:
+        ranked, other = by_validation(t)
         lines += [f"## {t.title}", "", f"Chance: BA {t.chance_ba:.3f}, AUPRC {t.chance_ap:.3f}.", "",
-                  *ranking(t, "ba", None), ""]
+                  *table(RANK_HEAD, rank_rows(ranked) + rank_rows(other, start=len(ranked))), ""]
     lines += ["## Not finished", "", f"{len(pending)} models have started but have no prediction yet for some fold "
               "(the GPU queue is running them). Models the queue has not started are not listed; COMPARISONS.md "
               "lists the plan's.", "",
@@ -636,10 +670,8 @@ def main() -> None:
     models = find_models()
     scored = score_all(models, tasks, meta998)
     n_folders = folder_reports(models, scored, meta998)
-    fold998 = MR.disease_lr.fold_of(meta998)
-    chosen = {t.title: c for t in tasks if (c := chosen_on_validation(t, fold998[t.panel.idx])) is not None}
     finished = [m for m in models if len(m.seeds) == 5]
-    OUT.write_text(results_markdown(tasks, chosen, len(finished)))
+    OUT.write_text(results_markdown(tasks, len(finished)))
     ALL_OUT.write_text(all_runs_markdown(tasks, [m for m in models if m.seeds and len(m.seeds) < 5]))
     log.info("[saved] RESULTS.md, ALL_RUNS.md and %d run folders' reports (%d finished models)", n_folders, len(finished))
 
