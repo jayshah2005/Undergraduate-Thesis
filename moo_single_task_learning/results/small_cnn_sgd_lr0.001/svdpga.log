@@ -1,0 +1,6 @@
+[2026-12-04 21:11:03] small_cnn_sgd_lr0.001 svdpga: 998 leaves, 204 bands, canvas 212, padding check 4.4e-16, SGD lr 0.001
+[2026-12-04 21:12:20] svdpga seed 0 fold 0: best epochs variety 7, red_blotch 3, leafroll 17, all 7 of 32, 77 s
+[2026-12-04 21:15:35] svdpga seed 0 fold 1: best epochs variety 75, red_blotch 32, leafroll 79, all 80 of 80, 194 s
+[2026-12-04 21:18:06] svdpga seed 0 fold 2: best epochs variety 47, red_blotch 26, leafroll 23, all 47 of 62, 151 s
+[2026-12-04 21:21:19] svdpga seed 0 fold 3: best epochs variety 60, red_blotch 67, leafroll 44, all 60 of 80, 193 s
+[2026-12-04 21:23:56] svdpga seed 0 fold 4: best epochs variety 50, red_blotch 23, leafroll 44, all 50 of 65, 157 s
