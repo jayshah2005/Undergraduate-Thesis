@@ -3,3 +3,4 @@
 [2026-12-04 23:23:13] svdpga seed 0 fold 1: best epochs variety 25, red_blotch 18, leafroll 27, all 25 of 42, 102 s
 [2026-12-04 23:25:54] svdpga seed 0 fold 2: best epochs variety 44, red_blotch 51, leafroll 2, all 52 of 67, 161 s
 [2026-12-04 23:27:43] svdpga seed 0 fold 3: best epochs variety 9, red_blotch 22, leafroll 29, all 31 of 46, 109 s
+[2026-12-04 23:30:18] svdpga seed 0 fold 4: best epochs variety 45, red_blotch 50, leafroll 36, all 45 of 65, 155 s

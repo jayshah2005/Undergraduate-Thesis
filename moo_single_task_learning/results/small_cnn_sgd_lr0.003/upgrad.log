@@ -1,0 +1,6 @@
+[2026-12-05 17:11:56] small_cnn_sgd_lr0.003 upgrad: 998 leaves, 204 bands, canvas 212, padding check 4.4e-16, SGD lr 0.003
+[2026-12-05 17:13:42] upgrad seed 0 fold 0: best epochs variety 3, red_blotch 27, leafroll 30, all 3 of 45, 106 s
+[2026-12-05 17:16:51] upgrad seed 0 fold 1: best epochs variety 80, red_blotch 12, leafroll 66, all 80 of 80, 189 s
+[2026-12-05 17:20:01] upgrad seed 0 fold 2: best epochs variety 65, red_blotch 61, leafroll 27, all 72 of 80, 190 s
+[2026-12-05 17:22:04] upgrad seed 0 fold 3: best epochs variety 37, red_blotch 9, leafroll 34, all 37 of 52, 123 s
+[2026-12-05 17:25:14] upgrad seed 0 fold 4: best epochs variety 66, red_blotch 36, leafroll 76, all 64 of 80, 190 s

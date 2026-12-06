@@ -1,0 +1,11 @@
+[2026-12-05 09:21:37] small_cnn_sgd_lr0.01_wd0.005 osnmfpga: 998 leaves, 204 bands, canvas 212, padding check 4.4e-16, SGD lr 0.01
+[2026-12-05 09:24:11] osnmfpga seed 0 fold 0: best epochs variety 3, red_blotch 10, leafroll 28, all 3 of 43, 154 s
+[2026-12-05 09:27:15] osnmfpga seed 0 fold 1: best epochs variety 19, red_blotch 6, leafroll 37, all 20 of 52, 184 s
+[2026-12-05 09:31:58] osnmfpga seed 0 fold 2: best epochs variety 74, red_blotch 48, leafroll 2, all 59 of 80, 283 s
+[2026-12-05 09:34:55] osnmfpga seed 0 fold 3: best epochs variety 35, red_blotch 30, leafroll 13, all 35 of 50, 177 s
+[2026-12-05 09:37:24] osnmfpga seed 0 fold 4: best epochs variety 24, red_blotch 27, leafroll 19, all 24 of 42, 149 s
+[2026-12-05 13:59:04] small_cnn_sgd_lr0.01_wd0.005 osnmfpga: 998 leaves, 204 bands, canvas 212, padding check 4.4e-16, SGD lr 0.01
+[2026-12-05 14:02:37] osnmfpga seed 1 fold 0: best epochs variety 1, red_blotch 21, leafroll 45, all 1 of 60, 213 s
+[2026-12-05 14:04:13] osnmfpga seed 2 fold 0: best epochs variety 1, red_blotch 1, leafroll 12, all 1 of 27, 95 s
+[2026-12-05 14:05:48] osnmfpga seed 3 fold 0: best epochs variety 2, red_blotch 12, leafroll 10, all 2 of 27, 95 s
+[2026-12-05 14:09:02] osnmfpga seed 4 fold 0: best epochs variety 1, red_blotch 40, leafroll 13, all 1 of 55, 194 s
