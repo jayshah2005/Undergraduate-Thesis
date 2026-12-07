@@ -4,7 +4,7 @@ from __future__ import annotations
 import json
 import re
 import warnings
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 
 import numpy as np
@@ -18,6 +18,9 @@ from scoring import all_metrics   # the disease folder's yes/no metrics (importe
 
 ROOT = MR.ROOT
 OUT, ALL_OUT = ROOT / "RESULTS.md", ROOT / "ALL_RUNS.md"
+# Each category folder gets its own RESULTS.md and CONFIGURATIONS.md (asked for 2026-12-07), its models only.
+FAMILIES = {"variety": ROOT / "variety_classification", "disease": ROOT / "disease_classification",
+            "moo": ROOT / "moo_single_task_learning"}
 TOP = 10                                         # models per task in RESULTS.md's validation-loss ranking
 TOP_TEST = 5                                     # and in each of its optimistic test-score rankings
 PLAN_ADAMW = (0.001, 0.01, 0.5)                  # lr, weight decay, dropout of the plan's runs
@@ -89,6 +92,7 @@ class Scored:
     score: MR.Score
     P: np.ndarray                    # ensemble on the panel's leaves, (n,) or (n, K)
     val: np.ndarray | None = None    # (5 folds,) seed 0's validation loss, the one selection uses; None if not comparable
+    own_val: np.ndarray | None = None   # the same loss even where it only compares within its own family (MOO variety)
 
 
 def seeds_text(seeds: dict) -> str:
@@ -328,7 +332,8 @@ def score_all(models: list[Model], tasks: list[Task], meta998) -> dict:
             if not np.isfinite(P).all():
                 out[m.path].append((t, "diverged (no prediction for some leaves)"))
                 continue
-            sc = Scored(m, m.name, MR.score_model(t.panel, P[None]), P, val[key] if comparable else None)
+            sc = Scored(m, m.name, MR.score_model(t.panel, P[None]), P, val[key] if comparable else None,
+                        val[key])
             t.entries.append(sc)
             out[m.path].append((t, sc))
     return out
@@ -661,8 +666,163 @@ def all_runs_markdown(tasks: list[Task], pending: list[Model]) -> str:
     return "\n".join(lines)
 
 
+# --------------------------------------------------------------------------
+# Per-category RESULTS.md and CONFIGURATIONS.md
+# --------------------------------------------------------------------------
+FAMILY_TITLE = {"variety": "Variety", "disease": "Disease", "moo": "MOO (six-head models)"}
+FAMILY_WHO = {
+    "variety": "the variety CNNs (CNN and small ResNet, with and without ECA or CBAM, mean or attention pooling)",
+    "disease": "the single-task disease CNNs (pooled and within-variety); the six-head models are on "
+               "[../moo_single_task_learning/RESULTS.md](../moo_single_task_learning/RESULTS.md)",
+    "moo": "the six-head models (one network, four variety heads + red blotch + leafroll, eight ways of combining "
+           "their gradients). Their variety head is chosen among six-head models only, since its loss differs "
+           "from the variety CNNs'"}
+
+
+def family_view(t: Task, kind: str) -> Task:
+    """A task restricted to one category's models, each ranked on its own validation loss.
+
+    Within one category every model of a task has the same loss on the same validation leaves, so the
+    MOO variety heads, not comparable with the variety CNNs, are comparable among themselves.
+    """
+    return replace(t, entries=[replace(e, val=e.own_val) for e in t.entries if e.model.kind == kind])
+
+
+def family_results_markdown(kind: str, tasks: list[Task]) -> str:
+    """<category>/RESULTS.md: per task, the category's model with the lowest mean validation loss, then rankings."""
+    views = [v for t in tasks if (v := family_view(t, kind)).entries]
+    rows = []
+    for v in views:
+        ranked, _ = by_validation(v)
+        top = ranked[0] if ranked and np.isfinite(mean_val(ranked[0])) else None
+        bb, ba = best(v, "ba"), best(v, "ap")
+        rows.append([f"[{v.title}](#{anchor(v.title)})", f"{v.chance_ba:.3f} · {v.chance_ap:.3f}",
+                     ref_cell(v, (MR.RULE, "all")), ref_cell(v, (MR.BASELINE, "all")), ref_cell(v, (MR.BASELINE, "rgb")),
+                     "" if top is None else f"**{fmt(top.score.ba, top.score.ba_ci)} · "
+                                            f"{fmt(top.score.ap, top.score.ap_ci)}**",
+                     "" if top is None else f"{link(top, '../')} ({seeds_text(top.model.seeds)})",
+                     "" if bb is None else f"{bb.score.ba:.3f} · {ba.score.ap:.3f}"])
+    lines = [f"# {FAMILY_TITLE[kind]}: results", "",
+             f"Built by `report_runs.py` (repo root) from {FAMILY_WHO[kind]}. Same scores, intervals and selection "
+             "rule as the repo's [RESULTS.md](../RESULTS.md), which picks among every category; what was trained is "
+             "in [CONFIGURATIONS.md](CONFIGURATIONS.md).", "",
+             "**How to read it.** Every score is on field rows the model never trained on (5 folds, one row each). "
+             "The model reported for a task is the one whose seed-0 validation loss, averaged over the 5 folds, is "
+             "lowest; its score is that one model on all 5 test rows. BA: balanced accuracy at P ≥ 0.5 (chance 0.5; "
+             "variety 0.25). AUPRC: average precision (chance: the share of positive leaves). Brackets: 95% "
+             "interval. **Highest test** is the best of many models on the test rows themselves, so optimistic. The "
+             "variety-only rule guesses disease from the variety's disease rate alone.", "",
+             *table(["task", "chance", "variety-only rule", "logistic regression (204 bands)",
+                     "logistic regression (RGB)", "lowest validation loss: BA [95% CI] · AUPRC [95% CI]",
+                     "model (seeds)", "highest test BA · AUPRC (optimistic)"], rows), ""]
+    for v in views:
+        ranked, _ = by_validation(v)
+        lines += [f"## {v.title}", "", f"Chance: BA {v.chance_ba:.3f}, AUPRC {v.chance_ap:.3f}.", "",
+                  f"Top {TOP} by mean validation loss (#1 is the model reported above):", "",
+                  *table(RANK_HEAD, rank_rows(ranked[:TOP], "../")), "",
+                  f"Highest test scores (optimistic), top {TOP_TEST} by balanced accuracy:", "",
+                  *ranking(v, "ba", TOP_TEST, "../"), "",
+                  f"All {len(v.entries)} models of this category: [ALL_RUNS.md](../ALL_RUNS.md#{anchor(v.title)}).", ""]
+    return "\n".join(lines)
+
+
+SETTINGS_TEXT = [
+    "**Training settings.** *Plan*: AdamW, learning rate 0.001, weight decay 0.01, dropout 0.5. *AdamW grid*: "
+    "learning rate 0.0003 / 0.001 / 0.003 × weight decay 1e-4 / 0.01 / 0.1 × dropout 0.25 / 0.5, the 17 "
+    "combinations other than the plan's. *SGD grid* (six-head models only): momentum 0.9, learning rate 0.001 / "
+    "0.003 / 0.01 / 0.03 / 0.1 × weight decay 5e-5 / 5e-4 / 5e-3 × dropout 0.25 / 0.5, 30 combinations.", "",
+    "**Fixed for every CNN.** Whole leaf on a 212 × 212 canvas, pixels SNV-normalised (RGB: normalised r, g, b per "
+    "pixel); batch 8; up to 80 epochs, early stopping with patience 15 on validation loss; augmentation; 5 folds, "
+    "each holding out one field row, with the next row for validation. Plan models train 5 seeds; a grid setting "
+    "trains seed 0, then seeds 1–4 on the folds where it had the lowest validation loss (tuning_grid/README.md).", ""]
+LEAF_SET = {"all": "all 998", "baco_chardonnay_vidal": "Baco + Chardonnay + Vidal", "Baco": "Baco only",
+            "Chardonnay": "Chardonnay only", "Vidal": "Vidal only"}   # config "variety" -> words
+
+
+def coverage_cell(ms: list[Model], per_setting: int = 1) -> str:
+    """How many settings of a cell finished, and how many are still training ("–" if none started)."""
+    done = len({m.folder for m in ms if len(m.seeds) == 5}) if per_setting == 1 else sum(len(m.seeds) == 5 for m in ms)
+    running = sum(0 < len(m.seeds) < 5 for m in ms)
+    if not ms or (done == 0 and running == 0):
+        return "–"
+    return f"✓ {done}" + (f" (+{running} training)" if running else "")
+
+
+def family_config_markdown(kind: str, models: list[Model]) -> str:
+    """<category>/CONFIGURATIONS.md: which models were trained at which settings, built from the run folders."""
+    ms = [m for m in models if m.kind == kind and m.seeds]
+    title = f"# {FAMILY_TITLE[kind]}: configurations tested"
+    intro = ("Built by `report_runs.py` from the run folders on disk, so it lists what was actually trained. A cell "
+             "gives the number of finished settings (folders), or of models for the six-head grid (settings × methods); "
+             "\"–\" means not trained.")
+    lines = [title, "", intro, "", *SETTINGS_TEXT]
+    if kind in ("variety", "disease"):
+        names = list(dict.fromkeys(m.name for m in sorted(ms, key=lambda m: (not m.plan, m.name))))
+        cols = [("plan", "all"), ("plan", "rgb"), ("grid", "all"), ("grid", "rgb")]
+        head = ["model", "plan, 204 bands", "plan, RGB", "AdamW grid, 204 bands", "AdamW grid, RGB"]
+        if kind == "variety":
+            body = [[n, *(coverage_cell([m for m in ms if m.name == n and m.bands == b and m.plan == (g == "plan")])
+                          for g, b in cols)] for n in names]
+            lines += ["## CNNs", "", "One model per cell and setting, scored on the four varieties.", "",
+                      *table(head, body), ""]
+        else:
+            sets = [s for s in LEAF_SET if any(m.source == s for m in ms)]
+            lines += ["## CNNs", "", "Leafroll and red blotch are trained and scored separately. Each cell gives the "
+                      "number of finished settings and the leaf sets (listed below) they were trained on.", ""]
+            body = []
+            for n in names:
+                row = [n]
+                for g, b in cols:
+                    cells = {s: coverage_cell([m for m in ms if m.name == n and m.bands == b
+                                               and m.plan == (g == "plan") and m.source == s]) for s in sets}
+                    have = {s: c for s, c in cells.items() if c != "–"}
+                    if not have:
+                        row.append("–")
+                    elif len(set(have.values())) == 1:   # the same count wherever trained
+                        missing = [LEAF_SET[s] for s in sets if s not in have]
+                        row.append(f"{next(iter(have.values()))} on all {len(sets)} leaf sets" if not missing else
+                                   f"{next(iter(have.values()))} on {len(have)} leaf sets, not " + " or ".join(missing)
+                                   if len(have) > len(missing) else
+                                   f"{next(iter(have.values()))} on " + ", ".join(LEAF_SET[s] for s in have))
+                    else:
+                        row.append("; ".join(f"{LEAF_SET[s]} {c}" for s, c in have.items()))
+                body.append(row)
+            lines += [*table(head, body), "", "Leaf sets and tasks:", "",
+                      *table(["leaf set", "leafroll", "red blotch"],
+                             [[LEAF_SET[s], *("✓" if any(m.source == s and m.task == k for m in ms) else "–"
+                                              for k in ("leafroll", "red_blotch"))] for s in sets]),
+                      "", "Pooled leafroll trains on Baco + Chardonnay + Vidal only (Cab Franc has 1 leafroll leaf in "
+                      "250), also inside the \"all 998\" folders.", ""]
+        lr = sorted(p.name for p in (FAMILIES[kind] / "logistic_regression" / "results").iterdir() if p.is_dir())
+        lines += ["## Logistic regression", "", "Per-pixel SNV, the leaf's mean spectrum (204 numbers, or 3 on RGB), "
+                  "standardised, L2 logistic regression with balanced class weights; C from 1e-5 to 1e3 chosen by "
+                  "validation log-loss.", "",
+                  *table(["run folder", "bands"], [[f"`{n}`", "RGB" if n.endswith("rgb") else "204 bands"]
+                                                   for n in lr]), ""]
+    else:
+        nets = list(dict.fromkeys(m.name.split(",")[0] for m in ms))
+        cols = [("AdamW", True, "all"), ("AdamW", True, "rgb"), ("AdamW", False, "all"), ("SGD", False, "all")]
+        head = ["network", "plan, 204 bands", "plan, RGB", "AdamW grid, 204 bands", "SGD grid, 204 bands"]
+        body = []
+        for n in nets:
+            row = [n]
+            for opt, plan, b in cols:
+                sel = [m for m in ms if m.name.split(",")[0] == n and f", {opt}," in m.name and m.plan == plan
+                       and m.bands == b]
+                c = coverage_cell(sel, per_setting=0)
+                row.append(c if c == "–" else f"{c} models ({len({m.folder for m in sel})} × {len({m.path.name for m in sel})} "
+                                              "methods)")
+            body.append(row)
+        lines += ["## Six-head models", "", "Attention pooling. Each network is trained with each of the eight methods "
+                  "(LS, MGDA, MGDA-GN, MGDA-LN, MGDA-LGN, SVD-PGA, OSNMF-PGA, UPGrad) at each setting, with AdamW and "
+                  "with SGD. Each model keeps four checkpoints, the epoch with the lowest validation loss on the "
+                  "variety heads, on red blotch, on leafroll, or on all six; each head is scored from its own.", "",
+                  *table(head, body), ""]
+    return "\n".join(lines)
+
+
 def main() -> None:
-    """Score every model -> each run folder's reports, RESULTS.md and ALL_RUNS.md."""
+    """Score every model -> each run folder's reports, RESULTS.md, ALL_RUNS.md and each category's two pages."""
     log = get_logger("report_runs")
     device = get_device()
     meta998 = MR.load_dataset()[0]
@@ -673,7 +833,11 @@ def main() -> None:
     finished = [m for m in models if len(m.seeds) == 5]
     OUT.write_text(results_markdown(tasks, len(finished)))
     ALL_OUT.write_text(all_runs_markdown(tasks, [m for m in models if m.seeds and len(m.seeds) < 5]))
-    log.info("[saved] RESULTS.md, ALL_RUNS.md and %d run folders' reports (%d finished models)", n_folders, len(finished))
+    for kind, folder in FAMILIES.items():
+        (folder / "RESULTS.md").write_text(family_results_markdown(kind, tasks))
+        (folder / "CONFIGURATIONS.md").write_text(family_config_markdown(kind, models))
+    log.info("[saved] RESULTS.md, ALL_RUNS.md, 3 category RESULTS.md + CONFIGURATIONS.md and %d run folders' reports "
+             "(%d finished models)", n_folders, len(finished))
 
 
 if __name__ == "__main__":
