@@ -6,6 +6,9 @@ Same models, leaves and resamples as `final_report.md`. Sensitivity (= recall): 
 
 | model | accuracy [95% CI] |
 |---|---|
+| six-head small ResNet, SGD, LS | 0.443 [0.426, 0.460] |
+| six-head small ResNet, SGD, MGDA | 0.852 [0.835, 0.869] |
+| six-head small ResNet, SGD, MGDA-LN | 0.789 [0.768, 0.808] |
 | six-head small ResNet, SGD, MGDA-LGN | 0.797 [0.780, 0.814] |
 | six-head small ResNet, SGD, SVD-PGA | 0.777 [0.759, 0.795] |
 | six-head small ResNet, SGD, OSNMF-PGA | 0.773 [0.755, 0.790] |
@@ -13,6 +16,18 @@ Same models, leaves and resamples as `final_report.md`. Sensitivity (= recall): 
 
 | model | variety | recall | precision |
 |---|---|---|---|
+| six-head small ResNet, SGD, LS | Baco | 0.270 | 0.985 |
+| six-head small ResNet, SGD, LS | Cab Franc | 0.452 | 0.850 |
+| six-head small ResNet, SGD, LS | Chardonnay | 0.784 | 0.356 |
+| six-head small ResNet, SGD, LS | Vidal | 0.264 | 0.267 |
+| six-head small ResNet, SGD, MGDA | Baco | 0.996 | 0.911 |
+| six-head small ResNet, SGD, MGDA | Cab Franc | 0.676 | 0.918 |
+| six-head small ResNet, SGD, MGDA | Chardonnay | 0.968 | 0.883 |
+| six-head small ResNet, SGD, MGDA | Vidal | 0.768 | 0.714 |
+| six-head small ResNet, SGD, MGDA-LN | Baco | 0.931 | 0.856 |
+| six-head small ResNet, SGD, MGDA-LN | Cab Franc | 0.612 | 0.789 |
+| six-head small ResNet, SGD, MGDA-LN | Chardonnay | 0.876 | 0.890 |
+| six-head small ResNet, SGD, MGDA-LN | Vidal | 0.736 | 0.639 |
 | six-head small ResNet, SGD, MGDA-LGN | Baco | 0.972 | 0.846 |
 | six-head small ResNet, SGD, MGDA-LGN | Cab Franc | 0.564 | 0.892 |
 | six-head small ResNet, SGD, MGDA-LGN | Chardonnay | 0.968 | 0.837 |
@@ -34,6 +49,18 @@ Confusion counts (rows = true variety, columns = predicted):
 
 | model | true \ predicted | Baco | Cab Franc | Chardonnay | Vidal |
 |---|---|---|---|---|---|
+| six-head small ResNet, SGD, LS | Baco | 67 | 5 | 59 | 117 |
+| six-head small ResNet, SGD, LS | Cab Franc | 1 | 113 | 121 | 15 |
+| six-head small ResNet, SGD, LS | Chardonnay | 0 | 5 | 196 | 49 |
+| six-head small ResNet, SGD, LS | Vidal | 0 | 10 | 174 | 66 |
+| six-head small ResNet, SGD, MGDA | Baco | 247 | 0 | 0 | 1 |
+| six-head small ResNet, SGD, MGDA | Cab Franc | 0 | 169 | 11 | 70 |
+| six-head small ResNet, SGD, MGDA | Chardonnay | 0 | 2 | 242 | 6 |
+| six-head small ResNet, SGD, MGDA | Vidal | 24 | 13 | 21 | 192 |
+| six-head small ResNet, SGD, MGDA-LN | Baco | 231 | 0 | 2 | 15 |
+| six-head small ResNet, SGD, MGDA-LN | Cab Franc | 3 | 153 | 20 | 74 |
+| six-head small ResNet, SGD, MGDA-LN | Chardonnay | 2 | 14 | 219 | 15 |
+| six-head small ResNet, SGD, MGDA-LN | Vidal | 34 | 27 | 5 | 184 |
 | six-head small ResNet, SGD, MGDA-LGN | Baco | 241 | 0 | 5 | 2 |
 | six-head small ResNet, SGD, MGDA-LGN | Cab Franc | 0 | 141 | 24 | 85 |
 | six-head small ResNet, SGD, MGDA-LGN | Chardonnay | 0 | 0 | 242 | 8 |
@@ -55,6 +82,9 @@ Confusion counts (rows = true variety, columns = predicted):
 
 | model | accuracy [95% CI] | sensitivity [95% CI] | specificity [95% CI] | precision [95% CI] | F1 [95% CI] |
 |---|---|---|---|---|---|
+| six-head small ResNet, SGD, LS | 0.559 [0.551, 0.567] | 0.541 [0.529, 0.549] | 0.568 [0.556, 0.580] | 0.393 [0.385, 0.401] | 0.455 [0.447, 0.463] |
+| six-head small ResNet, SGD, MGDA | 0.560 [0.543, 0.576] | 0.576 [0.545, 0.604] | 0.552 [0.531, 0.572] | 0.399 [0.383, 0.416] | 0.472 [0.451, 0.492] |
+| six-head small ResNet, SGD, MGDA-LN | 0.559 [0.545, 0.572] | 0.588 [0.569, 0.608] | 0.544 [0.527, 0.562] | 0.400 [0.388, 0.412] | 0.476 [0.462, 0.490] |
 | six-head small ResNet, SGD, MGDA-LGN | 0.628 [0.611, 0.646] | 0.576 [0.545, 0.608] | 0.655 [0.633, 0.677] | 0.464 [0.443, 0.484] | 0.514 [0.491, 0.536] |
 | six-head small ResNet, SGD, SVD-PGA | 0.580 [0.568, 0.592] | 0.651 [0.631, 0.671] | 0.544 [0.527, 0.560] | 0.425 [0.413, 0.436] | 0.514 [0.500, 0.527] |
 | six-head small ResNet, SGD, OSNMF-PGA | 0.567 [0.551, 0.584] | 0.698 [0.671, 0.725] | 0.499 [0.477, 0.521] | 0.419 [0.405, 0.434] | 0.524 [0.507, 0.541] |
@@ -64,6 +94,9 @@ Confusion counts (P ≥ 0.5 called positive):
 
 | model | true +, called + | true +, called − | true −, called + | true −, called − |
 |---|---|---|---|---|
+| six-head small ResNet, SGD, LS | 138 | 117 | 213 | 280 |
+| six-head small ResNet, SGD, MGDA | 147 | 108 | 221 | 272 |
+| six-head small ResNet, SGD, MGDA-LN | 150 | 105 | 225 | 268 |
 | six-head small ResNet, SGD, MGDA-LGN | 147 | 108 | 170 | 323 |
 | six-head small ResNet, SGD, SVD-PGA | 166 | 89 | 225 | 268 |
 | six-head small ResNet, SGD, OSNMF-PGA | 178 | 77 | 247 | 246 |
@@ -73,6 +106,9 @@ Confusion counts (P ≥ 0.5 called positive):
 
 | model | accuracy [95% CI] | sensitivity [95% CI] | specificity [95% CI] | precision [95% CI] | F1 [95% CI] |
 |---|---|---|---|---|---|
+| six-head small ResNet, SGD, LS | 0.525 [0.511, 0.538] | 0.539 [0.527, 0.551] | 0.520 [0.503, 0.538] | 0.279 [0.271, 0.288] | 0.368 [0.359, 0.377] |
+| six-head small ResNet, SGD, MGDA | 0.562 [0.546, 0.578] | 0.574 [0.543, 0.605] | 0.558 [0.539, 0.577] | 0.309 [0.295, 0.324] | 0.402 [0.383, 0.421] |
+| six-head small ResNet, SGD, MGDA-LN | 0.611 [0.595, 0.626] | 0.586 [0.566, 0.605] | 0.620 [0.600, 0.639] | 0.347 [0.333, 0.361] | 0.436 [0.420, 0.451] |
 | six-head small ResNet, SGD, MGDA-LGN | 0.640 [0.623, 0.656] | 0.574 [0.543, 0.602] | 0.663 [0.643, 0.683] | 0.370 [0.351, 0.388] | 0.450 [0.427, 0.470] |
 | six-head small ResNet, SGD, SVD-PGA | 0.616 [0.602, 0.629] | 0.648 [0.629, 0.668] | 0.605 [0.588, 0.621] | 0.362 [0.350, 0.374] | 0.464 [0.451, 0.478] |
 | six-head small ResNet, SGD, OSNMF-PGA | 0.634 [0.618, 0.650] | 0.695 [0.668, 0.723] | 0.613 [0.593, 0.633] | 0.383 [0.368, 0.398] | 0.494 [0.476, 0.512] |
@@ -82,6 +118,9 @@ Confusion counts (P ≥ 0.5 called positive):
 
 | model | true +, called + | true +, called − | true −, called + | true −, called − |
 |---|---|---|---|---|
+| six-head small ResNet, SGD, LS | 138 | 118 | 356 | 386 |
+| six-head small ResNet, SGD, MGDA | 147 | 109 | 328 | 414 |
+| six-head small ResNet, SGD, MGDA-LN | 150 | 106 | 282 | 460 |
 | six-head small ResNet, SGD, MGDA-LGN | 147 | 109 | 250 | 492 |
 | six-head small ResNet, SGD, SVD-PGA | 166 | 90 | 293 | 449 |
 | six-head small ResNet, SGD, OSNMF-PGA | 178 | 78 | 287 | 455 |
@@ -91,6 +130,9 @@ Confusion counts (P ≥ 0.5 called positive):
 
 | model | accuracy [95% CI] | sensitivity [95% CI] | specificity [95% CI] | precision [95% CI] | F1 [95% CI] |
 |---|---|---|---|---|---|
+| six-head small ResNet, SGD, LS | 0.616 [0.605, 0.627] | 0.721 [0.706, 0.735] | 0.432 [0.413, 0.452] | 0.691 [0.683, 0.699] | 0.706 [0.696, 0.715] |
+| six-head small ResNet, SGD, MGDA | 0.683 [0.667, 0.699] | 0.677 [0.655, 0.695] | 0.695 [0.670, 0.720] | 0.797 [0.783, 0.811] | 0.732 [0.716, 0.746] |
+| six-head small ResNet, SGD, MGDA-LN | 0.648 [0.631, 0.664] | 0.733 [0.711, 0.754] | 0.499 [0.471, 0.526] | 0.721 [0.709, 0.732] | 0.727 [0.712, 0.741] |
 | six-head small ResNet, SGD, MGDA-LGN | 0.664 [0.650, 0.678] | 0.692 [0.677, 0.708] | 0.615 [0.587, 0.640] | 0.760 [0.747, 0.773] | 0.725 [0.713, 0.736] |
 | six-head small ResNet, SGD, SVD-PGA | 0.626 [0.610, 0.642] | 0.538 [0.518, 0.559] | 0.781 [0.753, 0.812] | 0.813 [0.793, 0.834] | 0.648 [0.630, 0.665] |
 | six-head small ResNet, SGD, OSNMF-PGA | 0.685 [0.671, 0.699] | 0.705 [0.689, 0.719] | 0.651 [0.623, 0.679] | 0.781 [0.767, 0.795] | 0.741 [0.729, 0.753] |
@@ -100,6 +142,9 @@ Confusion counts (P ≥ 0.5 called positive):
 
 | model | true +, called + | true +, called − | true −, called + | true −, called − |
 |---|---|---|---|---|
+| six-head small ResNet, SGD, LS | 459 | 178 | 205 | 156 |
+| six-head small ResNet, SGD, MGDA | 431 | 206 | 110 | 251 |
+| six-head small ResNet, SGD, MGDA-LN | 467 | 170 | 181 | 180 |
 | six-head small ResNet, SGD, MGDA-LGN | 441 | 196 | 139 | 222 |
 | six-head small ResNet, SGD, SVD-PGA | 343 | 294 | 79 | 282 |
 | six-head small ResNet, SGD, OSNMF-PGA | 449 | 188 | 126 | 235 |
@@ -109,6 +154,9 @@ Confusion counts (P ≥ 0.5 called positive):
 
 | model | accuracy [95% CI] | sensitivity [95% CI] | specificity [95% CI] | precision [95% CI] | F1 [95% CI] |
 |---|---|---|---|---|---|
+| six-head small ResNet, SGD, LS | 0.524 [0.513, 0.535] | 0.598 [0.586, 0.609] | 0.440 [0.420, 0.460] | 0.546 [0.536, 0.556] | 0.571 [0.561, 0.579] |
+| six-head small ResNet, SGD, MGDA | 0.618 [0.600, 0.635] | 0.538 [0.513, 0.563] | 0.707 [0.685, 0.730] | 0.674 [0.654, 0.695] | 0.598 [0.577, 0.620] |
+| six-head small ResNet, SGD, MGDA-LN | 0.576 [0.557, 0.595] | 0.639 [0.614, 0.664] | 0.506 [0.480, 0.531] | 0.593 [0.576, 0.609] | 0.615 [0.596, 0.633] |
 | six-head small ResNet, SGD, MGDA-LGN | 0.574 [0.557, 0.590] | 0.525 [0.505, 0.545] | 0.628 [0.602, 0.653] | 0.614 [0.595, 0.633] | 0.566 [0.549, 0.583] |
 | six-head small ResNet, SGD, SVD-PGA | 0.520 [0.499, 0.541] | 0.270 [0.242, 0.303] | 0.801 [0.770, 0.832] | 0.605 [0.560, 0.648] | 0.373 [0.339, 0.410] |
 | six-head small ResNet, SGD, OSNMF-PGA | 0.592 [0.572, 0.611] | 0.525 [0.500, 0.551] | 0.668 [0.639, 0.699] | 0.640 [0.617, 0.664] | 0.577 [0.555, 0.598] |
@@ -118,6 +166,9 @@ Confusion counts (P ≥ 0.5 called positive):
 
 | model | true +, called + | true +, called − | true −, called + | true −, called − |
 |---|---|---|---|---|
+| six-head small ResNet, SGD, LS | 237 | 159 | 197 | 155 |
+| six-head small ResNet, SGD, MGDA | 213 | 183 | 103 | 249 |
+| six-head small ResNet, SGD, MGDA-LN | 253 | 143 | 174 | 178 |
 | six-head small ResNet, SGD, MGDA-LGN | 208 | 188 | 131 | 221 |
 | six-head small ResNet, SGD, SVD-PGA | 107 | 289 | 70 | 282 |
 | six-head small ResNet, SGD, OSNMF-PGA | 208 | 188 | 117 | 235 |

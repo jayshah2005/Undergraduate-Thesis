@@ -1,0 +1,11 @@
+[2026-12-06 02:13:57] small_resnet_sgd_dropout0.25_lr0.03 ls: 998 leaves, 204 bands, canvas 212, padding check 4.4e-16, SGD lr 0.03
+[2026-12-06 02:15:47] ls seed 0 fold 0: best epochs variety 13, red_blotch 10, leafroll 52, all 13 of 67, 111 s
+[2026-12-06 02:17:38] ls seed 0 fold 1: best epochs variety 52, red_blotch 32, leafroll 36, all 26 of 67, 111 s
+[2026-12-06 02:19:01] ls seed 0 fold 2: best epochs variety 35, red_blotch 11, leafroll 1, all 35 of 50, 83 s
+[2026-12-06 02:21:13] ls seed 0 fold 3: best epochs variety 70, red_blotch 52, leafroll 62, all 70 of 80, 132 s
+[2026-12-06 02:23:17] ls seed 0 fold 4: best epochs variety 29, red_blotch 60, leafroll 38, all 20 of 75, 124 s
+[2026-12-06 04:43:42] small_resnet_sgd_dropout0.25_lr0.03 ls: 998 leaves, 204 bands, canvas 212, padding check 4.4e-16, SGD lr 0.03
+[2026-12-06 04:45:52] ls seed 1 fold 4: best epochs variety 74, red_blotch 41, leafroll 60, all 74 of 80, 130 s
+[2026-12-06 04:46:58] ls seed 2 fold 4: best epochs variety 25, red_blotch 23, leafroll 22, all 25 of 40, 66 s
+[2026-12-06 04:48:03] ls seed 3 fold 4: best epochs variety 25, red_blotch 5, leafroll 16, all 21 of 40, 66 s
+[2026-12-06 04:49:37] ls seed 4 fold 4: best epochs variety 38, red_blotch 16, leafroll 26, all 43 of 58, 94 s
