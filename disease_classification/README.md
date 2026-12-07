@@ -2,6 +2,8 @@
 
 Detecting leafroll and red blotch on held-out field rows, one variety at a time or with varieties pooled.
 
+**Results and configurations:** [RESULTS.md](RESULTS.md) gives, per task, this folder's model with the lowest validation loss and its test score, then the models ranked; [CONFIGURATIONS.md](CONFIGURATIONS.md) lists every model and setting trained. Both are rebuilt by `report_runs.py` at the repo root.
+
 | path | what it is |
 |---|---|
 | [`logistic_regression/`](logistic_regression/) | logistic regression on the leaf's mean spectrum (the baseline), plus the leaves, labels, row folds and scoring every model uses |

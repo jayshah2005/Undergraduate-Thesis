@@ -4,6 +4,8 @@ Being rebuilt (2026-11-25): the six-head runs move onto the shared small CNN and
 AdamW and SGD, 204 bands and RGB, 5 seeds × 5 row folds. The earlier runs (the original network below, and the small
 ResNet without max pooling) were removed; they are in git history at `0538fdd`, with their outcome in `../TESTED.md`.
 
+**Results and configurations:** [RESULTS.md](RESULTS.md) gives, per task, this folder's model with the lowest validation loss and its test score, then the models ranked; [CONFIGURATIONS.md](CONFIGURATIONS.md) lists every model and setting trained. Both are rebuilt by `report_runs.py` at the repo root.
+
 | file | what it is |
 |---|---|
 | `run_moo.py` | trains one network × optimizer × bands × method, 5 folds × 5 seeds (resumable), into `results/<network>_<optimizer>[_rgb]/<method>/`; `--select-lr` chooses SGD's learning rate on the validation rows |
