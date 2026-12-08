@@ -569,11 +569,10 @@ def ap_chance(panel: Panel) -> str:
     """
     y = panel.y.double()
     if panel.n_classes == 2:
-        share = f"the share of diseased leaves, {y.mean().item():.3f}"
+        share = f"{y.mean().item():.3f} (share of diseased leaves)"
     else:
-        share = f"the mean class share, {1 / panel.n_classes:.3f}"
-    return (f"AUPRC (average precision, added 2026-12-01; descriptive, never marked): chance is {share}; "
-            "AUC's chance is 0.5.")
+        share = f"{1 / panel.n_classes:.3f} (mean class share)"
+    return f"AUPRC chance: {share}."
 
 
 def diff_cells(d: Diff) -> list[str]:
@@ -684,20 +683,7 @@ def to_markdown(r: dict) -> str:
     disease, moo = r["disease"], r["moo"]
     lines = [
         "# Planned comparisons", "",
-        "Built by `make_results.py` from the saved predictions; the plan, fixed before the runs, is "
-        "[ANALYSIS_PLAN.md](ANALYSIS_PLAN.md). Every method's score per task: [RESULTS.md](RESULTS.md) (one fixed "
-        "setting) and [RESULTS_TUNED.md](RESULTS_TUNED.md) (tuned per fold).", "",
-        "**How to read it.** Each score is the seed ensemble (the mean probability of 5 seeds; logistic "
-        "regression and the variety-only rule are one fit) on the held-out rows, with a 95% interval from 2000 "
-        "resamples of leaves within each row × class (× variety when pooled). Balanced accuracy: chance 0.5 for a "
-        "disease, 0.25 for variety. AUC: chance 0.5. AUPRC (average precision, added 2026-12-01): chance is the "
-        "share of positive leaves, given under each table; it is shown with its interval but never marked. "
-        "Each comparison A − B is paired (the same resamples for both "
-        "models). It gets ✓ (A better) or ✗ (A worse) only when its 95% interval excludes 0 **and** A beats "
-        "(or loses to) B in at least 4 of the 5 seeds trained separately (seed s against seed s; a CNN seed "
-        "against the one logistic-regression fit). Two single fits (logistic regression 204 bands − RGB) have "
-        "only the interval and the sign. Unmarked rows are ties within the noise.", "",
-        *pending(r),
+*pending(r),
         "## Contents", "",
         "1. [Summary of the marks](#summary-of-the-marks)",
         "2. [Variety](#variety)",
@@ -714,35 +700,17 @@ def to_markdown(r: dict) -> str:
         "MOO:", "", *marked(moo), "",
         "## Variety", "", *block_section(r["variety"], "###"),
         "## Disease", "",
-        "Leafroll leaves out Cab Franc everywhere (1 of its 250 leaves has leafroll). Red blotch on all 998 is "
-        "also scored without Cab Franc's leaves (241 of its 250 leaves have red blotch), with the same models. "
-        "The **variety-only rule** predicts from the leaf's variety alone (each variety's disease rate on the "
-        "training rows); a pooled model has to beat it to show more than the varieties' different disease rates. "
-        "Its interval has zero width: it gives every leaf of one variety in one test row the same P, and the "
-        "resamples keep the number of positive and negative leaves in each variety × row, so every resample "
-        "gives it the same score.",
-        "",
     ]
     for task in TASK_NAME:
-        lines += [f"### {TASK_NAME[task]} overview", "",
-                  "Balanced accuracy · AUC of every model in every setting; intervals and comparisons in the "
-                  "sections below.", ""]
+        lines += [f"### {TASK_NAME[task]} overview", "", "BA · AUC", ""]
         for b in BANDS:
             lines += [f"{BANDS_NAME[b]}:", "", *overview(disease, task, b), ""]
     for bl in disease:
         lines += block_section(bl, "###")
-    lines += ["## MOO (six heads)", "",
-              "One network with six outputs (4 varieties, red blotch, leafroll; Cab Franc masked for leafroll), "
-              "small CNN or small ResNet with attention pooling, AdamW or SGD, 8 ways to combine the six "
-              "gradients. Each task is scored at its own best validation epoch; the single-task CNNs, logistic "
-              "regression and the variety-only rule are the same rows as above, on the same resamples.", "",
-              "SGD learning rate chosen per method on 204 bands (seed 0, every fold, lowest mean validation "
-              "loss of the six heads); RGB reuses it:", "", *sgd_table(r["sgd"]), ""]
+    lines += ["## MOO (six heads)", "", "**SGD learning rate per method**", "", *sgd_table(r["sgd"]), ""]
     for bl in moo:
         lines += block_section(bl, "###")
-    lines += ["### One checkpoint for all six heads", "",
-              "Balanced accuracy · AUC when one epoch (the lowest summed validation loss of all six heads) "
-              "serves every task. No comparisons; shown beside the per-task checkpoints above.", ""]
+    lines += ["### One checkpoint for all six heads (BA · AUC)", ""]
     for b in BANDS:
         lines += [f"{BANDS_NAME[b]}:", "", *one_checkpoint_table(r, b), ""]
     return "\n".join(lines)

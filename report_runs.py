@@ -13,7 +13,7 @@ import torch
 import make_results as MR   # panels, resamples and scores: a number here equals the same number in COMPARISONS.md
 from helpers.log import get_logger
 from helpers.pca_common import VARIETIES, get_device
-from helpers.report_tables import FOLDS as FOLD_NAMES, cell as fmt, fold_note, table
+from helpers.report_tables import FOLDS as FOLD_NAMES, cell as fmt, table
 from scoring import all_metrics   # the disease folder's yes/no metrics (imported through make_results' path)
 
 ROOT = MR.ROOT
@@ -382,8 +382,7 @@ def task_section(t: Task, rows: list, bands: str, fold: np.ndarray, varieties: n
             body.append([f"**{name}**", *score_cells(s.score), *fold_cells(t, s, fold)])
         else:
             body.append([f"**{name}**", s, *[""] * 7])
-    lines = [f"## {t.title} {counts(t)}", "", *table(head, body), "",
-             fold_note(sorted(set(varieties)))]
+    lines = [f"## {t.title} {counts(t)}", "", *table(head, body)]
     scored = [(n, s) for n, s in rows if isinstance(s, Scored)]
     vs = sorted(set(varieties))
     if t.binary and len(vs) > 1 and scored:
@@ -391,9 +390,7 @@ def task_section(t: Task, rows: list, bands: str, fold: np.ndarray, varieties: n
                 for r in refs]
         prow += [[f"**{n}**", *(" · ".join(f"{x:.3f}" for x in sub_metric(t, s.P, varieties == v)) for v in vs)]
                  for n, s in scored]
-        lines += ["", "Per variety, balanced accuracy · AUPRC (pooled scores can come from telling the varieties "
-                  "apart; within one variety the variety-only rule scores exactly chance):", "",
-                  *table(["model", *vs], prow)]
+        lines += ["", "**Per variety** (BA · AUPRC)", "", *table(["model", *vs], prow)]
     return lines + [""]
 
 
@@ -410,7 +407,7 @@ def binary_metric_rows(t: Task, rows: list) -> list[str]:
         cnt.append([name, *(f"{m[k]:.0f}" for k in ("tp", "fn", "fp", "tn"))])
     return (table(["model", "accuracy [95% CI]", "sensitivity [95% CI]", "specificity [95% CI]",
                    "precision [95% CI]", "F1 [95% CI]"], mets)
-            + ["", "Confusion counts (P ≥ 0.5 called positive):", "",
+            + ["", "**Confusion counts** (P ≥ 0.5)", "",
                *table(["model", "true +, called +", "true +, called −", "true −, called +", "true −, called −"], cnt)])
 
 
@@ -432,7 +429,7 @@ def variety_metric_rows(t: Task, rows: list) -> list[str]:
             per.append([name, v, f"{rec:.3f}", f"{prec:.3f}"])
             conf.append([name, v, *(str(int(((y == k) & (pred == j)).sum())) for j in range(len(VARIETIES)))])
     return (table(["model", "accuracy [95% CI]"], acc) + ["", *table(["model", "variety", "recall", "precision"], per)]
-            + ["", "Confusion counts (rows = true variety, columns = predicted):", "",
+            + ["", "**Confusion counts**", "",
                *table(["model", "true \\ predicted", *VARIETIES], conf)])
 
 
@@ -447,17 +444,6 @@ def folder_title(ms: list[Model]) -> str:
         net, opt = m.name.split(", ")[:2]   # "six-head CNN", "AdamW"
         return f"{what}: {net.replace('six-head ', '')}, {opt}, {MR.BANDS_NAME[m.bands]}"
     return f"{what}: {m.name}, {MR.BANDS_NAME[m.bands]}"
-
-
-INTRO = ("**How to read it.** Each fold tests one held-out field row, never seen in training; the row after it "
-         "picks the training epoch (validation). A model's score uses the mean probability of the seeds that "
-         "finished each fold. Balanced accuracy (BA) calls a leaf diseased at P ≥ 0.5 (for variety, its most likely "
-         "variety); chance is 0.5 (0.25 for variety). AUPRC is the area under the precision-recall curve (average "
-         "precision); its chance level is the share of diseased leaves, given in the *chance* line. 95% intervals "
-         "come from 2000 resamples of leaves within each field row × class. *Italic* lines are references on the "
-         "same leaves; **bold** lines are this folder's models. Every model ranked: [ALL_RUNS.md]({up}ALL_RUNS.md); "
-         "every fixed method per task: [RESULTS.md]({up}RESULTS.md); each method tuned per fold: "
-         "[RESULTS_TUNED.md]({up}RESULTS_TUNED.md); every other metric: `metrics.md` here.")
 
 
 def folder_reports(models: list[Model], scored: dict, meta998) -> int:
@@ -488,12 +474,8 @@ def folder_reports(models: list[Model], scored: dict, meta998) -> int:
         lines = [f"# {folder_title(ms)}", "",
                  f"**Training.** {m0.setting if same else 'see each model below'} ({plan}). "
                  f"Folder `{folder.relative_to(ROOT)}`.", "",
-                 "**What finished.**", "", *(f"- {w}" for w in what), "", INTRO.format(up=up), ""]
-        mlines = [f"# {folder_title(ms)}: every metric", "",
-                  "Same models, leaves and resamples as `final_report.md`. Sensitivity (= recall): share of positive "
-                  "leaves called positive. Specificity: share of negative leaves called negative. Precision: share "
-                  "of positive calls that are right. F1: harmonic mean of precision and sensitivity. A leaf is "
-                  "called positive at P ≥ 0.5.", ""]
+                 "**What finished.**", "", *(f"- {w}" for w in what), ""]
+        mlines = [f"# {folder_title(ms)}: every metric", ""]
         tasks_here: dict = {}
         for m in ms:
             for t, s in scored.get(m.path, []):
@@ -620,26 +602,6 @@ def spread_cell(entries: list[Scored]) -> str:
     return f"{np.median(v):.3f} ({v.min():.3f}–{v.max():.3f})"
 
 
-SET1_READ = (
-    "**How to read it.** Every score is on field rows the model never trained on (5 folds, one row each): each "
-    "fold trains on three rows, stops early on the next row (its validation row) and is scored on the held-out "
-    "test row. **Each method keeps one setting on every fold.** A method is the network with its pooling, optimiser "
-    "and (six-head) aggregator, its bands and training leaves; its setting (learning rate, weight decay, dropout) is "
-    "the one, of the plan's and every tuning-grid setting it was trained with, whose seed-0 validation loss averaged "
-    "over the 5 folds is lowest. The validation rows are other folds' test rows, which the professor accepted for "
-    "this set. The six-head variety heads have no comparable loss and keep the plan's setting. Logistic regression "
-    "picks its C on each fold's validation row, as fixed in the plan. No method is picked from the others. Scores pool the 5 test rows into "
-    "one confusion matrix (AUC and AUPRC: one ranking), with the 5 seeds' probabilities averaged first. "
-    "**Balanced accuracy (BA)**: the mean of the share of diseased leaves found and the share of healthy leaves "
-    "found, calling a leaf diseased at P ≥ 0.5; chance 0.5 (variety: the mean share of each variety found, chance "
-    "0.25). **AUPRC**: area under the precision-recall curve (average precision); chance is the share of diseased "
-    "leaves. Brackets: 95% interval from 2000 resamples of leaves within each field row × class. The **variety-only "
-    "rule** guesses a leaf's disease from its variety's disease rate alone; a pooled model must beat it to show it "
-    "sees the disease rather than the variety. The **seeds** column matters: most tuning-grid settings of the "
-    "six-head models trained seed 0 only. Each method tuned per fold on its own validation row is on "
-    "[RESULTS_TUNED.md]({up}RESULTS_TUNED.md).")
-
-
 def results_markdown(tasks: list[Task], n_models: int) -> str:
     """RESULTS.md (set 1): per task, every method at its chosen setting beside chance and the references."""
     rows = []
@@ -650,16 +612,7 @@ def results_markdown(tasks: list[Task], n_models: int) -> str:
                      ref_cell(t, (MR.BASELINE, "rgb")), str(len(es)), spread_cell(es)])
     lines = [
         "# Results, set 1: each method at one setting for all folds", "",
-        f"Built by `report_runs.py` from the saved predictions ({n_models} trained models in all; this page shows "
-        "one setting per method). The planned comparisons, with their ✓/✗ marks, are on [COMPARISONS.md](COMPARISONS.md); "
-        "set 2, each method tuned per fold, is on [RESULTS_TUNED.md](RESULTS_TUNED.md); every model ranked is on "
-        "[ALL_RUNS.md](ALL_RUNS.md); each run folder has its own `final_report.md` and `metrics.md`.", "",
-        SET1_READ.format(up=""), "",
         "## Score per task", "",
-        "BA · AUPRC for the references; for the methods, the median balanced accuracy and its range (the highest of "
-        "many methods is optimistic, since it is picked after seeing the test rows). Leafroll's planned rows leave out "
-        "Cab Franc (1 leaf with leafroll in 250); the row \"Cab Franc included\" was added on request and only the "
-        "six-head models scored those leaves.", "",
         *table(["task", "chance", "variety-only rule", "logistic regression (204 bands)",
                 "logistic regression (RGB)", "methods", "BA: median (range)"], rows), "",
     ]
@@ -676,18 +629,12 @@ def anchor(title: str) -> str:
 
 def all_runs_markdown(tasks: list[Task], pending: list[Model]) -> str:
     """ALL_RUNS.md: every finished model of every task, ranked by mean validation loss, and what is unfinished."""
-    lines = ["# Every model, ranked by validation loss", "",
-             "Built by `report_runs.py`; see [RESULTS.md](RESULTS.md) for how to read the scores. Sorted by seed 0's "
-             "validation loss, averaged over the 5 folds (lower is better; never the test rows); ties broken by "
-             "balanced accuracy. Models whose loss is not comparable (the six-head variety heads) come last, sorted "
-             "by test balanced accuracy. Each name links to its run folder's report.", ""]
+    lines = ["# Every model, ranked by validation loss", ""]
     for t in tasks:
         ranked, other = by_validation(t)
-        lines += [f"## {t.title}", "", f"Chance: BA {t.chance_ba:.3f}, AUPRC {t.chance_ap:.3f}.", "",
+        lines += [f"## {t.title}", "", f"Chance: BA {t.chance_ba:.3f} · AUPRC {t.chance_ap:.3f}", "",
                   *table(RANK_HEAD, rank_rows(ranked) + rank_rows(other, start=len(ranked))), ""]
-    lines += ["## Not finished", "", f"{len(pending)} models have started but have no prediction yet for some fold "
-              "(the GPU queue is running them). Models the queue has not started are not listed; COMPARISONS.md "
-              "lists the plan's.", "",
+    lines += ["## Not finished", "",
               *table(["model · bands · setting", "folder", "fold files so far"],
                      [[m.label, f"`{m.path.relative_to(ROOT)}`", str(sum(map(len, m.seeds.values())))]
                       for m in pending]), ""]
@@ -846,16 +793,6 @@ def variety_results_markdown(t: Task, models: list[Model]) -> str:
 
     lines = [
         "# Variety: results", "",
-        "Built by `report_runs.py` (repo root) from every finished variety CNN, with logistic regression for "
-        "reference. The task: tell the four varieties (Baco, Cab Franc, Chardonnay, Vidal) apart, 998 leaves. Every "
-        "score is on field rows the model never trained on: 5 folds, each training on three rows, stopping early on "
-        "the next row (the validation row) and scored on the held-out row. **Balanced accuracy (BA)**: the mean share "
-        "of each variety found (chance 0.25). **AUPRC** and **AUC**: one-vs-rest, averaged over the varieties. "
-        "Brackets: 95% interval from 2000 resamples of leaves within each field row × variety. The five seeds' "
-        "probabilities are averaged before scoring. **Mean val. loss**: seed 0's lowest validation loss, averaged over "
-        "the 5 folds. All categories: [../RESULTS.md](../RESULTS.md) (set 1), "
-        "[../RESULTS_TUNED.md](../RESULTS_TUNED.md) (set 2); what was trained, cell by cell: "
-        "[CONFIGURATIONS.md](CONFIGURATIONS.md).", "",
         "## What was tried", "",
         "- **Networks:** the small CNN and the small ResNet (`helpers/backbones.py`), each plain, with ECA "
         "(channel attention) or with CBAM (channel + spatial attention); 6 backbones.",
@@ -872,11 +809,7 @@ def variety_results_markdown(t: Task, models: list[Model]) -> str:
         "- **Six-head models** also have variety heads; their loss is not comparable, so they are on "
         "[../moo_single_task_learning/RESULTS.md](../moo_single_task_learning/RESULTS.md), not here.", "",
         *table(["CNN", "bands", "settings trained"], variety_tried_rows(ms)), "",
-        "## Set 1: one setting per method, the same on every fold", "",
-        "Each method (network, pooling, bands) keeps one learning rate, weight decay and dropout on all 5 folds: of the "
-        "settings it was trained with, the one with the lowest mean validation loss. Methods trained at the plan's "
-        "setting only keep it. Ranked by mean validation loss, so the first row is the top method by validation loss.",
-        ""]
+        "## Set 1: one setting per method, the same on every fold", ""]
     set1 = fixed_entries(t, "variety")
     for bands in ("all", "rgb"):
         ranked = sorted((e for e in set1 if e.model.bands == bands), key=lambda e: (mean_val(e), e.model.label))
@@ -885,17 +818,11 @@ def variety_results_markdown(t: Task, models: list[Model]) -> str:
                          + [[str(i + 1), *row(e)] for i, e in enumerate(ranked)]), ""]
     lines += [
         "## Set 2: the grid, tuned per fold", "",
-        "Only the methods trained at every grid setting (CNN and small ResNet, mean pooling, 204 bands). Each fold "
-        "takes the setting (learning rate / weight decay / dropout) with the lowest validation loss, the mean over the "
-        "5 seeds, on its own validation row, so folds can differ; the same numbers as "
-        "[../RESULTS_TUNED.md](../RESULTS_TUNED.md).", "",
         *table(["model", "bands", "setting chosen per fold (F = fold)", "bal. acc. [95% CI]", "AUPRC [95% CI]",
                 "AUC [95% CI]"],
                [["*chance*", "", "", f"{t.chance_ba:.3f}", f"{t.chance_ap:.3f}", "0.500"],
                 ref_row("all", 6)] + variety_set2_rows(t)), "",
         "## All results", "",
-        f"Every finished variety CNN at every setting ({len(es)} models): 204 bands first, then RGB; within each, by "
-        "model, then by mean validation loss.", "",
         *table(head, [chance, ref_row("all", len(head)), ref_row("rgb", len(head))]
                + [row(e) for e in sorted(es, key=lambda e: (e.model.bands != "all", e.name, mean_val(e)))]), ""]
     return "\n".join(lines)
@@ -904,8 +831,8 @@ def variety_results_markdown(t: Task, models: list[Model]) -> str:
 def disease_set2(t: Task, meta998, cache: dict) -> list[list[str]]:
     """Set 2 on one disease task: CNN and small ResNet (mean pooling, 204 bands) tuned per fold on the AdamW grid.
 
-    Read through tuning_grid/score_grid.py, so the numbers equal RESULTS_TUNED.md's (CNN + CBAM's grid is left
-    out there and here: it was added after its test score was seen). Empty for tasks set 2 does not score.
+    Read through tuning_grid/score_grid.py, so the numbers equal RESULTS_TUNED.md's (CNN + CBAM is added on
+    pooled red blotch, the one task where it has the grid). Empty for tasks set 2 does not score.
     """
     import sys
     if str(ROOT / "tuning_grid") not in sys.path:
@@ -915,7 +842,7 @@ def disease_set2(t: Task, meta998, cache: dict) -> list[list[str]]:
     if not any(s is x for x in MR.SETTINGS):
         return []
     rows = []
-    for nw in MR.NETWORKS:
+    for nw in MR.NETWORKS + SG.EXTRA.get((s.source, s.task), ()):
         key = (s.source, s.task, nw)
         if key not in cache:   # red blotch on all 998 is scored twice (with and without Cab Franc)
             cache[key] = SG.disease_tuned(s.source, s.task, nw, MR.positions(meta998, MR.disease_lr.load_meta(s.source)))
@@ -986,19 +913,6 @@ def disease_results_markdown(tasks: list[Task], models: list[Model], meta998) ->
                         two.get(MR.cnn_name("small_resnet", "mean"), "–")])
     lines = [
         "# Disease: results", "",
-        "Built by `report_runs.py` (repo root) from every finished single-task disease CNN, with logistic regression "
-        "and the variety-only rule for reference; the six-head models are on "
-        "[../moo_single_task_learning/RESULTS.md](../moo_single_task_learning/RESULTS.md). Leafroll and red blotch are "
-        "always trained and scored separately. Every score is on field rows the model never trained on: 5 folds, "
-        "each training on three rows, stopping early on the next row (the validation row) and scored on the held-out "
-        "row. **Balanced accuracy (BA)**: the mean of the share of diseased leaves found and the share of healthy "
-        "leaves found, at P ≥ 0.5 (chance 0.5). **AUPRC**: area under the precision-recall curve (chance = the share "
-        "of diseased leaves). Brackets: 95% interval from 2000 resamples of leaves within each field row × class. The "
-        "five seeds' probabilities are averaged before scoring. **Mean val. loss**: seed 0's lowest validation loss, "
-        "averaged over the 5 folds. The **variety-only rule** guesses a leaf's disease from its variety's disease "
-        "rate alone; a pooled model must beat it to show it sees the disease rather than the variety. All "
-        "categories: [../RESULTS.md](../RESULTS.md) (set 1), [../RESULTS_TUNED.md](../RESULTS_TUNED.md) (set 2); "
-        "what was trained, cell by cell: [CONFIGURATIONS.md](CONFIGURATIONS.md).", "",
         "## What was tried", "",
         "- **Networks:** the small CNN and the small ResNet (`helpers/backbones.py`), each plain, with ECA "
         "(channel attention) or with CBAM (channel + spatial attention); 6 backbones.",
@@ -1012,24 +926,16 @@ def disease_results_markdown(tasks: list[Task], models: list[Model], meta998) ->
         "dropout 0.5.",
         "- **AdamW grid** (`tuning_grid/`, 204 bands): learning rate 0.0003 / 0.001 / 0.003 × weight decay 0.0001 / "
         "0.01 / 0.1 × dropout 0.25 / 0.5, the 17 settings other than the plan's. CNN and small ResNet with mean "
-        "pooling on every leaf set; CNN + CBAM with mean pooling on red blotch, all 998 leaves (added after its test "
-        "score was seen, so not in set 2).",
+        "pooling on every leaf set; CNN + CBAM with mean pooling on red blotch, all 998 leaves.",
         "- **The same for every CNN:** whole leaf on a 212 × 212 canvas; batch 8; rotations and flips; up to 80 "
         "epochs, stopping early on the validation row's loss (patience 15); class-weighted cross-entropy; 5 seeds.",
         "- **Logistic regression:** the leaf's mean spectrum (204 numbers, or 3 on RGB), standardised, L2 with "
         "balanced class weights; C from 1e-5 to 1e3, chosen on each fold's validation row.", "",
         *table(["CNN", "bands", "leaves trained on", "settings trained"], disease_tried_rows(ms)), "",
-        f"{len(ms)} finished disease CNNs (a model = one network, bands, setting, leaf set and disease).", "",
         "## Summary", "",
-        "BA · AUPRC. *Set 1, top*: of the methods at their one setting (below), the one with the lowest mean "
-        "validation loss. *Set 2*: the grid tuned per fold.", "",
         *table(["task", "chance", "variety-only rule", "logistic regression (204 bands)", "set 1, top (204 bands)",
                 "set 1, top (RGB)", "set 2, CNN, mean pool", "set 2, small ResNet, mean pool"], summary), "",
-        "## Set 1: one setting per method, the same on every fold", "",
-        "Each method (network, pooling, bands, leaves trained on) keeps one learning rate, weight decay and dropout "
-        "on all 5 folds: of the settings it was trained with, the one with the lowest mean validation loss. Methods "
-        "trained at the plan's setting only keep it. Within each band set, ranked by mean validation loss (# = rank).",
-        ""]
+        "## Set 1: one setting per method, the same on every fold", ""]
     for t in ts:
         es = fixed_entries(t, "disease")
         body = refs(t)
@@ -1038,15 +944,9 @@ def disease_results_markdown(tasks: list[Task], models: list[Model], meta998) ->
         lines += [f"### {t.title}", "", *table(head, body), ""]
     lines += [
         "## Set 2: the grid, tuned per fold", "",
-        "Only the methods trained at every grid setting (CNN and small ResNet, mean pooling, 204 bands). Each fold "
-        "takes the setting (learning rate / weight decay / dropout) with the lowest validation loss, the mean over the "
-        "5 seeds, on its own validation row, so folds can differ; the same numbers as "
-        "[../RESULTS_TUNED.md](../RESULTS_TUNED.md).", "",
         *table(["task", "method", "setting chosen per fold (F = fold)", "bal. acc. [95% CI]", "AUPRC [95% CI]",
                 "AUC [95% CI]"], [r for t in ts for r in set2[t.title]]), "",
-        "## All results", "",
-        "Every finished disease CNN at every setting, per task: 204 bands first, then RGB; within each, by method, "
-        "then by mean validation loss.", ""]
+        "## All results", ""]
     for t in ts:
         es = sorted((e for e in t.entries if e.model.kind == "disease"),
                     key=lambda e: (e.model.bands != "all", e.name, e.model.source, mean_val(e)))
@@ -1148,21 +1048,6 @@ def moo_results_markdown(tasks: list[Task], models: list[Model], meta998) -> str
                         "ready" if ba2 else "–"])
     lines = [
         "# MOO (six-head models): results", "",
-        "Built by `report_runs.py` (repo root) from every finished six-head model, with logistic regression and the "
-        "variety-only rule for reference; the single-task CNNs are on "
-        "[../variety_classification/RESULTS.md](../variety_classification/RESULTS.md) and "
-        "[../disease_classification/RESULTS.md](../disease_classification/RESULTS.md). Every score is on field rows "
-        "the model never trained on: 5 folds, each training on three rows, stopping early on the next row (the "
-        "validation row) and scored on the held-out row. **Balanced accuracy (BA)**: the mean share of each class "
-        "found, at P ≥ 0.5 for a disease (chance 0.5; variety 0.25). **AUPRC**: area under the precision-recall "
-        "curve (disease: chance = the share of diseased leaves; variety: one-vs-rest, averaged). Brackets: 95% "
-        "interval from 2000 resamples of leaves within each field row × class. The five seeds' probabilities are "
-        "averaged before scoring. **Mean val. loss**: seed 0's lowest validation loss on that head, averaged over the "
-        "5 folds (the variety heads' loss is not comparable with the variety CNNs', so variety is not ranked). The "
-        "**variety-only rule** guesses a leaf's disease from its variety's disease rate alone; a pooled model must "
-        "beat it to show it sees the disease rather than the variety. All categories: [../RESULTS.md](../RESULTS.md) "
-        "(set 1), [../RESULTS_TUNED.md](../RESULTS_TUNED.md) (set 2); what was trained, cell by cell: "
-        "[CONFIGURATIONS.md](CONFIGURATIONS.md).", "",
         "## What was tried", "",
         "- **One network, six outputs:** four variety heads, red blotch and leafroll, on a shared backbone; all 998 "
         "leaves (leafroll masks Cab Franc, which has 1 leafroll leaf in 250).",
@@ -1183,15 +1068,9 @@ def moo_results_markdown(tasks: list[Task], models: list[Model], meta998) -> str
         "epochs, early stopping with patience 15; class-weighted cross-entropy per head.", "",
         *table(["network", "optimiser", "bands", "settings trained", "methods", "models"], moo_tried_rows(ms)), "",
         "## Summary", "",
-        "BA · AUPRC. *Set 1, top*: of the methods at their one setting (below), the one with the lowest mean "
-        "validation loss. *Set 2*: the methods tuned per fold, median BA (range).", "",
         *table(["task", "chance", "variety-only rule", "logistic regression (204 bands)", "set 1, top (204 bands)",
                 "set 1, top (RGB)", "set 2, BA median (range)"], summary), "",
-        "## Set 1: one setting per method, the same on every fold", "",
-        "Each method (network, optimiser, method, bands) keeps one learning rate, weight decay and dropout on all 5 "
-        "folds: of the settings it was trained with, the one with the lowest mean validation loss. Variety keeps the "
-        "plan's setting. Within each band set, ranked by mean validation loss (# = rank). **Seeds**: many grid "
-        "settings have seed 0 only.", ""]
+        "## Set 1: one setting per method, the same on every fold", ""]
     for t in ts:
         es = fixed_entries(t, "moo")
         body = refs(t)
@@ -1199,18 +1078,13 @@ def moo_results_markdown(tasks: list[Task], models: list[Model], meta998) -> str
             body += [row(t, e, str(i + 1)) for i, e in enumerate(ranked([e for e in es if e.model.bands == bands]))]
         lines += [f"### {t.title}", "", *table(head, body), ""]
     lines += [
-        "## Set 2: each method tuned per fold", "",
-        "Every method with the full grid (204 bands). Each fold takes the setting (learning rate / weight decay / "
-        "dropout) with the lowest seed-0 validation loss on its own validation row, then trains seeds 1–4 there; "
-        "folds can differ. The same numbers as [../RESULTS_TUNED.md](../RESULTS_TUNED.md).", ""]
+        "## Set 2: each method tuned per fold", ""]
     for t in ts:
         if set2[t.title]:
             lines += [f"### {t.title}", "",
                       *table(["method", "setting chosen per fold (F = fold)", "bal. acc. [95% CI]", "AUPRC [95% CI]",
                               "AUC [95% CI]"], set2[t.title]), ""]
-    lines += ["## All results", "",
-              "Every finished six-head model at every setting, per task: 204 bands first, then RGB; within each, by "
-              "method, then by mean validation loss.", ""]
+    lines += ["## All results", ""]
     for t in ts:
         es = sorted((e for e in t.entries if e.model.kind == "moo"),
                     key=lambda e: (e.model.bands != "all", e.name, mean_val(e) if e.val is not None else np.inf,

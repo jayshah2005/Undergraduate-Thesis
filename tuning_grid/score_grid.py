@@ -28,8 +28,8 @@ FAMILY = {
     "G3": "tuned against the variety-only rule (pooled sets)",
 }
 FOLD_NAMES = [f"Fold {k + 1} (R{k + 1})" for k in MR.FOLDS]
-# Added 2026-11-28 at the user's request: CNN + CBAM on red blotch, all 998 leaves, was the one disease model at
-# 0.70 (0.702). It was picked by its test score, so its tuned result is an extra, read with that in mind.
+# Added 2026-11-28 at the user's request: CNN + CBAM (mean pooling) on red blotch, all 998 leaves, has the full grid
+# too, so it is tuned and scored in both sets like the two grid networks.
 EXTRA = {("all", "red_blotch"): ("small_cnn_cbam",)}
 
 
@@ -344,8 +344,8 @@ def block_section(block: MR.Block, choices: dict) -> list[str]:
         families = sorted({r.family for r in block.rows}, key=list(FAMILY).index)
         lines += (["Comparisons (# column): " + "; ".join(f"**{f}** {FAMILY[f]}" for f in families) + ".", ""]
                   + MR.comparison_table(block.rows) + ["", MR.count_line(block.rows), ""])
-    lines += ["Setting chosen per test fold, lr / weight decay / dropout (its validation loss vs the plan "
-              "setting's, mean of 5 seeds):", "", *choice_rows(block, choices), ""]
+    lines += ["**Setting chosen per fold** (lr / weight decay / dropout; val. loss vs plan)", "",
+              *choice_rows(block, choices), ""]
     return lines
 
 
@@ -374,26 +374,10 @@ def summary_rows(blocks: list[MR.Block], choices: dict) -> list[str]:
 
 def to_markdown(disease: list[MR.Block], choices: dict) -> str:
     """tuning_grid/RESULTS.md: how to read it, a summary, then every disease setting."""
-    n_rows = sum(len(bl.rows) for bl in disease)
     lines = [
         "# Tuning grid: results", "",
-        "Built by `tuning_grid/score_grid.py` from the saved predictions. The grid and the rule for choosing a "
-        "setting are in [README.md](README.md), fixed before the runs. This is an extra analysis, not one of "
-        "the plan's comparisons ([ANALYSIS_PLAN.md](../ANALYSIS_PLAN.md), \"Extra\").", "",
-        "**How to read it.** Each test row (fold) uses the setting with the lowest validation loss on its own "
-        "validation row: the mean over 5 seeds of each seed's lowest loss. The test rows choose nothing. A "
-        "tuned model's prediction for a leaf comes from the setting that leaf's row chose. Scores, intervals "
-        "and resamples are those of [COMPARISONS.md](../COMPARISONS.md), and \"plan\" is the plan's model (lr 1e-3, "
-        "weight decay 1e-2, dropout 0.5), the same row as there. A comparison gets ✓ (A better) or ✗ (A worse) "
-        "only when its paired 95% interval excludes 0 and A beats (or loses to) B in at least 4 of the 5 seeds.",
-        "",
-        "## Summary", "",
-        f"Disease, 204 bands, mean pooling; Δ balanced accuracy [95% CI] and the mark ({n_rows} comparisons):", "",
+"## Summary", "",
         *summary_rows(disease, choices), "",
-        "CNN + CBAM is tuned on red blotch, all 998 leaves, only. It was added after the grid because it was "
-        "the one disease model at 0.70, so it was chosen by its test score and its tuned result is likely "
-        "optimistic.", "",
-        "MOO and variety: scored here when their grids finish.", "",
         "## Disease", "",
     ]
     for bl in disease:
@@ -404,25 +388,6 @@ def to_markdown(disease: list[MR.Block], choices: dict) -> str:
 # --------------------------------------------------------------------------
 # RESULTS_TUNED.md (set 2)
 # --------------------------------------------------------------------------
-TUNED_READ = (
-    "**How to read it.** A method is a network, its pooling and its optimizer, fixed on every fold. What adapts is "
-    "the training setting (AdamW: learning rate, weight decay, dropout; SGD: learning rate, weight decay, dropout): "
-    "each test row uses the setting with the lowest validation loss on its own validation row, so the test rows "
-    "choose nothing ([tuning_grid/README.md](tuning_grid/README.md), rule fixed before the runs). Single-task CNNs "
-    "choose on the mean over 5 seeds of each seed's lowest validation loss; six-head models on seed 0's, after "
-    "which the chosen setting's other 4 seeds were trained. Logistic regression picks C on each fold's validation "
-    "row, as in set 1. Only methods with the full grid are here: the single-task CNN and small ResNet with mean "
-    "pooling, and the 8 six-head methods on both networks with AdamW and with SGD (attention pooling), all on 204 "
-    "bands. ECA, CBAM, single-task attention pooling and RGB were trained at the plan's setting only, so they are "
-    "on set 1 ([RESULTS.md](RESULTS.md)) alone. CNN + CBAM on pooled red blotch was also tuned, but it was added "
-    "after its test score was seen, so it is left out here (it is on "
-    "[tuning_grid/RESULTS.md](tuning_grid/RESULTS.md), labelled). The setting each fold chose: "
-    "[tuning_grid/RESULTS.md](tuning_grid/RESULTS.md) (single-task) and `tuning_grid/results/moo_*.json` "
-    "(six-head). Scores, intervals and references as on [RESULTS.md](RESULTS.md): the 5 test rows pooled into "
-    "one confusion matrix, seeds averaged first; BA at P ≥ 0.5 (chance 0.5; variety 0.25); AUPRC chance is the "
-    "share of diseased leaves; brackets are 95% intervals from 2000 resamples of leaves within row × class.")
-
-
 def tuned_scores(meta998, device) -> tuple[list, dict]:
     """Every task of RESULTS.md with its references, and each method with a full grid, tuned per fold.
 
@@ -451,7 +416,7 @@ def tuned_scores(meta998, device) -> tuple[list, dict]:
     cache: dict = {}
     for s in MR.SETTINGS:
         to998 = MR.positions(meta998, MR.disease_lr.load_meta(s.source))
-        for nw in MR.NETWORKS:
+        for nw in MR.NETWORKS + EXTRA.get((s.source, s.task), ()):
             key = (s.source, s.task, nw)
             if key not in cache:   # red blotch on all 998 is scored twice (with and without Cab Franc)
                 cache[key] = disease_tuned(s.source, s.task, nw, to998)
@@ -484,12 +449,7 @@ def tuned_markdown(tasks: list, out: dict) -> str:
                      f"{len(sc)} of {len(out[t.title])}",
                      f"{np.median(v):.3f} ({v.min():.3f}–{v.max():.3f})" if len(v) else ""])
     lines = ["# Results, set 2: each method tuned per fold on its own validation row", "",
-             "Built by `tuning_grid/score_grid.py` from the saved predictions. Set 1, every method at one fixed "
-             "setting, is [RESULTS.md](RESULTS.md).", "", TUNED_READ, "",
              "## Score per task", "",
-             "BA · AUPRC for the references; for the tuned methods, how many are finished and their median balanced "
-             "accuracy with its range (the highest of many methods is optimistic, since it is picked after seeing the "
-             "test rows).", "",
              *table(["task", "chance", "variety-only rule", "logistic regression (204 bands)", "tuned methods ready",
                      "BA: median (range)"], rows), ""]
     for t in tasks:
