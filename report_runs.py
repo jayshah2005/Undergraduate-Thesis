@@ -740,6 +740,24 @@ def family_config_markdown(kind: str, models: list[Model]) -> str:
     return "\n".join(lines)
 
 
+def grid_settings_section(sgd: bool = False) -> list[str]:
+    """The plan's setting and every tuning-grid setting, one row each (tuning_grid/grid.py), as Markdown."""
+    import sys
+    if str(ROOT / "tuning_grid") not in sys.path:
+        sys.path.insert(0, str(ROOT / "tuning_grid"))
+    import grid as G
+    rows = [[str(i + 1), f"{lr:g}", f"{wd:g}", f"{do:g}", "plan" if (lr, wd, do) == G.PLAN else "grid"]
+            for i, (lr, wd, do) in enumerate(G.SETTINGS)]
+    out = ["### The 18 AdamW settings (the plan + 17 grid settings)", "",
+           *table(["#", "learning rate", "weight decay", "dropout", ""], rows), ""]
+    if sgd:   # the plan's SGD runs used weight decay 5e-4 and dropout 0.5, one of the 5 rates per method
+        rows = [[str(i + 1), f"{lr:g}", f"{wd:g}", f"{do:g}", "plan rate" if (wd, do) == (5e-4, 0.5) else "grid"]
+                for i, (lr, wd, do) in enumerate(G.SGD_SETTINGS)]
+        out += ["### The 30 SGD settings (momentum 0.9)", "",
+                *table(["#", "learning rate", "weight decay", "dropout", ""], rows), ""]
+    return out
+
+
 def variety_tried_rows(ms: list[Model]) -> list[list[str]]:
     """One row per variety CNN and band set: how many settings were trained, and which."""
     rows = []
@@ -808,7 +826,7 @@ def variety_results_markdown(t: Task, models: list[Model]) -> str:
         "balanced class weights; C from 1e-5 to 1e3, chosen on each fold's validation row.",
         "- **Six-head models** also have variety heads; their loss is not comparable, so they are on "
         "[../moo_single_task_learning/RESULTS.md](../moo_single_task_learning/RESULTS.md), not here.", "",
-        *table(["CNN", "bands", "settings trained"], variety_tried_rows(ms)), "",
+        *table(["CNN", "bands", "settings trained"], variety_tried_rows(ms)), "", *grid_settings_section(),
         "## Set 1: one setting per method, the same on every fold", ""]
     set1 = fixed_entries(t, "variety")
     for bands in ("all", "rgb"):
@@ -875,7 +893,8 @@ def disease_tried_rows(ms: list[Model]) -> list[list[str]]:
 def disease_results_markdown(tasks: list[Task], models: list[Model], meta998) -> str:
     """disease_classification/RESULTS.md: what was tried, a summary, set 1 per task (one setting per method,
     ranked by validation loss within each band set), set 2 (the grid tuned per fold), then every model."""
-    ms = [m for m in models if m.kind == "disease" and len(m.seeds) == 5]
+    ms = [m for m in models if m.kind == "disease" and len(m.seeds) == 5
+          and not (m.source == "baco_chardonnay_vidal" and m.task == "red_blotch")]   # no longer on the pages
     ts = [t for t in tasks if t.setting is not None and any(e.model.kind == "disease" for e in t.entries)]
     head = ["#", "method", "bands", "setting", "seeds", "mean val. loss", "bal. acc. [95% CI]", "AUPRC [95% CI]",
             "AUC [95% CI]"]
@@ -920,8 +939,7 @@ def disease_results_markdown(tasks: list[Task], models: list[Model], meta998) ->
         "- **Bands:** all 204 bands (each pixel SNV-normalised) or RGB (the bands nearest 640, 550 and 460 nm, each "
         "pixel's r, g, b normalised).",
         "- **Leaves trained on:** one variety at a time (Baco, Chardonnay, Vidal; Cab Franc has too few positives), "
-        "all 998 leaves, or Baco + Chardonnay + Vidal (red blotch without Cab Franc). Pooled leafroll always leaves "
-        "Cab Franc out (1 leafroll leaf in 250).",
+        "or all 998 leaves. Pooled leafroll always leaves Cab Franc out (1 leafroll leaf in 250).",
         "- **Plan setting** (every CNN, every leaf set; RGB on most): AdamW, learning rate 0.001, weight decay 0.01, "
         "dropout 0.5.",
         "- **AdamW grid** (`tuning_grid/`, 204 bands): learning rate 0.0003 / 0.001 / 0.003 × weight decay 0.0001 / "
@@ -932,6 +950,7 @@ def disease_results_markdown(tasks: list[Task], models: list[Model], meta998) ->
         "- **Logistic regression:** the leaf's mean spectrum (204 numbers, or 3 on RGB), standardised, L2 with "
         "balanced class weights; C from 1e-5 to 1e3, chosen on each fold's validation row.", "",
         *table(["CNN", "bands", "leaves trained on", "settings trained"], disease_tried_rows(ms)), "",
+        *grid_settings_section(),
         "## Summary", "",
         *table(["task", "chance", "variety-only rule", "logistic regression (204 bands)", "set 1, top (204 bands)",
                 "set 1, top (RGB)", "set 2, CNN, mean pool", "set 2, small ResNet, mean pool"], summary), "",
@@ -1067,6 +1086,7 @@ def moo_results_markdown(tasks: list[Task], models: list[Model], meta998) -> str
         "- **The same for every model:** whole leaf on a 212 × 212 canvas; batch 8; rotations and flips; up to 80 "
         "epochs, early stopping with patience 15; class-weighted cross-entropy per head.", "",
         *table(["network", "optimiser", "bands", "settings trained", "methods", "models"], moo_tried_rows(ms)), "",
+        *grid_settings_section(sgd=True),
         "## Summary", "",
         *table(["task", "chance", "variety-only rule", "logistic regression (204 bands)", "set 1, top (204 bands)",
                 "set 1, top (RGB)", "set 2, BA median (range)"], summary), "",

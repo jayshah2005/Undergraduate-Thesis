@@ -403,13 +403,10 @@ class Setting:
 # Leafroll never uses Cab Franc (1 leaf with leafroll), so "all 998" and "without Cab Franc" are one model.
 LEAFROLL_POOLED = Setting("leafroll", "pooled", "all", BCV)   # scored on Baco + Chardonnay + Vidal
 RED_BLOTCH_ALL = Setting("red_blotch", "pooled, all 998 leaves", "all", tuple(VARIETIES))
-RED_BLOTCH_WITHOUT_CF = Setting("red_blotch", "pooled, trained without Cab Franc (Baco + Chardonnay + Vidal)",
-                                "baco_chardonnay_vidal", BCV)
-RED_BLOTCH_ALL_SCORED_WITHOUT_CF = Setting(
-    "red_blotch", "pooled, all 998 leaves, scored without Cab Franc (same models as all 998)", "all", BCV)
+# Red blotch without Cab Franc (trained on Baco + Chardonnay + Vidal, or the all-998 model scored on those three)
+# was removed from the pages on 2026-12-08 at the user's request; its runs stay on disk.
 SETTINGS = [*(Setting("leafroll", v, v, (v,)) for v in WITHIN), LEAFROLL_POOLED,
-            *(Setting("red_blotch", v, v, (v,)) for v in WITHIN), RED_BLOTCH_ALL, RED_BLOTCH_WITHOUT_CF,
-            RED_BLOTCH_ALL_SCORED_WITHOUT_CF]
+            *(Setting("red_blotch", v, v, (v,)) for v in WITHIN), RED_BLOTCH_ALL]
 
 
 def disease_blocks(meta998, device: torch.device) -> list[Block]:
@@ -464,7 +461,6 @@ MOO_TASKS = [
     ("variety", "Variety (4 classes), all 998 leaves", None),
     ("leafroll", "Leafroll, Baco + Chardonnay + Vidal (Cab Franc masked)", LEAFROLL_POOLED),
     ("red_blotch", "Red blotch, all 998 leaves", RED_BLOTCH_ALL),
-    ("red_blotch", "Red blotch, all 998 leaves, scored without Cab Franc", RED_BLOTCH_ALL_SCORED_WITHOUT_CF),
 ]
 
 
