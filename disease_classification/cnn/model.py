@@ -12,8 +12,6 @@ from helpers.backbones import DEFAULT_BACKBONE, SmallCNN, make_backbone  # noqa:
 from helpers.cnn_common import LeafPool  # noqa: E402
 
 WIDTHS = SmallCNN.widths   # the default backbone's layer widths, drawn by plot_architecture.py
-# The best of the other backbones tested (chosen on the validation rows), reported beside the default.
-SECOND_BACKBONE: str | None = "small_resnet"
 
 
 class LeafCNN(nn.Module):

@@ -159,35 +159,3 @@ def aggregate_torchjd(
     weights = aggregator.gramian_weighting(Jc @ Jc.T)
     return aggregator(Jc).to(J.dtype), weights
 
-
-if __name__ == "__main__":
-    from data import HEAD_NAMES, fold_split, get_device, load_vines, make_batch
-    from model import SixHeadCNN
-
-    device = get_device()
-    data = load_vines()
-    _tr, _va, te = fold_split(data.fold_ids, 0)
-    x, mask, y = make_batch(data, te[:8], device)
-
-    model = SixHeadCNN().to(device)
-    losses = head_losses(model(x, mask), y)
-
-    # Path A: ordinary LS
-    model.zero_grad(set_to_none=True)
-    sum(losses).backward()
-    g_ls = flat_grads(model)
-
-    # Path B: per-head grads (new forward so graphs stay independent)
-    model.zero_grad(set_to_none=True)
-    losses = head_losses(model(x, mask), y)
-    grads = collect_head_grads(model, losses)
-
-    g_sum = aggregate_ls(grads)
-    g_mgda, alpha = aggregate_mgda(grads)
-
-    print("max |g_sum - g_ls|:", (g_sum - g_ls).abs().max().item())
-    print(
-        "||g_ls/6||", (g_ls / 6).norm().item(),
-        "||g_mgda||", g_mgda.norm().item(),
-    )
-    print("α:", {n: round(a, 3) for n, a in zip(HEAD_NAMES, alpha.tolist())})
