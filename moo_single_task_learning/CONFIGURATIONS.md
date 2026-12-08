@@ -13,4 +13,4 @@ Attention pooling. Each network is trained with each of the eight methods (LS, M
 | network | plan, 204 bands | plan, RGB | AdamW grid, 204 bands | SGD grid, 204 bands |
 |---|---|---|---|---|
 | six-head CNN | ✓ 8 models (1 × 8 methods) | – | ✓ 136 models (17 × 8 methods) | ✓ 240 models (30 × 8 methods) |
-| six-head small ResNet | ✓ 8 models (1 × 8 methods) | – | ✓ 136 models (17 × 8 methods) | ✓ 220 (+1 training) models (30 × 8 methods) |
+| six-head small ResNet | ✓ 8 models (1 × 8 methods) | – | ✓ 136 models (17 × 8 methods) | ✓ 240 models (30 × 8 methods) |
