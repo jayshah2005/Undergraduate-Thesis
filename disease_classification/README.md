@@ -2,7 +2,7 @@
 
 Detecting leafroll and red blotch on held-out field rows, one variety at a time or with varieties pooled.
 
-**Results and configurations:** [RESULTS.md](RESULTS.md) gives, per task, every method of this folder at one setting for all folds, the one with the lowest validation loss averaged over the folds (set 1; each method tuned per fold is on [../RESULTS_TUNED.md](../RESULTS_TUNED.md)); [CONFIGURATIONS.md](CONFIGURATIONS.md) lists every model and setting trained. Both are rebuilt by `report_runs.py` at the repo root.
+**Results and configurations:** [RESULTS.md](RESULTS.md) lists the networks, bands, leaf sets and settings tried, a summary per task, set 1 (each method at one setting for all folds, the one with the lowest validation loss averaged over the folds, ranked on 204 bands and RGB), set 2 (the grid tuned per fold) and every model at every setting (all categories: [../RESULTS.md](../RESULTS.md), [../RESULTS_TUNED.md](../RESULTS_TUNED.md)); [CONFIGURATIONS.md](CONFIGURATIONS.md) lists every model and setting trained. Both are rebuilt by `report_runs.py` at the repo root.
 
 | path | what it is |
 |---|---|
