@@ -927,6 +927,142 @@ def variety_results_markdown(t: Task, models: list[Model]) -> str:
     return "\n".join(lines)
 
 
+def disease_set2(t: Task, meta998, cache: dict) -> list[list[str]]:
+    """Set 2 on one disease task: CNN and small ResNet (mean pooling, 204 bands) tuned per fold on the AdamW grid.
+
+    Read through tuning_grid/score_grid.py, so the numbers equal RESULTS_TUNED.md's (CNN + CBAM's grid is left
+    out there and here: it was added after its test score was seen). Empty for tasks set 2 does not score.
+    """
+    import sys
+    if str(ROOT / "tuning_grid") not in sys.path:
+        sys.path.insert(0, str(ROOT / "tuning_grid"))
+    import score_grid as SG
+    s = t.setting
+    if not any(s is x for x in MR.SETTINGS):
+        return []
+    rows = []
+    for nw in MR.NETWORKS:
+        key = (s.source, s.task, nw)
+        if key not in cache:   # red blotch on all 998 is scored twice (with and without Cab Franc)
+            cache[key] = SG.disease_tuned(s.source, s.task, nw, MR.positions(meta998, MR.disease_lr.load_meta(s.source)))
+        tu = cache[key]
+        if isinstance(tu, str):
+            rows.append([t.title, MR.cnn_name(nw, "mean"), tu, "", "", ""])
+            continue
+        sc = MR.score_model(t.panel, tu.prob[:, t.panel.idx])
+        picks = "; ".join(f"F{k + 1} {SG.short(SG.SETTINGS[c])}" for k, c in enumerate(tu.chosen))
+        rows.append([t.title, MR.cnn_name(nw, "mean"), picks, *score_cells(sc)])
+    return rows
+
+
+def disease_results_markdown(tasks: list[Task], models: list[Model], meta998) -> str:
+    """disease_classification/RESULTS.md: what was tried, a summary, set 1 per task (one setting per method,
+    ranked by validation loss within each band set), set 2 (the grid tuned per fold), then every model."""
+    ms = [m for m in models if m.kind == "disease" and len(m.seeds) == 5]
+    ts = [t for t in tasks if t.setting is not None and any(e.model.kind == "disease" for e in t.entries)]
+    head = ["#", "method", "bands", "setting", "seeds", "mean val. loss", "bal. acc. [95% CI]", "AUPRC [95% CI]",
+            "AUC [95% CI]"]
+
+    def refs(t: Task) -> list[list[str]]:
+        out = [["", "*chance*", "", "", "", "", f"{t.chance_ba:.3f}", f"{t.chance_ap:.3f}", "0.500"]]
+        return out + [["", f"*{r.name}*", "" if k[0] == MR.RULE else MR.BANDS_NAME[k[1]], "", "", "",
+                       *score_cells(r.score)] for k, r in t.refs.items()]
+
+    def row(t: Task, e: Scored, rank: str = "") -> list[str]:
+        return [rank, method_name(t, e, "../"), MR.BANDS_NAME[e.model.bands], e.model.setting,
+                seeds_text(e.model.seeds), val_cell(e), *score_cells(e.score)]
+
+    def ranked(es: list[Scored]) -> list[Scored]:
+        return sorted(es, key=lambda e: (mean_val(e), e.model.label))
+
+    def top_cell(t: Task, es: list[Scored]) -> str:
+        if not es:
+            return ""
+        e = ranked(es)[0]
+        return f"{e.name}: {e.score.ba:.3f} · {e.score.ap:.3f}"
+
+    cache: dict = {}
+    set2 = {t.title: disease_set2(t, meta998, cache) for t in ts}
+    summary = []
+    for t in ts:
+        s1 = [e for e in fixed_entries(t, "disease")]
+        two = {r[1]: (f"{float(r[3].split()[0]):.3f} · {float(r[4].split()[0]):.3f}" if r[3] else r[2])
+               for r in set2[t.title]}
+        summary.append([t.title, f"{t.chance_ba:.3f} · {t.chance_ap:.3f}", ref_cell(t, (MR.RULE, "all")),
+                        ref_cell(t, (MR.BASELINE, "all")),
+                        top_cell(t, [e for e in s1 if e.model.bands == "all"]),
+                        top_cell(t, [e for e in s1 if e.model.bands == "rgb"]),
+                        two.get(MR.cnn_name("small_cnn", "mean"), "–"),
+                        two.get(MR.cnn_name("small_resnet", "mean"), "–")])
+    lines = [
+        "# Disease: results", "",
+        "Built by `report_runs.py` (repo root) from every finished single-task disease CNN, with logistic regression "
+        "and the variety-only rule for reference; the six-head models are on "
+        "[../moo_single_task_learning/RESULTS.md](../moo_single_task_learning/RESULTS.md). Leafroll and red blotch are "
+        "always trained and scored separately. Every score is on field rows the model never trained on: 5 folds, "
+        "each training on three rows, stopping early on the next row (the validation row) and scored on the held-out "
+        "row. **Balanced accuracy (BA)**: the mean of the share of diseased leaves found and the share of healthy "
+        "leaves found, at P ≥ 0.5 (chance 0.5). **AUPRC**: area under the precision-recall curve (chance = the share "
+        "of diseased leaves). Brackets: 95% interval from 2000 resamples of leaves within each field row × class. The "
+        "five seeds' probabilities are averaged before scoring. **Mean val. loss**: seed 0's lowest validation loss, "
+        "averaged over the 5 folds. The **variety-only rule** guesses a leaf's disease from its variety's disease "
+        "rate alone; a pooled model must beat it to show it sees the disease rather than the variety. All "
+        "categories: [../RESULTS.md](../RESULTS.md) (set 1), [../RESULTS_TUNED.md](../RESULTS_TUNED.md) (set 2); "
+        "what was trained, cell by cell: [CONFIGURATIONS.md](CONFIGURATIONS.md).", "",
+        "## What was tried", "",
+        "- **Networks:** the small CNN and the small ResNet (`helpers/backbones.py`), each plain, with ECA "
+        "(channel attention) or with CBAM (channel + spatial attention); 6 backbones.",
+        "- **Pooling over the leaf:** mean pooling or attention pooling; 6 backbones × 2 = 12 CNNs.",
+        "- **Bands:** all 204 bands (each pixel SNV-normalised) or RGB (the bands nearest 640, 550 and 460 nm, each "
+        "pixel's r, g, b normalised).",
+        "- **Leaves trained on:** one variety at a time (Baco, Chardonnay, Vidal; Cab Franc has too few positives), "
+        "all 998 leaves, or Baco + Chardonnay + Vidal (red blotch without Cab Franc). Pooled leafroll always leaves "
+        "Cab Franc out (1 leafroll leaf in 250).",
+        "- **Plan setting** (every CNN, every leaf set; RGB on most): AdamW, learning rate 0.001, weight decay 0.01, "
+        "dropout 0.5.",
+        "- **AdamW grid** (`tuning_grid/`, 204 bands): learning rate 0.0003 / 0.001 / 0.003 × weight decay 0.0001 / "
+        "0.01 / 0.1 × dropout 0.25 / 0.5, the 17 settings other than the plan's. CNN and small ResNet with mean "
+        "pooling on every leaf set; CNN + CBAM with mean pooling on red blotch, all 998 leaves (added after its test "
+        "score was seen, so not in set 2).",
+        "- **The same for every CNN:** whole leaf on a 212 × 212 canvas; batch 8; rotations and flips; up to 80 "
+        "epochs, stopping early on the validation row's loss (patience 15); class-weighted cross-entropy; 5 seeds.",
+        "- **Logistic regression:** the leaf's mean spectrum (204 numbers, or 3 on RGB), standardised, L2 with "
+        "balanced class weights; C from 1e-5 to 1e3, chosen on each fold's validation row.", "",
+        f"{len(ms)} finished disease CNNs (a model = one network, bands, setting, leaf set and disease).", "",
+        "## Summary", "",
+        "BA · AUPRC. *Set 1, top*: of the methods at their one setting (below), the one with the lowest mean "
+        "validation loss. *Set 2*: the grid tuned per fold.", "",
+        *table(["task", "chance", "variety-only rule", "logistic regression (204 bands)", "set 1, top (204 bands)",
+                "set 1, top (RGB)", "set 2, CNN, mean pool", "set 2, small ResNet, mean pool"], summary), "",
+        "## Set 1: one setting per method, the same on every fold", "",
+        "Each method (network, pooling, bands, leaves trained on) keeps one learning rate, weight decay and dropout "
+        "on all 5 folds: of the settings it was trained with, the one with the lowest mean validation loss. Methods "
+        "trained at the plan's setting only keep it. Within each band set, ranked by mean validation loss (# = rank).",
+        ""]
+    for t in ts:
+        es = fixed_entries(t, "disease")
+        body = refs(t)
+        for bands in ("all", "rgb"):
+            body += [row(t, e, str(i + 1)) for i, e in enumerate(ranked([e for e in es if e.model.bands == bands]))]
+        lines += [f"### {t.title}", "", *table(head, body), ""]
+    lines += [
+        "## Set 2: the grid, tuned per fold", "",
+        "Only the methods trained at every grid setting (CNN and small ResNet, mean pooling, 204 bands). Each fold "
+        "takes the setting (learning rate / weight decay / dropout) with the lowest validation loss, the mean over the "
+        "5 seeds, on its own validation row, so folds can differ; the same numbers as "
+        "[../RESULTS_TUNED.md](../RESULTS_TUNED.md).", "",
+        *table(["task", "method", "setting chosen per fold (F = fold)", "bal. acc. [95% CI]", "AUPRC [95% CI]",
+                "AUC [95% CI]"], [r for t in ts for r in set2[t.title]]), "",
+        "## All results", "",
+        "Every finished disease CNN at every setting, per task: 204 bands first, then RGB; within each, by method, "
+        "then by mean validation loss.", ""]
+    for t in ts:
+        es = sorted((e for e in t.entries if e.model.kind == "disease"),
+                    key=lambda e: (e.model.bands != "all", e.name, e.model.source, mean_val(e)))
+        lines += [f"### {t.title}", "", *table(head[1:], [r[1:] for r in refs(t)] + [row(t, e)[1:] for e in es]), ""]
+    return "\n".join(lines)
+
+
 def main() -> None:
     """Score every model -> each run folder's reports, RESULTS.md, ALL_RUNS.md and each category's two pages."""
     log = get_logger("report_runs")
@@ -941,6 +1077,7 @@ def main() -> None:
     ALL_OUT.write_text(all_runs_markdown(tasks, [m for m in models if m.seeds and len(m.seeds) < 5]))
     for kind, folder in FAMILIES.items():
         page = (variety_results_markdown(next(t for t in tasks if t.setting is None), models) if kind == "variety"
+                else disease_results_markdown(tasks, models, meta998) if kind == "disease"
                 else family_results_markdown(kind, tasks))
         (folder / "RESULTS.md").write_text(page)
         (folder / "CONFIGURATIONS.md").write_text(family_config_markdown(kind, models))
