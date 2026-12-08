@@ -11,9 +11,7 @@
 - six-head small ResNet, SGD, MGDA-LGN: seed 0 on all 5 folds
 - six-head small ResNet, SGD, SVD-PGA: seed 0 on folds 1, 2, 3, 5; seeds 0–4 on fold 4
 - six-head small ResNet, SGD, OSNMF-PGA: seed 0 on all 5 folds
-- six-head small ResNet, SGD, UPGrad: seed 0 on all 5 folds
-
-**How to read it.** Each fold tests one held-out field row, never seen in training; the row after it picks the training epoch (validation). A model's score uses the mean probability of the seeds that finished each fold. Balanced accuracy (BA) calls a leaf diseased at P ≥ 0.5 (for variety, its most likely variety); chance is 0.5 (0.25 for variety). AUPRC is the area under the precision-recall curve (average precision); its chance level is the share of diseased leaves, given in the *chance* line. 95% intervals come from 2000 resamples of leaves within each field row × class. *Italic* lines are references on the same leaves; **bold** lines are this folder's models. Every model ranked: [ALL_RUNS.md](../../../ALL_RUNS.md); every fixed method per task: [RESULTS.md](../../../RESULTS.md); each method tuned per fold: [RESULTS_TUNED.md](../../../RESULTS_TUNED.md); every other metric: `metrics.md` here.
+- six-head small ResNet, SGD, UPGrad: seed 0 on folds 1, 2, 3, 5; seeds 0–4 on fold 4
 
 ## Variety (4 classes), all 998 leaves (998 leaves)
 
@@ -28,9 +26,7 @@
 | **six-head small ResNet, SGD, MGDA-LGN** | 0.849 [0.832, 0.864] | 0.935 [0.926, 0.944] | 0.970 [0.965, 0.974] | 0.490 · 0.576 | 0.950 · 0.989 | 0.985 · 0.998 | 0.935 · 0.965 | 0.885 · 0.996 |
 | **six-head small ResNet, SGD, SVD-PGA** | 0.839 [0.822, 0.856] | 0.898 [0.887, 0.909] | 0.943 [0.936, 0.950] | 0.605 · 0.615 | 0.870 · 0.981 | 0.975 · 1.000 | 0.955 · 0.989 | 0.790 · 0.911 |
 | **six-head small ResNet, SGD, OSNMF-PGA** | 0.838 [0.822, 0.855] | 0.894 [0.882, 0.906] | 0.942 [0.935, 0.949] | 0.655 · 0.611 | 0.895 · 0.972 | 0.995 · 0.997 | 0.820 · 0.958 | 0.825 · 0.913 |
-| **six-head small ResNet, SGD, UPGrad** | 0.876 [0.862, 0.890] | 0.957 [0.950, 0.963] | 0.980 [0.977, 0.983] | 0.510 · 0.636 | 0.985 · 0.991 | 0.990 · 1.000 | 0.965 · 0.994 | 0.930 · 0.996 |
-
-Fold k tests on row Rk of every variety (4 field rows, since each variety has its own rows R1–R5); the next row (R1 after R5) is validation and the other 3 train.
+| **six-head small ResNet, SGD, UPGrad** | 0.878 [0.864, 0.892] | 0.952 [0.945, 0.959] | 0.978 [0.974, 0.981] | 0.510 · 0.636 | 0.985 · 0.991 | 0.990 · 1.000 | 0.975 · 0.989 | 0.930 · 0.996 |
 
 ## Leafroll, pooled (255 + / 493 −)
 
@@ -46,11 +42,9 @@ Fold k tests on row Rk of every variety (4 field rows, since each variety has it
 | **six-head small ResNet, SGD, MGDA-LGN** | 0.594 [0.574, 0.613] | 0.451 [0.434, 0.480] | 0.650 [0.635, 0.665] | 0.603 · 0.539 | 0.715 · 0.666 | 0.566 · 0.566 | 0.540 · 0.224 | 0.575 · 0.410 |
 | **six-head small ResNet, SGD, SVD-PGA** | 0.597 [0.579, 0.614] | 0.481 [0.456, 0.512] | 0.656 [0.637, 0.672] | 0.506 · 0.496 | 0.699 · 0.637 | 0.521 · 0.400 | 0.515 · 0.223 | 0.680 · 0.460 |
 | **six-head small ResNet, SGD, OSNMF-PGA** | 0.604 [0.587, 0.621] | 0.497 [0.481, 0.520] | 0.665 [0.651, 0.679] | 0.623 · 0.630 | 0.717 · 0.629 | 0.451 · 0.393 | 0.520 · 0.176 | 0.709 · 0.468 |
-| **six-head small ResNet, SGD, UPGrad** | 0.607 [0.591, 0.622] | 0.499 [0.478, 0.526] | 0.667 [0.654, 0.679] | 0.663 · 0.532 | 0.681 · 0.624 | 0.523 · 0.501 | 0.533 · 0.213 | 0.667 · 0.410 |
+| **six-head small ResNet, SGD, UPGrad** | 0.607 [0.588, 0.623] | 0.507 [0.486, 0.534] | 0.677 [0.665, 0.689] | 0.663 · 0.532 | 0.681 · 0.624 | 0.523 · 0.501 | 0.471 · 0.215 | 0.667 · 0.410 |
 
-Fold k tests on row Rk of every variety (3 field rows, since each variety has its own rows R1–R5); the next row (R1 after R5) is validation and the other 3 train.
-
-Per variety, balanced accuracy · AUPRC (pooled scores can come from telling the varieties apart; within one variety the variety-only rule scores exactly chance):
+**Per variety** (BA · AUPRC)
 
 | model | Baco | Chardonnay | Vidal |
 |---|---|---|---|
@@ -63,7 +57,7 @@ Per variety, balanced accuracy · AUPRC (pooled scores can come from telling the
 | **six-head small ResNet, SGD, MGDA-LGN** | 0.481 · 0.398 | 0.448 · 0.494 | 0.508 · 0.124 |
 | **six-head small ResNet, SGD, SVD-PGA** | 0.514 · 0.574 | 0.442 · 0.544 | 0.545 · 0.112 |
 | **six-head small ResNet, SGD, OSNMF-PGA** | 0.483 · 0.557 | 0.428 · 0.536 | 0.505 · 0.140 |
-| **six-head small ResNet, SGD, UPGrad** | 0.492 · 0.496 | 0.423 · 0.557 | 0.495 · 0.101 |
+| **six-head small ResNet, SGD, UPGrad** | 0.496 · 0.520 | 0.431 · 0.559 | 0.495 · 0.101 |
 
 ## Leafroll, pooled, all 998 leaves, Cab Franc included (extra; six-head models only) (256 + / 742 −)
 
@@ -79,11 +73,9 @@ Per variety, balanced accuracy · AUPRC (pooled scores can come from telling the
 | **six-head small ResNet, SGD, MGDA-LGN** | 0.601 [0.583, 0.619] | 0.314 [0.305, 0.329] | 0.645 [0.630, 0.660] | 0.660 · 0.523 | 0.641 · 0.308 | 0.446 · 0.268 | 0.627 · 0.214 | 0.628 · 0.394 |
 | **six-head small ResNet, SGD, SVD-PGA** | 0.670 [0.652, 0.687] | 0.459 [0.433, 0.490] | 0.727 [0.712, 0.742] | 0.603 · 0.467 | 0.787 · 0.629 | 0.573 · 0.397 | 0.594 · 0.210 | 0.741 · 0.447 |
 | **six-head small ResNet, SGD, OSNMF-PGA** | 0.681 [0.664, 0.697] | 0.483 [0.467, 0.506] | 0.740 [0.728, 0.752] | 0.715 · 0.622 | 0.795 · 0.620 | 0.501 · 0.385 | 0.613 · 0.162 | 0.778 · 0.462 |
-| **six-head small ResNet, SGD, UPGrad** | 0.687 [0.672, 0.701] | 0.476 [0.454, 0.507] | 0.754 [0.743, 0.764] | 0.751 · 0.492 | 0.758 · 0.620 | 0.571 · 0.493 | 0.627 · 0.212 | 0.749 · 0.407 |
+| **six-head small ResNet, SGD, UPGrad** | 0.682 [0.666, 0.699] | 0.483 [0.461, 0.514] | 0.760 [0.749, 0.770] | 0.751 · 0.492 | 0.758 · 0.620 | 0.571 · 0.493 | 0.552 · 0.213 | 0.749 · 0.407 |
 
-Fold k tests on row Rk of every variety (4 field rows, since each variety has its own rows R1–R5); the next row (R1 after R5) is validation and the other 3 train.
-
-Per variety, balanced accuracy · AUPRC (pooled scores can come from telling the varieties apart; within one variety the variety-only rule scores exactly chance):
+**Per variety** (BA · AUPRC)
 
 | model | Baco | Cab Franc | Chardonnay | Vidal |
 |---|---|---|---|---|
@@ -96,7 +88,7 @@ Per variety, balanced accuracy · AUPRC (pooled scores can come from telling the
 | **six-head small ResNet, SGD, MGDA-LGN** | 0.481 · 0.398 | 0.829 · 0.017 | 0.448 · 0.494 | 0.508 · 0.124 |
 | **six-head small ResNet, SGD, SVD-PGA** | 0.514 · 0.574 | 0.452 · 0.004 | 0.442 · 0.544 | 0.545 · 0.112 |
 | **six-head small ResNet, SGD, OSNMF-PGA** | 0.483 · 0.557 | 0.474 · 0.004 | 0.428 · 0.536 | 0.505 · 0.140 |
-| **six-head small ResNet, SGD, UPGrad** | 0.492 · 0.496 | 0.486 · 0.009 | 0.423 · 0.557 | 0.495 · 0.101 |
+| **six-head small ResNet, SGD, UPGrad** | 0.496 · 0.520 | 0.486 · 0.010 | 0.431 · 0.559 | 0.495 · 0.101 |
 
 ## Red blotch, pooled, all 998 leaves (637 + / 361 −)
 
@@ -112,11 +104,9 @@ Per variety, balanced accuracy · AUPRC (pooled scores can come from telling the
 | **six-head small ResNet, SGD, MGDA-LGN** | 0.676 [0.662, 0.691] | 0.826 [0.812, 0.840] | 0.742 [0.730, 0.754] | 0.677 · 0.832 | 0.684 · 0.852 | 0.753 · 0.912 | 0.667 · 0.775 | 0.614 · 0.738 |
 | **six-head small ResNet, SGD, SVD-PGA** | 0.706 [0.689, 0.722] | 0.852 [0.845, 0.860] | 0.759 [0.748, 0.769] | 0.684 · 0.829 | 0.682 · 0.862 | 0.756 · 0.907 | 0.688 · 0.794 | 0.698 · 0.834 |
 | **six-head small ResNet, SGD, OSNMF-PGA** | 0.685 [0.672, 0.698] | 0.849 [0.842, 0.857] | 0.748 [0.737, 0.760] | 0.686 · 0.845 | 0.677 · 0.867 | 0.698 · 0.896 | 0.648 · 0.801 | 0.715 · 0.868 |
-| **six-head small ResNet, SGD, UPGrad** | 0.697 [0.685, 0.711] | 0.851 [0.844, 0.858] | 0.762 [0.752, 0.771] | 0.674 · 0.856 | 0.680 · 0.874 | 0.731 · 0.912 | 0.665 · 0.783 | 0.734 · 0.890 |
+| **six-head small ResNet, SGD, UPGrad** | 0.695 [0.682, 0.708] | 0.853 [0.846, 0.859] | 0.765 [0.756, 0.774] | 0.674 · 0.856 | 0.680 · 0.874 | 0.731 · 0.912 | 0.665 · 0.789 | 0.734 · 0.890 |
 
-Fold k tests on row Rk of every variety (4 field rows, since each variety has its own rows R1–R5); the next row (R1 after R5) is validation and the other 3 train.
-
-Per variety, balanced accuracy · AUPRC (pooled scores can come from telling the varieties apart; within one variety the variety-only rule scores exactly chance):
+**Per variety** (BA · AUPRC)
 
 | model | Baco | Cab Franc | Chardonnay | Vidal |
 |---|---|---|---|---|
@@ -129,7 +119,7 @@ Per variety, balanced accuracy · AUPRC (pooled scores can come from telling the
 | **six-head small ResNet, SGD, MGDA-LGN** | 0.474 · 0.528 | 0.510 · 0.959 | 0.511 · 0.411 | 0.509 · 0.750 |
 | **six-head small ResNet, SGD, SVD-PGA** | 0.533 · 0.567 | 0.494 · 0.972 | 0.529 · 0.416 | 0.551 · 0.721 |
 | **six-head small ResNet, SGD, OSNMF-PGA** | 0.500 · 0.573 | 0.490 · 0.971 | 0.516 · 0.389 | 0.479 · 0.691 |
-| **six-head small ResNet, SGD, UPGrad** | 0.482 · 0.566 | 0.483 · 0.952 | 0.511 · 0.387 | 0.550 · 0.713 |
+| **six-head small ResNet, SGD, UPGrad** | 0.482 · 0.562 | 0.496 · 0.951 | 0.511 · 0.389 | 0.506 · 0.716 |
 
 ## Red blotch, pooled, all 998 leaves, scored without Cab Franc (same models as all 998) (396 + / 352 −)
 
@@ -145,11 +135,9 @@ Per variety, balanced accuracy · AUPRC (pooled scores can come from telling the
 | **six-head small ResNet, SGD, MGDA-LGN** | 0.597 [0.581, 0.613] | 0.655 [0.634, 0.680] | 0.652 [0.639, 0.666] | 0.602 · 0.732 | 0.584 · 0.655 | 0.671 · 0.800 | 0.547 · 0.527 | 0.607 · 0.581 |
 | **six-head small ResNet, SGD, SVD-PGA** | 0.615 [0.595, 0.636] | 0.658 [0.642, 0.678] | 0.651 [0.634, 0.667] | 0.631 · 0.711 | 0.587 · 0.632 | 0.661 · 0.786 | 0.543 · 0.567 | 0.622 · 0.653 |
 | **six-head small ResNet, SGD, OSNMF-PGA** | 0.574 [0.557, 0.590] | 0.637 [0.617, 0.661] | 0.631 [0.614, 0.649] | 0.614 · 0.738 | 0.571 · 0.613 | 0.548 · 0.748 | 0.517 · 0.581 | 0.615 · 0.594 |
-| **six-head small ResNet, SGD, UPGrad** | 0.593 [0.576, 0.610] | 0.659 [0.637, 0.682] | 0.655 [0.641, 0.668] | 0.592 · 0.737 | 0.571 · 0.629 | 0.613 · 0.793 | 0.543 · 0.562 | 0.644 · 0.681 |
+| **six-head small ResNet, SGD, UPGrad** | 0.591 [0.575, 0.607] | 0.661 [0.641, 0.682] | 0.655 [0.643, 0.668] | 0.592 · 0.737 | 0.571 · 0.629 | 0.613 · 0.793 | 0.547 · 0.549 | 0.644 · 0.681 |
 
-Fold k tests on row Rk of every variety (3 field rows, since each variety has its own rows R1–R5); the next row (R1 after R5) is validation and the other 3 train.
-
-Per variety, balanced accuracy · AUPRC (pooled scores can come from telling the varieties apart; within one variety the variety-only rule scores exactly chance):
+**Per variety** (BA · AUPRC)
 
 | model | Baco | Chardonnay | Vidal |
 |---|---|---|---|
@@ -162,4 +150,4 @@ Per variety, balanced accuracy · AUPRC (pooled scores can come from telling the
 | **six-head small ResNet, SGD, MGDA-LGN** | 0.474 · 0.528 | 0.511 · 0.411 | 0.509 · 0.750 |
 | **six-head small ResNet, SGD, SVD-PGA** | 0.533 · 0.567 | 0.529 · 0.416 | 0.551 · 0.721 |
 | **six-head small ResNet, SGD, OSNMF-PGA** | 0.500 · 0.573 | 0.516 · 0.389 | 0.479 · 0.691 |
-| **six-head small ResNet, SGD, UPGrad** | 0.482 · 0.566 | 0.511 · 0.387 | 0.550 · 0.713 |
+| **six-head small ResNet, SGD, UPGrad** | 0.482 · 0.562 | 0.511 · 0.389 | 0.506 · 0.716 |

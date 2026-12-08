@@ -1,7 +1,5 @@
 # Variety: results
 
-Built by `report_runs.py` (repo root) from every finished variety CNN, with logistic regression for reference. The task: tell the four varieties (Baco, Cab Franc, Chardonnay, Vidal) apart, 998 leaves. Every score is on field rows the model never trained on: 5 folds, each training on three rows, stopping early on the next row (the validation row) and scored on the held-out row. **Balanced accuracy (BA)**: the mean share of each variety found (chance 0.25). **AUPRC** and **AUC**: one-vs-rest, averaged over the varieties. Brackets: 95% interval from 2000 resamples of leaves within each field row × variety. The five seeds' probabilities are averaged before scoring. **Mean val. loss**: seed 0's lowest validation loss, averaged over the 5 folds. All categories: [../RESULTS.md](../RESULTS.md) (set 1), [../RESULTS_TUNED.md](../RESULTS_TUNED.md) (set 2); what was trained, cell by cell: [CONFIGURATIONS.md](CONFIGURATIONS.md).
-
 ## What was tried
 
 - **Networks:** the small CNN and the small ResNet (`helpers/backbones.py`), each plain, with ECA (channel attention) or with CBAM (channel + spatial attention); 6 backbones.
@@ -41,8 +39,6 @@ Built by `report_runs.py` (repo root) from every finished variety CNN, with logi
 | small ResNet, mean pool | RGB | plan only (1) |
 
 ## Set 1: one setting per method, the same on every fold
-
-Each method (network, pooling, bands) keeps one learning rate, weight decay and dropout on all 5 folds: of the settings it was trained with, the one with the lowest mean validation loss. Methods trained at the plan's setting only keep it. Ranked by mean validation loss, so the first row is the top method by validation loss.
 
 ### 204 bands
 
@@ -84,8 +80,6 @@ Each method (network, pooling, bands) keeps one learning rate, weight decay and 
 
 ## Set 2: the grid, tuned per fold
 
-Only the methods trained at every grid setting (CNN and small ResNet, mean pooling, 204 bands). Each fold takes the setting (learning rate / weight decay / dropout) with the lowest validation loss, the mean over the 5 seeds, on its own validation row, so folds can differ; the same numbers as [../RESULTS_TUNED.md](../RESULTS_TUNED.md).
-
 | model | bands | setting chosen per fold (F = fold) | bal. acc. [95% CI] | AUPRC [95% CI] | AUC [95% CI] |
 |---|---|---|---|---|---|
 | *chance* |  |  | 0.250 | 0.250 | 0.500 |
@@ -94,8 +88,6 @@ Only the methods trained at every grid setting (CNN and small ResNet, mean pooli
 | small ResNet, mean pool | 204 bands | F1 0.0003 / 0.1 / 0.25; F2 0.001 / 0.0001 / 0.25; F3 0.0003 / 0.0001 / 0.5; F4 0.001 / 0.0001 / 0.5; F5 0.0003 / 0.01 / 0.25 | 0.907 [0.896, 0.918] | 0.966 [0.961, 0.971] | 0.984 [0.981, 0.987] |
 
 ## All results
-
-Every finished variety CNN at every setting (58 models): 204 bands first, then RGB; within each, by model, then by mean validation loss.
 
 | model | bands | setting | seeds | mean val. loss | bal. acc. [95% CI] | AUPRC [95% CI] | AUC [95% CI] |
 |---|---|---|---|---|---|---|---|

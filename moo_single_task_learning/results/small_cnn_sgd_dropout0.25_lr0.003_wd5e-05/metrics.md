@@ -1,7 +1,5 @@
 # Six-head CNN (MOO): CNN, SGD, 204 bands: every metric
 
-Same models, leaves and resamples as `final_report.md`. Sensitivity (= recall): share of positive leaves called positive. Specificity: share of negative leaves called negative. Precision: share of positive calls that are right. F1: harmonic mean of precision and sensitivity. A leaf is called positive at P ≥ 0.5.
-
 ## Variety (4 classes), all 998 leaves (998 leaves)
 
 | model | accuracy [95% CI] |
@@ -50,7 +48,7 @@ Same models, leaves and resamples as `final_report.md`. Sensitivity (= recall): 
 | six-head CNN, SGD, UPGrad | Chardonnay | 0.980 | 0.976 |
 | six-head CNN, SGD, UPGrad | Vidal | 0.788 | 0.952 |
 
-Confusion counts (rows = true variety, columns = predicted):
+**Confusion counts**
 
 | model | true \ predicted | Baco | Cab Franc | Chardonnay | Vidal |
 |---|---|---|---|---|---|
@@ -100,7 +98,7 @@ Confusion counts (rows = true variety, columns = predicted):
 | six-head CNN, SGD, OSNMF-PGA | 0.600 [0.584, 0.616] | 0.835 [0.804, 0.863] | 0.479 [0.458, 0.499] | 0.453 [0.440, 0.466] | 0.588 [0.571, 0.604] |
 | six-head CNN, SGD, UPGrad | 0.580 [0.564, 0.596] | 0.671 [0.643, 0.694] | 0.533 [0.513, 0.554] | 0.426 [0.412, 0.441] | 0.521 [0.505, 0.538] |
 
-Confusion counts (P ≥ 0.5 called positive):
+**Confusion counts** (P ≥ 0.5)
 
 | model | true +, called + | true +, called − | true −, called + | true −, called − |
 |---|---|---|---|---|
@@ -126,7 +124,7 @@ Confusion counts (P ≥ 0.5 called positive):
 | six-head CNN, SGD, OSNMF-PGA | 0.690 [0.677, 0.704] | 0.832 [0.805, 0.859] | 0.642 [0.627, 0.658] | 0.445 [0.432, 0.459] | 0.580 [0.563, 0.597] |
 | six-head CNN, SGD, UPGrad | 0.682 [0.670, 0.695] | 0.668 [0.641, 0.691] | 0.687 [0.674, 0.702] | 0.424 [0.410, 0.440] | 0.519 [0.502, 0.536] |
 
-Confusion counts (P ≥ 0.5 called positive):
+**Confusion counts** (P ≥ 0.5)
 
 | model | true +, called + | true +, called − | true −, called + | true −, called − |
 |---|---|---|---|---|
@@ -152,7 +150,7 @@ Confusion counts (P ≥ 0.5 called positive):
 | six-head CNN, SGD, OSNMF-PGA | 0.676 [0.664, 0.687] | 0.641 [0.626, 0.655] | 0.740 [0.723, 0.759] | 0.813 [0.801, 0.824] | 0.716 [0.705, 0.728] |
 | six-head CNN, SGD, UPGrad | 0.660 [0.648, 0.672] | 0.598 [0.582, 0.614] | 0.770 [0.751, 0.789] | 0.821 [0.808, 0.833] | 0.692 [0.679, 0.704] |
 
-Confusion counts (P ≥ 0.5 called positive):
+**Confusion counts** (P ≥ 0.5)
 
 | model | true +, called + | true +, called − | true −, called + | true −, called − |
 |---|---|---|---|---|
@@ -178,7 +176,7 @@ Confusion counts (P ≥ 0.5 called positive):
 | six-head CNN, SGD, OSNMF-PGA | 0.590 [0.576, 0.604] | 0.439 [0.419, 0.460] | 0.759 [0.739, 0.778] | 0.672 [0.652, 0.692] | 0.531 [0.512, 0.551] |
 | six-head CNN, SGD, UPGrad | 0.568 [0.553, 0.583] | 0.374 [0.354, 0.394] | 0.787 [0.767, 0.807] | 0.664 [0.640, 0.688] | 0.478 [0.458, 0.499] |
 
-Confusion counts (P ≥ 0.5 called positive):
+**Confusion counts** (P ≥ 0.5)
 
 | model | true +, called + | true +, called − | true −, called + | true −, called − |
 |---|---|---|---|---|

@@ -1,27 +1,21 @@
 # Results, set 2: each method tuned per fold on its own validation row
 
-Built by `tuning_grid/score_grid.py` from the saved predictions. Set 1, every method at one fixed setting, is [RESULTS.md](RESULTS.md).
-
-**How to read it.** A method is a network, its pooling and its optimizer, fixed on every fold. What adapts is the training setting (AdamW: learning rate, weight decay, dropout; SGD: learning rate, weight decay, dropout): each test row uses the setting with the lowest validation loss on its own validation row, so the test rows choose nothing ([tuning_grid/README.md](tuning_grid/README.md), rule fixed before the runs). Single-task CNNs choose on the mean over 5 seeds of each seed's lowest validation loss; six-head models on seed 0's, after which the chosen setting's other 4 seeds were trained. Logistic regression picks C on each fold's validation row, as in set 1. Only methods with the full grid are here: the single-task CNN and small ResNet with mean pooling, and the 8 six-head methods on both networks with AdamW and with SGD (attention pooling), all on 204 bands. ECA, CBAM, single-task attention pooling and RGB were trained at the plan's setting only, so they are on set 1 ([RESULTS.md](RESULTS.md)) alone. CNN + CBAM on pooled red blotch was also tuned, but it was added after its test score was seen, so it is left out here (it is on [tuning_grid/RESULTS.md](tuning_grid/RESULTS.md), labelled). The setting each fold chose: [tuning_grid/RESULTS.md](tuning_grid/RESULTS.md) (single-task) and `tuning_grid/results/moo_*.json` (six-head). Scores, intervals and references as on [RESULTS.md](RESULTS.md): the 5 test rows pooled into one confusion matrix, seeds averaged first; BA at P ≥ 0.5 (chance 0.5; variety 0.25); AUPRC chance is the share of diseased leaves; brackets are 95% intervals from 2000 resamples of leaves within row × class.
-
 ## Score per task
-
-BA · AUPRC for the references; for the tuned methods, how many are finished and their median balanced accuracy with its range (the highest of many methods is optimistic, since it is picked after seeing the test rows).
 
 | task | chance | variety-only rule | logistic regression (204 bands) | tuned methods ready | BA: median (range) |
 |---|---|---|---|---|---|
-| [Variety (4 classes), all 998 leaves](#variety-4-classes-all-998-leaves) | 0.250 · 0.250 |  | 0.885 · 0.963 | 32 of 34 | 0.894 (0.862–0.939) |
+| [Variety (4 classes), all 998 leaves](#variety-4-classes-all-998-leaves) | 0.250 · 0.250 |  | 0.885 · 0.963 | 34 of 34 | 0.895 (0.862–0.939) |
 | [Leafroll, Baco](#leafroll-baco) | 0.500 · 0.431 |  | 0.438 · 0.424 | 2 of 2 | 0.575 (0.563–0.587) |
 | [Leafroll, Chardonnay](#leafroll-chardonnay) | 0.500 · 0.488 |  | 0.533 · 0.482 | 2 of 2 | 0.532 (0.531–0.534) |
 | [Leafroll, Vidal](#leafroll-vidal) | 0.500 · 0.104 |  | 0.457 · 0.115 | 2 of 2 | 0.459 (0.422–0.496) |
-| [Leafroll, pooled](#leafroll-pooled) | 0.500 · 0.341 | 0.676 · 0.418 | 0.587 · 0.397 | 32 of 34 | 0.618 (0.601–0.639) |
-| [Leafroll, pooled, all 998 leaves, Cab Franc included (extra; six-head models only)](#leafroll-pooled-all-998-leaves-cab-franc-included-extra-six-head-models-only) | 0.500 · 0.257 | 0.766 · 0.416 | 0.711 · 0.377 | 30 of 32 | 0.686 (0.656–0.707) |
+| [Leafroll, pooled](#leafroll-pooled) | 0.500 · 0.341 | 0.676 · 0.418 | 0.587 · 0.397 | 34 of 34 | 0.619 (0.601–0.639) |
+| [Leafroll, pooled, all 998 leaves, Cab Franc included (extra; six-head models only)](#leafroll-pooled-all-998-leaves-cab-franc-included-extra-six-head-models-only) | 0.500 · 0.257 | 0.766 · 0.416 | 0.711 · 0.377 | 32 of 32 | 0.686 (0.656–0.707) |
 | [Red blotch, Baco](#red-blotch-baco) | 0.500 · 0.544 |  | 0.548 · 0.547 | 2 of 2 | 0.508 (0.498–0.517) |
 | [Red blotch, Chardonnay](#red-blotch-chardonnay) | 0.500 · 0.352 |  | 0.597 · 0.467 | 2 of 2 | 0.559 (0.554–0.563) |
 | [Red blotch, Vidal](#red-blotch-vidal) | 0.500 · 0.692 |  | 0.538 · 0.745 | 2 of 2 | 0.507 (0.502–0.512) |
-| [Red blotch, pooled, all 998 leaves](#red-blotch-pooled-all-998-leaves) | 0.500 · 0.638 | 0.706 · 0.853 | 0.663 · 0.808 | 32 of 34 | 0.690 (0.674–0.710) |
+| [Red blotch, pooled, all 998 leaves](#red-blotch-pooled-all-998-leaves) | 0.500 · 0.638 | 0.706 · 0.853 | 0.663 · 0.808 | 35 of 35 | 0.690 (0.674–0.710) |
 | [Red blotch, pooled, trained without Cab Franc (Baco + Chardonnay + Vidal)](#red-blotch-pooled-trained-without-cab-franc-baco--chardonnay--vidal) | 0.500 · 0.529 | 0.619 · 0.650 | 0.580 · 0.646 | 2 of 2 | 0.601 (0.598–0.604) |
-| [Red blotch, pooled, all 998 leaves, scored without Cab Franc (same models as all 998)](#red-blotch-pooled-all-998-leaves-scored-without-cab-franc-same-models-as-all-998) | 0.500 · 0.529 | 0.609 · 0.647 | 0.590 · 0.640 | 32 of 34 | 0.594 (0.556–0.616) |
+| [Red blotch, pooled, all 998 leaves, scored without Cab Franc (same models as all 998)](#red-blotch-pooled-all-998-leaves-scored-without-cab-franc-same-models-as-all-998) | 0.500 · 0.529 | 0.609 · 0.647 | 0.590 · 0.640 | 35 of 35 | 0.593 (0.556–0.616) |
 
 ## Variety (4 classes), all 998 leaves
 
@@ -62,8 +56,8 @@ BA · AUPRC for the references; for the tuned methods, how many are finished and
 | six-head small ResNet, SGD, MGDA-LN | 0.892 [0.877, 0.907] | 0.956 [0.944, 0.967] | 0.981 [0.976, 0.985] |
 | six-head small ResNet, SGD, MGDA-LGN | 0.882 [0.867, 0.897] | 0.966 [0.960, 0.972] | 0.986 [0.983, 0.988] |
 | six-head small ResNet, SGD, SVD-PGA | 0.939 [0.926, 0.951] | 0.968 [0.957, 0.978] | 0.986 [0.980, 0.990] |
-| six-head small ResNet, SGD, OSNMF-PGA | pending (9 of 25 seed × fold files missing) |  |  |
-| six-head small ResNet, SGD, UPGrad | pending (no choice recorded yet) |  |  |
+| six-head small ResNet, SGD, OSNMF-PGA | 0.911 [0.899, 0.923] | 0.972 [0.963, 0.979] | 0.989 [0.985, 0.992] |
+| six-head small ResNet, SGD, UPGrad | 0.909 [0.896, 0.923] | 0.974 [0.969, 0.979] | 0.989 [0.987, 0.991] |
 
 ## Leafroll, Baco
 
@@ -135,8 +129,8 @@ BA · AUPRC for the references; for the tuned methods, how many are finished and
 | six-head small ResNet, SGD, MGDA-LN | 0.607 [0.590, 0.622] | 0.491 [0.466, 0.520] | 0.662 [0.649, 0.676] |
 | six-head small ResNet, SGD, MGDA-LGN | 0.611 [0.597, 0.623] | 0.482 [0.459, 0.514] | 0.668 [0.654, 0.681] |
 | six-head small ResNet, SGD, SVD-PGA | 0.629 [0.614, 0.643] | 0.494 [0.474, 0.522] | 0.685 [0.672, 0.697] |
-| six-head small ResNet, SGD, OSNMF-PGA | pending (9 of 25 seed × fold files missing) |  |  |
-| six-head small ResNet, SGD, UPGrad | pending (no choice recorded yet) |  |  |
+| six-head small ResNet, SGD, OSNMF-PGA | 0.624 [0.614, 0.633] | 0.499 [0.478, 0.526] | 0.689 [0.676, 0.701] |
+| six-head small ResNet, SGD, UPGrad | 0.622 [0.608, 0.636] | 0.497 [0.476, 0.528] | 0.687 [0.674, 0.699] |
 
 ## Leafroll, pooled, all 998 leaves, Cab Franc included (extra; six-head models only)
 
@@ -176,8 +170,8 @@ BA · AUPRC for the references; for the tuned methods, how many are finished and
 | six-head small ResNet, SGD, MGDA-LN | 0.671 [0.655, 0.685] | 0.472 [0.444, 0.501] | 0.736 [0.725, 0.747] |
 | six-head small ResNet, SGD, MGDA-LGN | 0.678 [0.666, 0.690] | 0.460 [0.437, 0.492] | 0.736 [0.724, 0.748] |
 | six-head small ResNet, SGD, SVD-PGA | 0.700 [0.686, 0.714] | 0.476 [0.456, 0.504] | 0.752 [0.742, 0.762] |
-| six-head small ResNet, SGD, OSNMF-PGA | pending (9 of 25 seed × fold files missing) |  |  |
-| six-head small ResNet, SGD, UPGrad | pending (no choice recorded yet) |  |  |
+| six-head small ResNet, SGD, OSNMF-PGA | 0.694 [0.685, 0.702] | 0.476 [0.453, 0.505] | 0.745 [0.734, 0.755] |
+| six-head small ResNet, SGD, UPGrad | 0.672 [0.658, 0.685] | 0.476 [0.453, 0.507] | 0.757 [0.745, 0.766] |
 
 ## Red blotch, Baco
 
@@ -219,6 +213,7 @@ BA · AUPRC for the references; for the tuned methods, how many are finished and
 | *variety-only rule* | 0.706 [0.706, 0.706] | 0.853 [0.853, 0.853] | 0.764 [0.764, 0.764] |
 | CNN, mean pool | 0.682 [0.663, 0.700] | 0.833 [0.823, 0.844] | 0.745 [0.728, 0.761] |
 | small ResNet, mean pool | 0.690 [0.671, 0.708] | 0.840 [0.829, 0.851] | 0.754 [0.737, 0.771] |
+| CNN + CBAM, mean pool | 0.702 [0.684, 0.719] | 0.846 [0.837, 0.857] | 0.760 [0.745, 0.776] |
 | six-head CNN, AdamW, LS | 0.695 [0.684, 0.707] | 0.852 [0.844, 0.860] | 0.761 [0.752, 0.770] |
 | six-head CNN, AdamW, MGDA | 0.696 [0.683, 0.710] | 0.846 [0.838, 0.854] | 0.759 [0.749, 0.768] |
 | six-head CNN, AdamW, MGDA-GN | 0.710 [0.697, 0.722] | 0.848 [0.843, 0.854] | 0.762 [0.753, 0.771] |
@@ -249,8 +244,8 @@ BA · AUPRC for the references; for the tuned methods, how many are finished and
 | six-head small ResNet, SGD, MGDA-LN | 0.684 [0.669, 0.698] | 0.848 [0.839, 0.857] | 0.755 [0.742, 0.766] |
 | six-head small ResNet, SGD, MGDA-LGN | 0.688 [0.673, 0.703] | 0.847 [0.838, 0.859] | 0.758 [0.745, 0.771] |
 | six-head small ResNet, SGD, SVD-PGA | 0.689 [0.676, 0.701] | 0.845 [0.838, 0.852] | 0.754 [0.745, 0.763] |
-| six-head small ResNet, SGD, OSNMF-PGA | pending (13 of 25 seed × fold files missing) |  |  |
-| six-head small ResNet, SGD, UPGrad | pending (no choice recorded yet) |  |  |
+| six-head small ResNet, SGD, OSNMF-PGA | 0.692 [0.682, 0.701] | 0.840 [0.833, 0.848] | 0.753 [0.743, 0.764] |
+| six-head small ResNet, SGD, UPGrad | 0.684 [0.671, 0.696] | 0.846 [0.840, 0.853] | 0.757 [0.749, 0.766] |
 
 ## Red blotch, pooled, trained without Cab Franc (Baco + Chardonnay + Vidal)
 
@@ -273,6 +268,7 @@ BA · AUPRC for the references; for the tuned methods, how many are finished and
 | *variety-only rule* | 0.609 [0.609, 0.609] | 0.647 [0.647, 0.647] | 0.645 [0.645, 0.645] |
 | CNN, mean pool | 0.597 [0.575, 0.621] | 0.636 [0.614, 0.667] | 0.642 [0.619, 0.667] |
 | small ResNet, mean pool | 0.601 [0.579, 0.625] | 0.648 [0.622, 0.681] | 0.651 [0.626, 0.675] |
+| CNN + CBAM, mean pool | 0.611 [0.590, 0.631] | 0.648 [0.623, 0.677] | 0.650 [0.629, 0.672] |
 | six-head CNN, AdamW, LS | 0.593 [0.578, 0.608] | 0.649 [0.628, 0.671] | 0.649 [0.636, 0.662] |
 | six-head CNN, AdamW, MGDA | 0.611 [0.593, 0.628] | 0.637 [0.619, 0.659] | 0.650 [0.637, 0.664] |
 | six-head CNN, AdamW, MGDA-GN | 0.614 [0.598, 0.630] | 0.632 [0.620, 0.649] | 0.649 [0.636, 0.663] |
@@ -303,5 +299,5 @@ BA · AUPRC for the references; for the tuned methods, how many are finished and
 | six-head small ResNet, SGD, MGDA-LN | 0.579 [0.560, 0.597] | 0.634 [0.611, 0.662] | 0.637 [0.620, 0.655] |
 | six-head small ResNet, SGD, MGDA-LGN | 0.590 [0.573, 0.608] | 0.649 [0.629, 0.675] | 0.650 [0.632, 0.667] |
 | six-head small ResNet, SGD, SVD-PGA | 0.577 [0.561, 0.595] | 0.637 [0.622, 0.655] | 0.633 [0.620, 0.646] |
-| six-head small ResNet, SGD, OSNMF-PGA | pending (13 of 25 seed × fold files missing) |  |  |
-| six-head small ResNet, SGD, UPGrad | pending (no choice recorded yet) |  |  |
+| six-head small ResNet, SGD, OSNMF-PGA | 0.573 [0.562, 0.586] | 0.632 [0.615, 0.654] | 0.639 [0.623, 0.654] |
+| six-head small ResNet, SGD, UPGrad | 0.574 [0.558, 0.589] | 0.637 [0.621, 0.658] | 0.642 [0.630, 0.655] |

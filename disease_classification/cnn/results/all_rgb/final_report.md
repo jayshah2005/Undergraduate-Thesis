@@ -9,8 +9,6 @@
 - Red blotch, CNN, attention pool: 5 seeds × 5 folds
 - Red blotch, CNN, mean pool: 5 seeds × 5 folds
 
-**How to read it.** Each fold tests one held-out field row, never seen in training; the row after it picks the training epoch (validation). A model's score uses the mean probability of the seeds that finished each fold. Balanced accuracy (BA) calls a leaf diseased at P ≥ 0.5 (for variety, its most likely variety); chance is 0.5 (0.25 for variety). AUPRC is the area under the precision-recall curve (average precision); its chance level is the share of diseased leaves, given in the *chance* line. 95% intervals come from 2000 resamples of leaves within each field row × class. *Italic* lines are references on the same leaves; **bold** lines are this folder's models. Every model ranked: [ALL_RUNS.md](../../../../ALL_RUNS.md); every fixed method per task: [RESULTS.md](../../../../RESULTS.md); each method tuned per fold: [RESULTS_TUNED.md](../../../../RESULTS_TUNED.md); every other metric: `metrics.md` here.
-
 ## Leafroll, pooled (255 + / 493 −)
 
 | model | bal. acc. [95% CI] | AUPRC [95% CI] | AUC [95% CI] | Fold 1 (R1): BA · AUPRC | Fold 2 (R2): BA · AUPRC | Fold 3 (R3): BA · AUPRC | Fold 4 (R4): BA · AUPRC | Fold 5 (R5): BA · AUPRC |
@@ -21,9 +19,7 @@
 | **CNN, attention pool** | 0.615 [0.590, 0.638] | 0.408 [0.385, 0.441] | 0.614 [0.589, 0.639] | 0.618 · 0.464 | 0.646 · 0.625 | 0.631 · 0.536 | 0.532 · 0.321 | 0.647 · 0.437 |
 | **CNN, mean pool** | 0.607 [0.581, 0.631] | 0.411 [0.387, 0.445] | 0.619 [0.594, 0.643] | 0.582 · 0.457 | 0.650 · 0.595 | 0.624 · 0.506 | 0.532 · 0.393 | 0.648 · 0.426 |
 
-Fold k tests on row Rk of every variety (3 field rows, since each variety has its own rows R1–R5); the next row (R1 after R5) is validation and the other 3 train.
-
-Per variety, balanced accuracy · AUPRC (pooled scores can come from telling the varieties apart; within one variety the variety-only rule scores exactly chance):
+**Per variety** (BA · AUPRC)
 
 | model | Baco | Chardonnay | Vidal |
 |---|---|---|---|
@@ -42,9 +38,7 @@ Per variety, balanced accuracy · AUPRC (pooled scores can come from telling the
 | **CNN, attention pool** | 0.669 [0.650, 0.688] | 0.838 [0.827, 0.849] | 0.747 [0.732, 0.762] | 0.632 · 0.873 | 0.672 · 0.852 | 0.709 · 0.906 | 0.635 · 0.759 | 0.700 · 0.850 |
 | **CNN, mean pool** | 0.671 [0.652, 0.689] | 0.832 [0.823, 0.842] | 0.742 [0.728, 0.757] | 0.642 · 0.874 | 0.657 · 0.848 | 0.711 · 0.885 | 0.640 · 0.760 | 0.706 · 0.842 |
 
-Fold k tests on row Rk of every variety (4 field rows, since each variety has its own rows R1–R5); the next row (R1 after R5) is validation and the other 3 train.
-
-Per variety, balanced accuracy · AUPRC (pooled scores can come from telling the varieties apart; within one variety the variety-only rule scores exactly chance):
+**Per variety** (BA · AUPRC)
 
 | model | Baco | Cab Franc | Chardonnay | Vidal |
 |---|---|---|---|---|
@@ -63,9 +57,7 @@ Per variety, balanced accuracy · AUPRC (pooled scores can come from telling the
 | **CNN, attention pool** | 0.593 [0.571, 0.615] | 0.667 [0.644, 0.693] | 0.655 [0.635, 0.675] | 0.584 · 0.747 | 0.621 · 0.712 | 0.599 · 0.789 | 0.526 · 0.549 | 0.636 · 0.633 |
 | **CNN, mean pool** | 0.583 [0.561, 0.605] | 0.648 [0.628, 0.672] | 0.643 [0.622, 0.663] | 0.595 · 0.756 | 0.576 · 0.677 | 0.577 · 0.715 | 0.533 · 0.538 | 0.636 · 0.631 |
 
-Fold k tests on row Rk of every variety (3 field rows, since each variety has its own rows R1–R5); the next row (R1 after R5) is validation and the other 3 train.
-
-Per variety, balanced accuracy · AUPRC (pooled scores can come from telling the varieties apart; within one variety the variety-only rule scores exactly chance):
+**Per variety** (BA · AUPRC)
 
 | model | Baco | Chardonnay | Vidal |
 |---|---|---|---|

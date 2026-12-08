@@ -1,14 +1,12 @@
 # Disease CNN: CNN, all 998 leaves, 204 bands: every metric
 
-Same models, leaves and resamples as `final_report.md`. Sensitivity (= recall): share of positive leaves called positive. Specificity: share of negative leaves called negative. Precision: share of positive calls that are right. F1: harmonic mean of precision and sensitivity. A leaf is called positive at P ≥ 0.5.
-
 ## Leafroll, pooled (255 + / 493 −)
 
 | model | accuracy [95% CI] | sensitivity [95% CI] | specificity [95% CI] | precision [95% CI] | F1 [95% CI] |
 |---|---|---|---|---|---|
 | CNN, mean pool | 0.590 [0.571, 0.608] | 0.663 [0.631, 0.694] | 0.552 [0.529, 0.574] | 0.433 [0.416, 0.451] | 0.524 [0.503, 0.544] |
 
-Confusion counts (P ≥ 0.5 called positive):
+**Confusion counts** (P ≥ 0.5)
 
 | model | true +, called + | true +, called − | true −, called + | true −, called − |
 |---|---|---|---|---|
@@ -20,7 +18,7 @@ Confusion counts (P ≥ 0.5 called positive):
 |---|---|---|---|---|---|
 | CNN, mean pool | 0.673 [0.655, 0.689] | 0.641 [0.619, 0.661] | 0.731 [0.706, 0.759] | 0.808 [0.792, 0.824] | 0.715 [0.697, 0.731] |
 
-Confusion counts (P ≥ 0.5 called positive):
+**Confusion counts** (P ≥ 0.5)
 
 | model | true +, called + | true +, called − | true −, called + | true −, called − |
 |---|---|---|---|---|
@@ -32,7 +30,7 @@ Confusion counts (P ≥ 0.5 called positive):
 |---|---|---|---|---|---|
 | CNN, mean pool | 0.594 [0.574, 0.615] | 0.457 [0.427, 0.490] | 0.747 [0.722, 0.773] | 0.670 [0.644, 0.699] | 0.544 [0.515, 0.572] |
 
-Confusion counts (P ≥ 0.5 called positive):
+**Confusion counts** (P ≥ 0.5)
 
 | model | true +, called + | true +, called − | true −, called + | true −, called − |
 |---|---|---|---|---|

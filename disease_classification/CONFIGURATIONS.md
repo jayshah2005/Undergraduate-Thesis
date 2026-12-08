@@ -18,8 +18,8 @@ Leafroll and red blotch are trained and scored separately. Each cell gives the n
 | CNN + ECA, mean pool | ✓ 1 on all 5 leaf sets | ✓ 1 on 4 leaf sets, not Baco + Chardonnay + Vidal | – | – |
 | CNN, attention pool | ✓ 1 on all 5 leaf sets | ✓ 1 on 4 leaf sets, not Baco + Chardonnay + Vidal | – | – |
 | CNN, mean pool | ✓ 1 on all 5 leaf sets | ✓ 1 on 4 leaf sets, not Baco + Chardonnay + Vidal | ✓ 17 on all 5 leaf sets | – |
-| small ResNet + CBAM, attention pool | ✓ 1 on all 5 leaf sets | ✓ 1 on 3 leaf sets, not all 998 or Baco + Chardonnay + Vidal | – | – |
-| small ResNet + CBAM, mean pool | ✓ 1 on all 5 leaf sets | ✓ 1 on 3 leaf sets, not all 998 or Baco + Chardonnay + Vidal | – | – |
+| small ResNet + CBAM, attention pool | ✓ 1 on all 5 leaf sets | ✓ 1 on 4 leaf sets, not Baco + Chardonnay + Vidal | – | – |
+| small ResNet + CBAM, mean pool | ✓ 1 on all 5 leaf sets | ✓ 1 on 4 leaf sets, not Baco + Chardonnay + Vidal | – | – |
 | small ResNet + ECA, attention pool | ✓ 1 on all 5 leaf sets | ✓ 1 on 4 leaf sets, not Baco + Chardonnay + Vidal | – | – |
 | small ResNet + ECA, mean pool | ✓ 1 on all 5 leaf sets | ✓ 1 on 4 leaf sets, not Baco + Chardonnay + Vidal | – | – |
 | small ResNet, attention pool | ✓ 1 on all 5 leaf sets | ✓ 1 on 4 leaf sets, not Baco + Chardonnay + Vidal | – | – |

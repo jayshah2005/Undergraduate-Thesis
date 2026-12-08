@@ -1,7 +1,5 @@
 # Variety CNN: CNN + ECA, mean pool, RGB: every metric
 
-Same models, leaves and resamples as `final_report.md`. Sensitivity (= recall): share of positive leaves called positive. Specificity: share of negative leaves called negative. Precision: share of positive calls that are right. F1: harmonic mean of precision and sensitivity. A leaf is called positive at P ≥ 0.5.
-
 ## Variety (4 classes), all 998 leaves (998 leaves)
 
 | model | accuracy [95% CI] |
@@ -15,7 +13,7 @@ Same models, leaves and resamples as `final_report.md`. Sensitivity (= recall): 
 | CNN + ECA, mean pool | Chardonnay | 0.980 | 0.932 |
 | CNN + ECA, mean pool | Vidal | 0.796 | 0.896 |
 
-Confusion counts (rows = true variety, columns = predicted):
+**Confusion counts**
 
 | model | true \ predicted | Baco | Cab Franc | Chardonnay | Vidal |
 |---|---|---|---|---|---|

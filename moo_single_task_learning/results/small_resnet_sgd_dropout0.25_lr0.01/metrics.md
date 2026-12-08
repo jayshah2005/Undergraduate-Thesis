@@ -1,7 +1,5 @@
 # Six-head CNN (MOO): small ResNet, SGD, 204 bands: every metric
 
-Same models, leaves and resamples as `final_report.md`. Sensitivity (= recall): share of positive leaves called positive. Specificity: share of negative leaves called negative. Precision: share of positive calls that are right. F1: harmonic mean of precision and sensitivity. A leaf is called positive at P ≥ 0.5.
-
 ## Variety (4 classes), all 998 leaves (998 leaves)
 
 | model | accuracy [95% CI] |
@@ -13,7 +11,7 @@ Same models, leaves and resamples as `final_report.md`. Sensitivity (= recall): 
 | six-head small ResNet, SGD, MGDA-LGN | 0.849 [0.832, 0.864] |
 | six-head small ResNet, SGD, SVD-PGA | 0.839 [0.822, 0.856] |
 | six-head small ResNet, SGD, OSNMF-PGA | 0.838 [0.822, 0.855] |
-| six-head small ResNet, SGD, UPGrad | 0.876 [0.862, 0.890] |
+| six-head small ResNet, SGD, UPGrad | 0.878 [0.864, 0.892] |
 
 | model | variety | recall | precision |
 |---|---|---|---|
@@ -46,11 +44,11 @@ Same models, leaves and resamples as `final_report.md`. Sensitivity (= recall): 
 | six-head small ResNet, SGD, OSNMF-PGA | Chardonnay | 0.908 | 0.996 |
 | six-head small ResNet, SGD, OSNMF-PGA | Vidal | 0.676 | 0.722 |
 | six-head small ResNet, SGD, UPGrad | Baco | 0.948 | 0.996 |
-| six-head small ResNet, SGD, UPGrad | Cab Franc | 0.856 | 0.814 |
+| six-head small ResNet, SGD, UPGrad | Cab Franc | 0.856 | 0.820 |
 | six-head small ResNet, SGD, UPGrad | Chardonnay | 0.900 | 0.970 |
-| six-head small ResNet, SGD, UPGrad | Vidal | 0.800 | 0.749 |
+| six-head small ResNet, SGD, UPGrad | Vidal | 0.808 | 0.751 |
 
-Confusion counts (rows = true variety, columns = predicted):
+**Confusion counts**
 
 | model | true \ predicted | Baco | Cab Franc | Chardonnay | Vidal |
 |---|---|---|---|---|---|
@@ -85,7 +83,7 @@ Confusion counts (rows = true variety, columns = predicted):
 | six-head small ResNet, SGD, UPGrad | Baco | 235 | 0 | 4 | 9 |
 | six-head small ResNet, SGD, UPGrad | Cab Franc | 0 | 214 | 3 | 33 |
 | six-head small ResNet, SGD, UPGrad | Chardonnay | 0 | 0 | 225 | 25 |
-| six-head small ResNet, SGD, UPGrad | Vidal | 1 | 49 | 0 | 200 |
+| six-head small ResNet, SGD, UPGrad | Vidal | 1 | 47 | 0 | 202 |
 
 ## Leafroll, pooled (255 + / 493 −)
 
@@ -98,9 +96,9 @@ Confusion counts (rows = true variety, columns = predicted):
 | six-head small ResNet, SGD, MGDA-LGN | 0.603 [0.586, 0.620] | 0.565 [0.533, 0.600] | 0.623 [0.602, 0.641] | 0.436 [0.417, 0.455] | 0.492 [0.469, 0.516] |
 | six-head small ResNet, SGD, SVD-PGA | 0.553 [0.536, 0.571] | 0.733 [0.706, 0.761] | 0.460 [0.438, 0.483] | 0.413 [0.399, 0.426] | 0.528 [0.511, 0.545] |
 | six-head small ResNet, SGD, OSNMF-PGA | 0.566 [0.549, 0.582] | 0.725 [0.698, 0.753] | 0.483 [0.462, 0.503] | 0.420 [0.407, 0.433] | 0.532 [0.516, 0.549] |
-| six-head small ResNet, SGD, UPGrad | 0.570 [0.555, 0.584] | 0.725 [0.698, 0.749] | 0.489 [0.471, 0.505] | 0.423 [0.411, 0.435] | 0.535 [0.519, 0.550] |
+| six-head small ResNet, SGD, UPGrad | 0.576 [0.559, 0.592] | 0.702 [0.675, 0.729] | 0.511 [0.489, 0.533] | 0.426 [0.411, 0.440] | 0.530 [0.512, 0.548] |
 
-Confusion counts (P ≥ 0.5 called positive):
+**Confusion counts** (P ≥ 0.5)
 
 | model | true +, called + | true +, called − | true −, called + | true −, called − |
 |---|---|---|---|---|
@@ -111,7 +109,7 @@ Confusion counts (P ≥ 0.5 called positive):
 | six-head small ResNet, SGD, MGDA-LGN | 144 | 111 | 186 | 307 |
 | six-head small ResNet, SGD, SVD-PGA | 187 | 68 | 266 | 227 |
 | six-head small ResNet, SGD, OSNMF-PGA | 185 | 70 | 255 | 238 |
-| six-head small ResNet, SGD, UPGrad | 185 | 70 | 252 | 241 |
+| six-head small ResNet, SGD, UPGrad | 179 | 76 | 241 | 252 |
 
 ## Leafroll, pooled, all 998 leaves, Cab Franc included (extra; six-head models only) (256 + / 742 −)
 
@@ -124,9 +122,9 @@ Confusion counts (P ≥ 0.5 called positive):
 | six-head small ResNet, SGD, MGDA-LGN | 0.617 [0.603, 0.632] | 0.566 [0.535, 0.598] | 0.635 [0.619, 0.651] | 0.349 [0.333, 0.365] | 0.432 [0.411, 0.453] |
 | six-head small ResNet, SGD, SVD-PGA | 0.640 [0.624, 0.655] | 0.730 [0.699, 0.758] | 0.609 [0.590, 0.627] | 0.392 [0.377, 0.407] | 0.510 [0.492, 0.528] |
 | six-head small ResNet, SGD, OSNMF-PGA | 0.660 [0.646, 0.674] | 0.723 [0.695, 0.750] | 0.639 [0.621, 0.655] | 0.408 [0.394, 0.423] | 0.522 [0.504, 0.540] |
-| six-head small ResNet, SGD, UPGrad | 0.669 [0.657, 0.681] | 0.723 [0.695, 0.746] | 0.651 [0.637, 0.664] | 0.417 [0.404, 0.430] | 0.529 [0.513, 0.544] |
+| six-head small ResNet, SGD, UPGrad | 0.674 [0.660, 0.688] | 0.699 [0.668, 0.727] | 0.666 [0.650, 0.681] | 0.419 [0.404, 0.435] | 0.524 [0.505, 0.543] |
 
-Confusion counts (P ≥ 0.5 called positive):
+**Confusion counts** (P ≥ 0.5)
 
 | model | true +, called + | true +, called − | true −, called + | true −, called − |
 |---|---|---|---|---|
@@ -137,7 +135,7 @@ Confusion counts (P ≥ 0.5 called positive):
 | six-head small ResNet, SGD, MGDA-LGN | 145 | 111 | 271 | 471 |
 | six-head small ResNet, SGD, SVD-PGA | 187 | 69 | 290 | 452 |
 | six-head small ResNet, SGD, OSNMF-PGA | 185 | 71 | 268 | 474 |
-| six-head small ResNet, SGD, UPGrad | 185 | 71 | 259 | 483 |
+| six-head small ResNet, SGD, UPGrad | 179 | 77 | 248 | 494 |
 
 ## Red blotch, pooled, all 998 leaves (637 + / 361 −)
 
@@ -150,9 +148,9 @@ Confusion counts (P ≥ 0.5 called positive):
 | six-head small ResNet, SGD, MGDA-LGN | 0.661 [0.646, 0.676] | 0.622 [0.603, 0.641] | 0.731 [0.712, 0.751] | 0.803 [0.790, 0.816] | 0.701 [0.685, 0.716] |
 | six-head small ResNet, SGD, SVD-PGA | 0.692 [0.676, 0.707] | 0.658 [0.639, 0.677] | 0.753 [0.729, 0.778] | 0.825 [0.809, 0.840] | 0.732 [0.716, 0.746] |
 | six-head small ResNet, SGD, OSNMF-PGA | 0.656 [0.643, 0.669] | 0.581 [0.565, 0.597] | 0.789 [0.767, 0.809] | 0.830 [0.814, 0.844] | 0.683 [0.670, 0.697] |
-| six-head small ResNet, SGD, UPGrad | 0.667 [0.654, 0.680] | 0.589 [0.571, 0.606] | 0.806 [0.787, 0.825] | 0.843 [0.829, 0.857] | 0.693 [0.680, 0.707] |
+| six-head small ResNet, SGD, UPGrad | 0.673 [0.661, 0.686] | 0.617 [0.601, 0.633] | 0.773 [0.753, 0.795] | 0.827 [0.814, 0.841] | 0.707 [0.694, 0.719] |
 
-Confusion counts (P ≥ 0.5 called positive):
+**Confusion counts** (P ≥ 0.5)
 
 | model | true +, called + | true +, called − | true −, called + | true −, called − |
 |---|---|---|---|---|
@@ -163,7 +161,7 @@ Confusion counts (P ≥ 0.5 called positive):
 | six-head small ResNet, SGD, MGDA-LGN | 396 | 241 | 97 | 264 |
 | six-head small ResNet, SGD, SVD-PGA | 419 | 218 | 89 | 272 |
 | six-head small ResNet, SGD, OSNMF-PGA | 370 | 267 | 76 | 285 |
-| six-head small ResNet, SGD, UPGrad | 375 | 262 | 70 | 291 |
+| six-head small ResNet, SGD, UPGrad | 393 | 244 | 82 | 279 |
 
 ## Red blotch, pooled, all 998 leaves, scored without Cab Franc (same models as all 998) (396 + / 352 −)
 
@@ -176,9 +174,9 @@ Confusion counts (P ≥ 0.5 called positive):
 | six-head small ResNet, SGD, MGDA-LGN | 0.588 [0.572, 0.604] | 0.447 [0.422, 0.472] | 0.747 [0.727, 0.767] | 0.665 [0.644, 0.688] | 0.535 [0.512, 0.557] |
 | six-head small ResNet, SGD, SVD-PGA | 0.606 [0.586, 0.627] | 0.457 [0.427, 0.487] | 0.773 [0.744, 0.798] | 0.693 [0.665, 0.723] | 0.551 [0.523, 0.579] |
 | six-head small ResNet, SGD, OSNMF-PGA | 0.560 [0.543, 0.576] | 0.338 [0.316, 0.364] | 0.810 [0.787, 0.830] | 0.667 [0.636, 0.698] | 0.449 [0.423, 0.474] |
-| six-head small ResNet, SGD, UPGrad | 0.579 [0.561, 0.596] | 0.359 [0.333, 0.384] | 0.827 [0.804, 0.847] | 0.700 [0.670, 0.731] | 0.474 [0.449, 0.500] |
+| six-head small ResNet, SGD, UPGrad | 0.579 [0.563, 0.595] | 0.389 [0.364, 0.412] | 0.793 [0.770, 0.812] | 0.678 [0.652, 0.705] | 0.494 [0.471, 0.517] |
 
-Confusion counts (P ≥ 0.5 called positive):
+**Confusion counts** (P ≥ 0.5)
 
 | model | true +, called + | true +, called − | true −, called + | true −, called − |
 |---|---|---|---|---|
@@ -189,4 +187,4 @@ Confusion counts (P ≥ 0.5 called positive):
 | six-head small ResNet, SGD, MGDA-LGN | 177 | 219 | 89 | 263 |
 | six-head small ResNet, SGD, SVD-PGA | 181 | 215 | 80 | 272 |
 | six-head small ResNet, SGD, OSNMF-PGA | 134 | 262 | 67 | 285 |
-| six-head small ResNet, SGD, UPGrad | 142 | 254 | 61 | 291 |
+| six-head small ResNet, SGD, UPGrad | 154 | 242 | 73 | 279 |

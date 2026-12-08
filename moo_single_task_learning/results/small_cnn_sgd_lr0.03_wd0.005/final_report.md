@@ -13,8 +13,6 @@
 - six-head CNN, SGD, OSNMF-PGA: seed 0 on all 5 folds
 - six-head CNN, SGD, UPGrad: seed 0 on all 5 folds
 
-**How to read it.** Each fold tests one held-out field row, never seen in training; the row after it picks the training epoch (validation). A model's score uses the mean probability of the seeds that finished each fold. Balanced accuracy (BA) calls a leaf diseased at P ≥ 0.5 (for variety, its most likely variety); chance is 0.5 (0.25 for variety). AUPRC is the area under the precision-recall curve (average precision); its chance level is the share of diseased leaves, given in the *chance* line. 95% intervals come from 2000 resamples of leaves within each field row × class. *Italic* lines are references on the same leaves; **bold** lines are this folder's models. Every model ranked: [ALL_RUNS.md](../../../ALL_RUNS.md); every fixed method per task: [RESULTS.md](../../../RESULTS.md); each method tuned per fold: [RESULTS_TUNED.md](../../../RESULTS_TUNED.md); every other metric: `metrics.md` here.
-
 ## Variety (4 classes), all 998 leaves (998 leaves)
 
 | model | bal. acc. [95% CI] | AUPRC [95% CI] | AUC [95% CI] | Fold 1 (R1): BA · AUPRC | Fold 2 (R2): BA · AUPRC | Fold 3 (R3): BA · AUPRC | Fold 4 (R4): BA · AUPRC | Fold 5 (R5): BA · AUPRC |
@@ -29,8 +27,6 @@
 | **six-head CNN, SGD, SVD-PGA** | 0.853 [0.836, 0.870] | 0.919 [0.906, 0.933] | 0.967 [0.960, 0.972] | 0.630 · 0.655 | 0.940 · 0.993 | 0.980 · 1.000 | 0.925 · 0.955 | 0.790 · 0.929 |
 | **six-head CNN, SGD, OSNMF-PGA** | 0.870 [0.855, 0.885] | 0.924 [0.910, 0.938] | 0.972 [0.967, 0.977] | 0.715 · 0.690 | 0.920 · 0.973 | 0.930 · 0.990 | 0.835 · 0.950 | 0.950 · 0.989 |
 | **six-head CNN, SGD, UPGrad** | 0.871 [0.856, 0.885] | 0.898 [0.883, 0.914] | 0.955 [0.950, 0.961] | 0.690 · 0.717 | 0.915 · 0.976 | 0.985 · 0.995 | 0.860 · 0.910 | 0.905 · 0.956 |
-
-Fold k tests on row Rk of every variety (4 field rows, since each variety has its own rows R1–R5); the next row (R1 after R5) is validation and the other 3 train.
 
 ## Leafroll, pooled (255 + / 493 −)
 
@@ -48,9 +44,7 @@ Fold k tests on row Rk of every variety (4 field rows, since each variety has it
 | **six-head CNN, SGD, OSNMF-PGA** | 0.633 [0.620, 0.646] | 0.498 [0.483, 0.519] | 0.675 [0.664, 0.685] | 0.672 · 0.524 | 0.697 · 0.650 | 0.521 · 0.567 | 0.570 · 0.242 | 0.697 · 0.449 |
 | **six-head CNN, SGD, UPGrad** | 0.630 [0.609, 0.650] | 0.490 [0.464, 0.524] | 0.673 [0.655, 0.691] | 0.692 · 0.601 | 0.680 · 0.629 | 0.547 · 0.520 | 0.547 · 0.269 | 0.685 · 0.469 |
 
-Fold k tests on row Rk of every variety (3 field rows, since each variety has its own rows R1–R5); the next row (R1 after R5) is validation and the other 3 train.
-
-Per variety, balanced accuracy · AUPRC (pooled scores can come from telling the varieties apart; within one variety the variety-only rule scores exactly chance):
+**Per variety** (BA · AUPRC)
 
 | model | Baco | Chardonnay | Vidal |
 |---|---|---|---|
@@ -81,9 +75,7 @@ Per variety, balanced accuracy · AUPRC (pooled scores can come from telling the
 | **six-head CNN, SGD, OSNMF-PGA** | 0.689 [0.676, 0.702] | 0.466 [0.449, 0.487] | 0.724 [0.713, 0.735] | 0.736 · 0.502 | 0.758 · 0.618 | 0.523 · 0.398 | 0.635 · 0.230 | 0.783 · 0.445 |
 | **six-head CNN, SGD, UPGrad** | 0.680 [0.660, 0.700] | 0.464 [0.438, 0.499] | 0.728 [0.711, 0.743] | 0.762 · 0.593 | 0.763 · 0.622 | 0.511 · 0.351 | 0.627 · 0.264 | 0.731 · 0.454 |
 
-Fold k tests on row Rk of every variety (4 field rows, since each variety has its own rows R1–R5); the next row (R1 after R5) is validation and the other 3 train.
-
-Per variety, balanced accuracy · AUPRC (pooled scores can come from telling the varieties apart; within one variety the variety-only rule scores exactly chance):
+**Per variety** (BA · AUPRC)
 
 | model | Baco | Cab Franc | Chardonnay | Vidal |
 |---|---|---|---|---|
@@ -114,9 +106,7 @@ Per variety, balanced accuracy · AUPRC (pooled scores can come from telling the
 | **six-head CNN, SGD, OSNMF-PGA** | 0.685 [0.669, 0.702] | 0.844 [0.836, 0.852] | 0.759 [0.747, 0.770] | 0.562 · 0.818 | 0.688 · 0.849 | 0.770 · 0.885 | 0.646 · 0.789 | 0.690 · 0.872 |
 | **six-head CNN, SGD, UPGrad** | 0.700 [0.686, 0.715] | 0.845 [0.837, 0.853] | 0.754 [0.742, 0.766] | 0.637 · 0.852 | 0.701 · 0.866 | 0.779 · 0.910 | 0.679 · 0.790 | 0.706 · 0.884 |
 
-Fold k tests on row Rk of every variety (4 field rows, since each variety has its own rows R1–R5); the next row (R1 after R5) is validation and the other 3 train.
-
-Per variety, balanced accuracy · AUPRC (pooled scores can come from telling the varieties apart; within one variety the variety-only rule scores exactly chance):
+**Per variety** (BA · AUPRC)
 
 | model | Baco | Cab Franc | Chardonnay | Vidal |
 |---|---|---|---|---|
@@ -147,9 +137,7 @@ Per variety, balanced accuracy · AUPRC (pooled scores can come from telling the
 | **six-head CNN, SGD, OSNMF-PGA** | 0.606 [0.588, 0.625] | 0.673 [0.657, 0.691] | 0.659 [0.642, 0.675] | 0.549 · 0.747 | 0.584 · 0.551 | 0.695 · 0.807 | 0.490 · 0.524 | 0.615 · 0.598 |
 | **six-head CNN, SGD, UPGrad** | 0.616 [0.598, 0.634] | 0.638 [0.617, 0.665] | 0.641 [0.624, 0.657] | 0.570 · 0.687 | 0.613 · 0.658 | 0.699 · 0.753 | 0.553 · 0.548 | 0.656 · 0.662 |
 
-Fold k tests on row Rk of every variety (3 field rows, since each variety has its own rows R1–R5); the next row (R1 after R5) is validation and the other 3 train.
-
-Per variety, balanced accuracy · AUPRC (pooled scores can come from telling the varieties apart; within one variety the variety-only rule scores exactly chance):
+**Per variety** (BA · AUPRC)
 
 | model | Baco | Chardonnay | Vidal |
 |---|---|---|---|

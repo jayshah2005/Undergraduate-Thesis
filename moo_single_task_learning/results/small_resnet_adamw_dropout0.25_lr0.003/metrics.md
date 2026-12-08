@@ -1,7 +1,5 @@
 # Six-head CNN (MOO): small ResNet, AdamW, 204 bands: every metric
 
-Same models, leaves and resamples as `final_report.md`. Sensitivity (= recall): share of positive leaves called positive. Specificity: share of negative leaves called negative. Precision: share of positive calls that are right. F1: harmonic mean of precision and sensitivity. A leaf is called positive at P ≥ 0.5.
-
 ## Variety (4 classes), all 998 leaves (998 leaves)
 
 | model | accuracy [95% CI] |
@@ -50,7 +48,7 @@ Same models, leaves and resamples as `final_report.md`. Sensitivity (= recall): 
 | six-head small ResNet, AdamW, UPGrad | Chardonnay | 0.960 | 0.789 |
 | six-head small ResNet, AdamW, UPGrad | Vidal | 0.784 | 0.895 |
 
-Confusion counts (rows = true variety, columns = predicted):
+**Confusion counts**
 
 | model | true \ predicted | Baco | Cab Franc | Chardonnay | Vidal |
 |---|---|---|---|---|---|
@@ -100,7 +98,7 @@ Confusion counts (rows = true variety, columns = predicted):
 | six-head small ResNet, AdamW, OSNMF-PGA | 0.634 [0.619, 0.647] | 0.706 [0.678, 0.733] | 0.596 [0.580, 0.611] | 0.475 [0.461, 0.488] | 0.568 [0.549, 0.585] |
 | six-head small ResNet, AdamW, UPGrad | 0.592 [0.579, 0.607] | 0.710 [0.690, 0.733] | 0.531 [0.513, 0.550] | 0.439 [0.428, 0.452] | 0.543 [0.529, 0.558] |
 
-Confusion counts (P ≥ 0.5 called positive):
+**Confusion counts** (P ≥ 0.5)
 
 | model | true +, called + | true +, called − | true −, called + | true −, called − |
 |---|---|---|---|---|
@@ -126,7 +124,7 @@ Confusion counts (P ≥ 0.5 called positive):
 | six-head small ResNet, AdamW, OSNMF-PGA | 0.676 [0.664, 0.687] | 0.703 [0.676, 0.730] | 0.667 [0.655, 0.679] | 0.422 [0.408, 0.435] | 0.527 [0.510, 0.544] |
 | six-head small ResNet, AdamW, UPGrad | 0.629 [0.613, 0.645] | 0.707 [0.684, 0.730] | 0.602 [0.582, 0.621] | 0.380 [0.366, 0.394] | 0.495 [0.479, 0.511] |
 
-Confusion counts (P ≥ 0.5 called positive):
+**Confusion counts** (P ≥ 0.5)
 
 | model | true +, called + | true +, called − | true −, called + | true −, called − |
 |---|---|---|---|---|
@@ -152,7 +150,7 @@ Confusion counts (P ≥ 0.5 called positive):
 | six-head small ResNet, AdamW, OSNMF-PGA | 0.650 [0.634, 0.666] | 0.551 [0.529, 0.571] | 0.825 [0.803, 0.848] | 0.848 [0.831, 0.866] | 0.668 [0.650, 0.685] |
 | six-head small ResNet, AdamW, UPGrad | 0.671 [0.657, 0.685] | 0.634 [0.615, 0.651] | 0.737 [0.715, 0.759] | 0.810 [0.796, 0.824] | 0.711 [0.697, 0.725] |
 
-Confusion counts (P ≥ 0.5 called positive):
+**Confusion counts** (P ≥ 0.5)
 
 | model | true +, called + | true +, called − | true −, called + | true −, called − |
 |---|---|---|---|---|
@@ -178,7 +176,7 @@ Confusion counts (P ≥ 0.5 called positive):
 | six-head small ResNet, AdamW, OSNMF-PGA | 0.561 [0.544, 0.579] | 0.311 [0.283, 0.338] | 0.844 [0.821, 0.864] | 0.691 [0.656, 0.726] | 0.429 [0.399, 0.458] |
 | six-head small ResNet, AdamW, UPGrad | 0.579 [0.560, 0.598] | 0.422 [0.391, 0.449] | 0.756 [0.733, 0.781] | 0.660 [0.634, 0.688] | 0.515 [0.487, 0.540] |
 
-Confusion counts (P ≥ 0.5 called positive):
+**Confusion counts** (P ≥ 0.5)
 
 | model | true +, called + | true +, called − | true −, called + | true −, called − |
 |---|---|---|---|---|
