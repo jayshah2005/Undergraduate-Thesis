@@ -1,4 +1,4 @@
-"""Build RESULTS.md (set 1: every method at one fixed setting), ALL_RUNS.md and every run folder's report."""
+"""Build RESULTS.md (set 1: each method at the one setting with the lowest validation loss), ALL_RUNS.md and every run folder's report."""
 from __future__ import annotations
 
 import json
@@ -558,18 +558,28 @@ RANK_HEAD = ["#", "model · bands · setting", "seeds", "mean val. loss", "bal. 
              "AUC [95% CI]"]
 
 
-def fixed_method(e: Scored) -> bool:
-    """Whether a model is a fixed method: the plan's AdamW setting on every fold.
+def method_key(e: Scored) -> tuple:
+    """What makes a method: category, network, pooling, optimiser and aggregator (all in the name), bands and
+    training leaves. The learning rate, weight decay and dropout are its settings, not part of it."""
+    return (e.model.kind, e.model.name, e.model.bands, e.model.source)
 
-    Left out: the tuning-grid settings, and the plan's six-head SGD runs, whose learning rate was chosen by
-    averaging validation losses over the folds (so a test row helped choose it). Their per-fold tuned
-    versions are on RESULTS_TUNED.md.
+
+def chosen_setting(es: list[Scored]) -> Scored | None:
+    """One method's setting for every fold: the lowest mean validation loss over the 5 folds (seed 0).
+
+    The professor's rule: a method (network + its settings) is the same on all folds. Ties go to the plan's
+    setting, then to the label, never to a test score. A method with no comparable validation loss on this task
+    (the six-head variety heads) keeps the plan's setting.
     """
-    return e.model.plan and not e.model.setting.startswith("SGD")
+    comp = [e for e in es if e.val is not None and np.isfinite(mean_val(e))]
+    if comp:
+        return min(comp, key=lambda e: (mean_val(e), not e.model.plan, e.model.label))
+    plan = sorted((e for e in es if e.model.plan), key=lambda e: e.model.label)
+    return plan[0] if plan else None
 
 
 def method_order(e: Scored) -> tuple:
-    """Display order of the fixed methods, never by score: single-task first, 204 bands first, then by name."""
+    """Display order of the methods, never by score: single-task first, 204 bands first, then by name."""
     return (e.model.kind == "moo", e.model.bands != "all", e.model.name, e.model.source)
 
 
@@ -582,22 +592,28 @@ def method_name(t: Task, e: Scored, up: str = "") -> str:
 
 
 def fixed_entries(t: Task, kind: str | None = None) -> list[Scored]:
-    """A task's fixed methods (of one category, or all), in display order."""
-    return sorted((e for e in t.entries if fixed_method(e) and (kind is None or e.model.kind == kind)),
-                  key=method_order)
+    """A task's methods (of one category, or all), each at its chosen setting, in display order."""
+    groups: dict = {}
+    for e in t.entries:
+        if kind is None or e.model.kind == kind:
+            groups.setdefault(method_key(e), []).append(e)
+    chosen = (chosen_setting(es) for es in groups.values())
+    return sorted((e for e in chosen if e is not None), key=method_order)
 
 
 def fixed_table(t: Task, entries: list[Scored], up: str = "") -> list[str]:
-    """One task: chance, the references, then every fixed method, with BA, AUPRC and AUC."""
-    rows = [["*chance*", "", f"{t.chance_ba:.3f}", f"{t.chance_ap:.3f}", "0.500"]]
-    rows += [[f"*{r.name}*", "" if k[0] == MR.RULE else MR.BANDS_NAME[k[1]], *score_cells(r.score)]
+    """One task: chance, the references, then every method at its chosen setting, with BA, AUPRC and AUC."""
+    rows = [["*chance*", "", "", "", "", f"{t.chance_ba:.3f}", f"{t.chance_ap:.3f}", "0.500"]]
+    rows += [[f"*{r.name}*", "" if k[0] == MR.RULE else MR.BANDS_NAME[k[1]], "", "", "", *score_cells(r.score)]
              for k, r in t.refs.items()]
-    rows += [[method_name(t, e, up), MR.BANDS_NAME[e.model.bands], *score_cells(e.score)] for e in entries]
-    return table(["method", "bands", "bal. acc. [95% CI]", "AUPRC [95% CI]", "AUC [95% CI]"], rows)
+    rows += [[method_name(t, e, up), MR.BANDS_NAME[e.model.bands], e.model.setting, seeds_text(e.model.seeds),
+              val_cell(e), *score_cells(e.score)] for e in entries]
+    return table(["method", "bands", "chosen setting", "seeds", "mean val. loss", "bal. acc. [95% CI]",
+                  "AUPRC [95% CI]", "AUC [95% CI]"], rows)
 
 
 def spread_cell(entries: list[Scored]) -> str:
-    """Median and range of balanced accuracy over a task's fixed methods."""
+    """Median and range of balanced accuracy over a task's methods."""
     if not entries:
         return ""
     v = np.array([e.score.ba for e in entries])
@@ -607,22 +623,25 @@ def spread_cell(entries: list[Scored]) -> str:
 SET1_READ = (
     "**How to read it.** Every score is on field rows the model never trained on (5 folds, one row each): each "
     "fold trains on three rows, stops early on the next row (its validation row) and is scored on the held-out "
-    "test row. **Each method keeps one setting on every fold**: the plan's AdamW setting (learning rate 0.001, "
-    "weight decay 0.01, dropout 0.5); logistic regression picks its C on each fold's validation row, as fixed in "
-    "the plan. No method is picked from the others, on validation or test rows. Scores pool the 5 test rows into "
+    "test row. **Each method keeps one setting on every fold.** A method is the network with its pooling, optimiser "
+    "and (six-head) aggregator, its bands and training leaves; its setting (learning rate, weight decay, dropout) is "
+    "the one, of the plan's and every tuning-grid setting it was trained with, whose seed-0 validation loss averaged "
+    "over the 5 folds is lowest. The validation rows are other folds' test rows, which the professor accepted for "
+    "this set. The six-head variety heads have no comparable loss and keep the plan's setting. Logistic regression "
+    "picks its C on each fold's validation row, as fixed in the plan. No method is picked from the others. Scores pool the 5 test rows into "
     "one confusion matrix (AUC and AUPRC: one ranking), with the 5 seeds' probabilities averaged first. "
     "**Balanced accuracy (BA)**: the mean of the share of diseased leaves found and the share of healthy leaves "
     "found, calling a leaf diseased at P ≥ 0.5; chance 0.5 (variety: the mean share of each variety found, chance "
     "0.25). **AUPRC**: area under the precision-recall curve (average precision); chance is the share of diseased "
     "leaves. Brackets: 95% interval from 2000 resamples of leaves within each field row × class. The **variety-only "
     "rule** guesses a leaf's disease from its variety's disease rate alone; a pooled model must beat it to show it "
-    "sees the disease rather than the variety. Not here: the six-head SGD runs, whose learning rate was chosen by "
-    "averaging over the folds, and every tuning-grid setting; each method tuned per fold on its own validation row "
-    "is on [RESULTS_TUNED.md]({up}RESULTS_TUNED.md).")
+    "sees the disease rather than the variety. The **seeds** column matters: most tuning-grid settings of the "
+    "six-head models trained seed 0 only. Each method tuned per fold on its own validation row is on "
+    "[RESULTS_TUNED.md]({up}RESULTS_TUNED.md).")
 
 
 def results_markdown(tasks: list[Task], n_models: int) -> str:
-    """RESULTS.md (set 1): per task, every method at its one fixed setting beside chance and the references."""
+    """RESULTS.md (set 1): per task, every method at its chosen setting beside chance and the references."""
     rows = []
     for t in tasks:
         es = fixed_entries(t)
@@ -630,9 +649,9 @@ def results_markdown(tasks: list[Task], n_models: int) -> str:
                      ref_cell(t, (MR.RULE, "all")), ref_cell(t, (MR.BASELINE, "all")),
                      ref_cell(t, (MR.BASELINE, "rgb")), str(len(es)), spread_cell(es)])
     lines = [
-        "# Results, set 1: every method at one fixed setting", "",
+        "# Results, set 1: each method at one setting for all folds", "",
         f"Built by `report_runs.py` from the saved predictions ({n_models} trained models in all; this page shows "
-        "the fixed methods). The planned comparisons, with their ✓/✗ marks, are on [COMPARISONS.md](COMPARISONS.md); "
+        "one setting per method). The planned comparisons, with their ✓/✗ marks, are on [COMPARISONS.md](COMPARISONS.md); "
         "set 2, each method tuned per fold, is on [RESULTS_TUNED.md](RESULTS_TUNED.md); every model ranked is on "
         "[ALL_RUNS.md](ALL_RUNS.md); each run folder has its own `final_report.md` and `metrics.md`.", "",
         SET1_READ.format(up=""), "",
@@ -642,7 +661,7 @@ def results_markdown(tasks: list[Task], n_models: int) -> str:
         "Cab Franc (1 leaf with leafroll in 250); the row \"Cab Franc included\" was added on request and only the "
         "six-head models scored those leaves.", "",
         *table(["task", "chance", "variety-only rule", "logistic regression (204 bands)",
-                "logistic regression (RGB)", "fixed methods", "BA: median (range)"], rows), "",
+                "logistic regression (RGB)", "methods", "BA: median (range)"], rows), "",
     ]
     for t in tasks:
         lines += [f"## {t.title}", "", *fixed_table(t, fixed_entries(t)), ""]
@@ -688,18 +707,18 @@ FAMILY_WHO = {
 
 
 def family_results_markdown(kind: str, tasks: list[Task]) -> str:
-    """<category>/RESULTS.md (set 1): per task, this category's methods at their one fixed setting."""
+    """<category>/RESULTS.md (set 1): per task, this category's methods at their chosen setting."""
     pages = [(t, es) for t in tasks if (es := fixed_entries(t, kind))]
     rows = [[f"[{t.title}](#{anchor(t.title)})", f"{t.chance_ba:.3f} · {t.chance_ap:.3f}",
              ref_cell(t, (MR.RULE, "all")), ref_cell(t, (MR.BASELINE, "all")), ref_cell(t, (MR.BASELINE, "rgb")),
              str(len(es)), spread_cell(es)] for t, es in pages]
-    lines = [f"# {FAMILY_TITLE[kind]}: results, set 1 (fixed methods)", "",
+    lines = [f"# {FAMILY_TITLE[kind]}: results, set 1 (one setting per method)", "",
              f"Built by `report_runs.py` (repo root) from {FAMILY_WHO[kind]}. Same scores and intervals as the repo's "
              "[RESULTS.md](../RESULTS.md); each method tuned per fold: [RESULTS_TUNED.md](../RESULTS_TUNED.md); what "
              "was trained: [CONFIGURATIONS.md](CONFIGURATIONS.md).", "",
              SET1_READ.format(up="../"), "",
              *table(["task", "chance", "variety-only rule", "logistic regression (204 bands)",
-                     "logistic regression (RGB)", "fixed methods", "BA: median (range)"], rows), ""]
+                     "logistic regression (RGB)", "methods", "BA: median (range)"], rows), ""]
     for t, es in pages:
         lines += [f"## {t.title}", "", *fixed_table(t, es, "../"), ""]
     return "\n".join(lines)
@@ -800,6 +819,114 @@ def family_config_markdown(kind: str, models: list[Model]) -> str:
     return "\n".join(lines)
 
 
+def variety_tried_rows(ms: list[Model]) -> list[list[str]]:
+    """One row per variety CNN and band set: how many settings were trained, and which."""
+    rows = []
+    for (name, bands) in dict.fromkeys((m.name, m.bands) for m in sorted(ms, key=lambda m: (m.bands != "all", m.name))):
+        mine = [m for m in ms if m.name == name and m.bands == bands]
+        grid = sum(not m.plan for m in mine)
+        rows.append([name, MR.BANDS_NAME[bands],
+                     f"plan + {grid} AdamW grid settings ({grid + 1})" if grid else "plan only (1)"])
+    return rows
+
+
+def variety_set2_rows(t: Task) -> list[list[str]]:
+    """Set 2 on the variety task: each CNN with the full AdamW grid, each fold on its own validation row's choice.
+
+    Read through tuning_grid/score_grid.py, so the numbers equal RESULTS_TUNED.md's. Imported here, not at the top,
+    because score_grid imports this module.
+    """
+    import sys
+    if str(ROOT / "tuning_grid") not in sys.path:
+        sys.path.insert(0, str(ROOT / "tuning_grid"))
+    import score_grid as SG
+    rows = []
+    for nw in MR.NETWORKS:
+        tu = SG.variety_tuned(nw)
+        if isinstance(tu, str):
+            rows.append([MR.cnn_name(nw, "mean"), "204 bands", tu, "", "", ""])
+            continue
+        sc = MR.score_model(t.panel, tu.prob[:, t.panel.idx])
+        picks = "; ".join(f"F{k + 1} {SG.short(SG.SETTINGS[c])}" for k, c in enumerate(tu.chosen))
+        rows.append([MR.cnn_name(nw, "mean"), "204 bands", picks, *score_cells(sc)])
+    return rows
+
+
+def variety_results_markdown(t: Task, models: list[Model]) -> str:
+    """variety_classification/RESULTS.md: what was tried, set 1 (one setting per method, ranked by validation
+    loss, 204 bands and RGB), set 2 (the grid tuned per fold), then every model at every setting."""
+    ms = [m for m in models if m.kind == "variety" and len(m.seeds) == 5]
+    es = [e for e in t.entries if e.model.kind == "variety"]
+    refs = {k: r for k, r in t.refs.items()}
+    head = ["model", "bands", "setting", "seeds", "mean val. loss", "bal. acc. [95% CI]", "AUPRC [95% CI]",
+            "AUC [95% CI]"]
+    chance = ["*chance*", "", "", "", "", f"{t.chance_ba:.3f}", f"{t.chance_ap:.3f}", "0.500"]
+
+    def ref_row(bands: str, width: int) -> list[str]:
+        r = refs[(MR.BASELINE, bands)]
+        return [f"*{r.name}*", MR.BANDS_NAME[bands], *[""] * (width - 5), *score_cells(r.score)]
+
+    def row(e: Scored) -> list[str]:
+        return [f"[{e.name}](../{e.model.report})", MR.BANDS_NAME[e.model.bands], e.model.setting,
+                seeds_text(e.model.seeds), val_cell(e), *score_cells(e.score)]
+
+    lines = [
+        "# Variety: results", "",
+        "Built by `report_runs.py` (repo root) from every finished variety CNN, with logistic regression for "
+        "reference. The task: tell the four varieties (Baco, Cab Franc, Chardonnay, Vidal) apart, 998 leaves. Every "
+        "score is on field rows the model never trained on: 5 folds, each training on three rows, stopping early on "
+        "the next row (the validation row) and scored on the held-out row. **Balanced accuracy (BA)**: the mean share "
+        "of each variety found (chance 0.25). **AUPRC** and **AUC**: one-vs-rest, averaged over the varieties. "
+        "Brackets: 95% interval from 2000 resamples of leaves within each field row × variety. The five seeds' "
+        "probabilities are averaged before scoring. **Mean val. loss**: seed 0's lowest validation loss, averaged over "
+        "the 5 folds. All categories: [../RESULTS.md](../RESULTS.md) (set 1), "
+        "[../RESULTS_TUNED.md](../RESULTS_TUNED.md) (set 2); what was trained, cell by cell: "
+        "[CONFIGURATIONS.md](CONFIGURATIONS.md).", "",
+        "## What was tried", "",
+        "- **Networks:** the small CNN and the small ResNet (`helpers/backbones.py`), each plain, with ECA "
+        "(channel attention) or with CBAM (channel + spatial attention); 6 backbones.",
+        "- **Pooling over the leaf:** mean pooling or attention pooling; 6 backbones × 2 = 12 CNNs.",
+        "- **Bands:** all 204 bands (each pixel SNV-normalised) or RGB (the bands nearest 640, 550 and 460 nm, each "
+        "pixel's r, g, b normalised).",
+        "- **Plan setting** (every CNN, both band sets): AdamW, learning rate 0.001, weight decay 0.01, dropout 0.5.",
+        "- **AdamW grid** (CNN and small ResNet with mean pooling, 204 bands; `tuning_grid/`): learning rate 0.0003 / "
+        "0.001 / 0.003 × weight decay 0.0001 / 0.01 / 0.1 × dropout 0.25 / 0.5, the 17 settings other than the plan's.",
+        "- **The same for every CNN:** whole leaf on a 212 × 212 canvas; batch 8; rotations and flips; up to 80 "
+        "epochs, stopping early on the validation row's loss (patience 15); cross-entropy; 5 seeds (0–4).",
+        "- **Logistic regression:** the leaf's mean spectrum (204 numbers, or 3 on RGB), standardised, L2 with "
+        "balanced class weights; C from 1e-5 to 1e3, chosen on each fold's validation row.",
+        "- **Six-head models** also have variety heads; their loss is not comparable, so they are on "
+        "[../moo_single_task_learning/RESULTS.md](../moo_single_task_learning/RESULTS.md), not here.", "",
+        *table(["CNN", "bands", "settings trained"], variety_tried_rows(ms)), "",
+        "## Set 1: one setting per method, the same on every fold", "",
+        "Each method (network, pooling, bands) keeps one learning rate, weight decay and dropout on all 5 folds: of the "
+        "settings it was trained with, the one with the lowest mean validation loss. Methods trained at the plan's "
+        "setting only keep it. Ranked by mean validation loss, so the first row is the top method by validation loss.",
+        ""]
+    set1 = fixed_entries(t, "variety")
+    for bands in ("all", "rgb"):
+        ranked = sorted((e for e in set1 if e.model.bands == bands), key=lambda e: (mean_val(e), e.model.label))
+        lines += [f"### {MR.BANDS_NAME[bands]}", "",
+                  *table(["#", *head], [["", *chance], ["", *ref_row(bands, len(head))]]
+                         + [[str(i + 1), *row(e)] for i, e in enumerate(ranked)]), ""]
+    lines += [
+        "## Set 2: the grid, tuned per fold", "",
+        "Only the methods trained at every grid setting (CNN and small ResNet, mean pooling, 204 bands). Each fold "
+        "takes the setting (learning rate / weight decay / dropout) with the lowest validation loss, the mean over the "
+        "5 seeds, on its own validation row, so folds can differ; the same numbers as "
+        "[../RESULTS_TUNED.md](../RESULTS_TUNED.md).", "",
+        *table(["model", "bands", "setting chosen per fold (F = fold)", "bal. acc. [95% CI]", "AUPRC [95% CI]",
+                "AUC [95% CI]"],
+               [["*chance*", "", "", f"{t.chance_ba:.3f}", f"{t.chance_ap:.3f}", "0.500"],
+                ref_row("all", 6)] + variety_set2_rows(t)), "",
+        "## All results", "",
+        f"Every finished variety CNN at every setting ({len(es)} models): 204 bands first, then RGB; within each, by "
+        "model, then by mean validation loss.", "",
+        *table(head, [chance, ref_row("all", len(head)), ref_row("rgb", len(head))]
+               + [row(e) for e in sorted(es, key=lambda e: (e.model.bands != "all", e.name, mean_val(e)))]), ""]
+    return "\n".join(lines)
+
+
 def main() -> None:
     """Score every model -> each run folder's reports, RESULTS.md, ALL_RUNS.md and each category's two pages."""
     log = get_logger("report_runs")
@@ -813,7 +940,9 @@ def main() -> None:
     OUT.write_text(results_markdown(tasks, len(finished)))
     ALL_OUT.write_text(all_runs_markdown(tasks, [m for m in models if m.seeds and len(m.seeds) < 5]))
     for kind, folder in FAMILIES.items():
-        (folder / "RESULTS.md").write_text(family_results_markdown(kind, tasks))
+        page = (variety_results_markdown(next(t for t in tasks if t.setting is None), models) if kind == "variety"
+                else family_results_markdown(kind, tasks))
+        (folder / "RESULTS.md").write_text(page)
         (folder / "CONFIGURATIONS.md").write_text(family_config_markdown(kind, models))
     log.info("[saved] RESULTS.md, ALL_RUNS.md, 3 category RESULTS.md + CONFIGURATIONS.md and %d run folders' reports "
              "(%d finished models)", n_folders, len(finished))
