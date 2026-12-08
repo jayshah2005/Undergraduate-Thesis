@@ -29,7 +29,7 @@ VARIETY_TASK = "Variety (4 classes), all 998 leaves"
 # leaf, though Cab Franc was masked in its loss); the single-task leafroll CNNs never saw or scored Cab Franc.
 # Logistic regression and the rule are refitted with Cab Franc in. Cab Franc is almost all negative, so telling the
 # variety apart raises every score here.
-LEAFROLL_ALL = MR.Setting("leafroll", "pooled, all 998 leaves, Cab Franc included (extra; six-head models only)",
+LEAFROLL_ALL = MR.Setting("leafroll", "pooled, all 998 leaves, Cab Franc included",
                           "all_with_cab_franc", tuple(VARIETIES))
 ALL_SETTINGS = [*MR.SETTINGS[:MR.SETTINGS.index(MR.LEAFROLL_POOLED) + 1], LEAFROLL_ALL,
                 *MR.SETTINGS[MR.SETTINGS.index(MR.LEAFROLL_POOLED) + 1:]]
@@ -1063,7 +1063,9 @@ def moo_results_markdown(tasks: list[Task], models: list[Model], meta998) -> str
     """moo_single_task_learning/RESULTS.md: what was tried, a summary, set 1 per task (one setting per method,
     ranked by validation loss within each band set), set 2 (each method tuned per fold), then every model."""
     ms = [m for m in models if m.kind == "moo" and len(m.seeds) == 5]
-    ts = [t for t in tasks if any(e.model.kind == "moo" for e in t.entries)]
+    # Leafroll here is the six-head head on all 998 leaves, Cab Franc included (the user's choice, 2026-12-08);
+    # the 748-leaf pooled leafroll (Cab Franc left out) stays on the other pages.
+    ts = [t for t in tasks if any(e.model.kind == "moo" for e in t.entries) and t.setting is not MR.LEAFROLL_POOLED]
     head = ["#", "method", "bands", "setting", "seeds", "mean val. loss", "bal. acc. [95% CI]", "AUPRC [95% CI]",
             "AUC [95% CI]"]
 
