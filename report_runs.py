@@ -1,10 +1,10 @@
-"""Build RESULTS.md (scores per task, models chosen on validation loss), ALL_RUNS.md and every run folder's report."""
+"""Build RESULTS.md (set 1: every method at one fixed setting), ALL_RUNS.md and every run folder's report."""
 from __future__ import annotations
 
 import json
 import re
 import warnings
-from dataclasses import dataclass, field, replace
+from dataclasses import dataclass, field
 from pathlib import Path
 
 import numpy as np
@@ -21,8 +21,6 @@ OUT, ALL_OUT = ROOT / "RESULTS.md", ROOT / "ALL_RUNS.md"
 # Each category folder gets its own RESULTS.md and CONFIGURATIONS.md (asked for 2026-12-07), its models only.
 FAMILIES = {"variety": ROOT / "variety_classification", "disease": ROOT / "disease_classification",
             "moo": ROOT / "moo_single_task_learning"}
-TOP = 10                                         # models per task in RESULTS.md's validation-loss ranking
-TOP_TEST = 5                                     # and in each of its optimistic test-score rankings
 PLAN_ADAMW = (0.001, 0.01, 0.5)                  # lr, weight decay, dropout of the plan's runs
 GRID_NAME = re.compile(r"_(lr|wd|dropout)\d")    # a tuning-grid folder has one of these in its name
 VARIETY_TASK = "Variety (4 classes), all 998 leaves"
@@ -92,7 +90,6 @@ class Scored:
     score: MR.Score
     P: np.ndarray                    # ensemble on the panel's leaves, (n,) or (n, K)
     val: np.ndarray | None = None    # (5 folds,) seed 0's validation loss, the one selection uses; None if not comparable
-    own_val: np.ndarray | None = None   # the same loss even where it only compares within its own family (MOO variety)
 
 
 def seeds_text(seeds: dict) -> str:
@@ -332,8 +329,7 @@ def score_all(models: list[Model], tasks: list[Task], meta998) -> dict:
             if not np.isfinite(P).all():
                 out[m.path].append((t, "diverged (no prediction for some leaves)"))
                 continue
-            sc = Scored(m, m.name, MR.score_model(t.panel, P[None]), P, val[key] if comparable else None,
-                        val[key])
+            sc = Scored(m, m.name, MR.score_model(t.panel, P[None]), P, val[key] if comparable else None)
             t.entries.append(sc)
             out[m.path].append((t, sc))
     return out
@@ -460,7 +456,8 @@ INTRO = ("**How to read it.** Each fold tests one held-out field row, never seen
          "precision); its chance level is the share of diseased leaves, given in the *chance* line. 95% intervals "
          "come from 2000 resamples of leaves within each field row × class. *Italic* lines are references on the "
          "same leaves; **bold** lines are this folder's models. Every model ranked: [ALL_RUNS.md]({up}ALL_RUNS.md); "
-         "the best per task: [RESULTS.md]({up}RESULTS.md); every other metric: `metrics.md` here.")
+         "every fixed method per task: [RESULTS.md]({up}RESULTS.md); each method tuned per fold: "
+         "[RESULTS_TUNED.md]({up}RESULTS_TUNED.md); every other metric: `metrics.md` here.")
 
 
 def folder_reports(models: list[Model], scored: dict, meta998) -> int:
@@ -526,11 +523,6 @@ def ref_cell(t: Task, key: tuple) -> str:
     return "" if r is None else f"{r.score.ba:.3f} · {r.score.ap:.3f}"
 
 
-def best(t: Task, metric: str) -> Scored | None:
-    """The finished model with the highest test score (optimistic: the maximum over many noisy scores)."""
-    return max(t.entries, key=lambda e: getattr(e.score, metric), default=None)
-
-
 def mean_val(e: Scored) -> float:
     """Mean over the 5 folds of seed 0's lowest validation loss; inf when a fold diverged or has no seed-0 file.
 
@@ -566,77 +558,94 @@ RANK_HEAD = ["#", "model · bands · setting", "seeds", "mean val. loss", "bal. 
              "AUC [95% CI]"]
 
 
-def ranking(t: Task, metric: str, n: int | None, up: str = "") -> list[str]:
-    """Models of a task sorted by one test score (ties broken by the other): the optimistic view."""
-    other = "ap" if metric == "ba" else "ba"
-    es = sorted(t.entries, key=lambda e: (-getattr(e.score, metric), -getattr(e.score, other)))[:n]
-    return table(RANK_HEAD, rank_rows(es, up))
+def fixed_method(e: Scored) -> bool:
+    """Whether a model is a fixed method: the plan's AdamW setting on every fold.
+
+    Left out: the tuning-grid settings, and the plan's six-head SGD runs, whose learning rate was chosen by
+    averaging validation losses over the folds (so a test row helped choose it). Their per-fold tuned
+    versions are on RESULTS_TUNED.md.
+    """
+    return e.model.plan and not e.model.setting.startswith("SGD")
+
+
+def method_order(e: Scored) -> tuple:
+    """Display order of the fixed methods, never by score: single-task first, 204 bands first, then by name."""
+    return (e.model.kind == "moo", e.model.bands != "all", e.model.name, e.model.source)
+
+
+def method_name(t: Task, e: Scored, up: str = "") -> str:
+    """A method's name linked to its run folder's report, with the leaves it trained on when they differ."""
+    src = ""
+    if e.model.kind == "disease" and t.setting is not None and e.model.source != t.setting.source:
+        src = f", trained on {LEAF_SET.get(e.model.source, e.model.source)}"
+    return f"[{e.name}{src}]({up}{e.model.report})"
+
+
+def fixed_entries(t: Task, kind: str | None = None) -> list[Scored]:
+    """A task's fixed methods (of one category, or all), in display order."""
+    return sorted((e for e in t.entries if fixed_method(e) and (kind is None or e.model.kind == kind)),
+                  key=method_order)
+
+
+def fixed_table(t: Task, entries: list[Scored], up: str = "") -> list[str]:
+    """One task: chance, the references, then every fixed method, with BA, AUPRC and AUC."""
+    rows = [["*chance*", "", f"{t.chance_ba:.3f}", f"{t.chance_ap:.3f}", "0.500"]]
+    rows += [[f"*{r.name}*", "" if k[0] == MR.RULE else MR.BANDS_NAME[k[1]], *score_cells(r.score)]
+             for k, r in t.refs.items()]
+    rows += [[method_name(t, e, up), MR.BANDS_NAME[e.model.bands], *score_cells(e.score)] for e in entries]
+    return table(["method", "bands", "bal. acc. [95% CI]", "AUPRC [95% CI]", "AUC [95% CI]"], rows)
+
+
+def spread_cell(entries: list[Scored]) -> str:
+    """Median and range of balanced accuracy over a task's fixed methods."""
+    if not entries:
+        return ""
+    v = np.array([e.score.ba for e in entries])
+    return f"{np.median(v):.3f} ({v.min():.3f}–{v.max():.3f})"
+
+
+SET1_READ = (
+    "**How to read it.** Every score is on field rows the model never trained on (5 folds, one row each): each "
+    "fold trains on three rows, stops early on the next row (its validation row) and is scored on the held-out "
+    "test row. **Each method keeps one setting on every fold**: the plan's AdamW setting (learning rate 0.001, "
+    "weight decay 0.01, dropout 0.5); logistic regression picks its C on each fold's validation row, as fixed in "
+    "the plan. No method is picked from the others, on validation or test rows. Scores pool the 5 test rows into "
+    "one confusion matrix (AUC and AUPRC: one ranking), with the 5 seeds' probabilities averaged first. "
+    "**Balanced accuracy (BA)**: the mean of the share of diseased leaves found and the share of healthy leaves "
+    "found, calling a leaf diseased at P ≥ 0.5; chance 0.5 (variety: the mean share of each variety found, chance "
+    "0.25). **AUPRC**: area under the precision-recall curve (average precision); chance is the share of diseased "
+    "leaves. Brackets: 95% interval from 2000 resamples of leaves within each field row × class. The **variety-only "
+    "rule** guesses a leaf's disease from its variety's disease rate alone; a pooled model must beat it to show it "
+    "sees the disease rather than the variety. Not here: the six-head SGD runs, whose learning rate was chosen by "
+    "averaging over the folds, and every tuning-grid setting; each method tuned per fold on its own validation row "
+    "is on [RESULTS_TUNED.md]({up}RESULTS_TUNED.md).")
 
 
 def results_markdown(tasks: list[Task], n_models: int) -> str:
-    """RESULTS.md: per task, the model with the lowest mean validation loss, then the models ranked by it."""
+    """RESULTS.md (set 1): per task, every method at its one fixed setting beside chance and the references."""
     rows = []
     for t in tasks:
-        ranked, _ = by_validation(t)
-        top = ranked[0] if ranked and np.isfinite(mean_val(ranked[0])) else None
-        bb, ba = best(t, "ba"), best(t, "ap")
+        es = fixed_entries(t)
         rows.append([f"[{t.title}](#{anchor(t.title)})", f"{t.chance_ba:.3f} · {t.chance_ap:.3f}",
                      ref_cell(t, (MR.RULE, "all")), ref_cell(t, (MR.BASELINE, "all")),
-                     "" if top is None else f"**{fmt(top.score.ba, top.score.ba_ci)} · "
-                                            f"{fmt(top.score.ap, top.score.ap_ci)}**",
-                     "" if top is None else f"{link(top)} ({seeds_text(top.model.seeds)})",
-                     "" if bb is None else f"{bb.score.ba:.3f} · {ba.score.ap:.3f}"])
+                     ref_cell(t, (MR.BASELINE, "rgb")), str(len(es)), spread_cell(es)])
     lines = [
-        "# Results: balanced accuracy and AUPRC, models chosen on validation loss", "",
-        f"Built by `report_runs.py` from the saved predictions of {n_models} trained models (every CNN, single-task "
-        "and six-head, every tuning-grid setting, 204 bands and RGB). The planned comparisons, with their ✓/✗ "
-        "marks, are on [COMPARISONS.md](COMPARISONS.md); every model ranked is on [ALL_RUNS.md](ALL_RUNS.md); "
-        "each run folder has its own `final_report.md` and `metrics.md`.", "",
-        "**How to read it.** Every score is on field rows the model never trained on (5 folds, one row each). "
-        "**Balanced accuracy (BA)**: the mean of the share of diseased leaves found and the share of healthy "
-        "leaves found, calling a leaf diseased at P ≥ 0.5; chance 0.5 (variety: the mean share of each variety "
-        "found, chance 0.25). **AUPRC**: area under the precision-recall curve (average precision); chance is the "
-        "share of diseased leaves, so it differs per task (given in the table). Brackets: 95% interval from 2000 "
-        "resamples of leaves within each field row × class.", "",
-        "**One model per task, chosen on validation loss, never on the test rows.** Each fold trains on three "
-        "rows, stops early on the next row (its validation row), and is scored on the held-out test row. The "
-        "model reported for a task is the one whose seed-0 validation loss, averaged over the 5 folds, is lowest; "
-        "its score is that one model on all 5 test rows. Candidates are every finished model of the task whose "
-        "loss is comparable: variety, the variety CNNs (the six-head variety heads use a different loss, so they "
-        "are listed but never chosen); disease, the single-task CNNs and the six-head disease head (the same "
-        "class-weighted cross-entropy on the same leaves). **Highest test score** is the best of hundreds of "
-        "models on the test rows themselves; it is optimistic, since picking the maximum of many noisy scores "
-        "overstates how a model does on new leaves. The **variety-only rule** guesses a leaf's disease from its "
-        "variety's disease rate alone; a pooled model must beat it to show it sees the disease rather "
-        "than the variety.", "",
+        "# Results, set 1: every method at one fixed setting", "",
+        f"Built by `report_runs.py` from the saved predictions ({n_models} trained models in all; this page shows "
+        "the fixed methods). The planned comparisons, with their ✓/✗ marks, are on [COMPARISONS.md](COMPARISONS.md); "
+        "set 2, each method tuned per fold, is on [RESULTS_TUNED.md](RESULTS_TUNED.md); every model ranked is on "
+        "[ALL_RUNS.md](ALL_RUNS.md); each run folder has its own `final_report.md` and `metrics.md`.", "",
+        SET1_READ.format(up=""), "",
         "## Score per task", "",
-        "BA · AUPRC. Leafroll's planned rows leave out Cab Franc (1 leaf with leafroll in 250). The row \"Cab "
-        "Franc included\" was added on request: only the six-head models predicted Cab Franc leaves, and their "
-        "leafroll validation loss leaves Cab Franc out, so the choice there ignores the Cab Franc leaves it is "
-        "scored on; since Cab Franc is almost all negative, recognising it raises every score, the rule's too. "
-        "The row \"scored without Cab Franc\" uses the same models and validation losses as all 998 leaves, so it "
-        "makes the same choice.", "",
+        "BA · AUPRC for the references; for the methods, the median balanced accuracy and its range (the highest of "
+        "many methods is optimistic, since it is picked after seeing the test rows). Leafroll's planned rows leave out "
+        "Cab Franc (1 leaf with leafroll in 250); the row \"Cab Franc included\" was added on request and only the "
+        "six-head models scored those leaves.", "",
         *table(["task", "chance", "variety-only rule", "logistic regression (204 bands)",
-                "lowest validation loss: BA [95% CI] · AUPRC [95% CI]", "model (seeds)",
-                "highest test BA · AUPRC (optimistic)"], rows), "",
+                "logistic regression (RGB)", "fixed methods", "BA: median (range)"], rows), "",
     ]
     for t in tasks:
-        ranked, other = by_validation(t)
-        lines += [f"## {t.title}", "",
-                  f"Chance: BA {t.chance_ba:.3f}, AUPRC {t.chance_ap:.3f}. References: "
-                  + "; ".join(f"{r.name}{'' if k[0] == MR.RULE else f' ({MR.BANDS_NAME[k[1]]})'} "
-                              f"BA {fmt(r.score.ba, r.score.ba_ci)}, AUPRC {fmt(r.score.ap, r.score.ap_ci)}"
-                              for k, r in t.refs.items()) + ".", ""]
-        lines += [f"Top {TOP} by mean validation loss (seed 0, mean over the 5 folds; lower is better; #1 is the model "
-                  "reported for this task):", "",
-                  *table(RANK_HEAD, rank_rows(ranked[:TOP])), ""]
-        if other:
-            lines += [f"{len(other)} models have no comparable validation loss (six-head variety heads) and are "
-                      "not ranked here; they are on ALL_RUNS.md.", ""]
-        lines += [f"Highest test scores (optimistic, chosen on the test rows), top {TOP_TEST} by balanced "
-                  "accuracy:", "", *ranking(t, "ba", TOP_TEST), "",
-                  f"Top {TOP_TEST} by AUPRC (optimistic):", "", *ranking(t, "ap", TOP_TEST), "",
-                  f"All {len(t.entries)} models: [ALL_RUNS.md](ALL_RUNS.md#{anchor(t.title)}).", ""]
+        lines += [f"## {t.title}", "", *fixed_table(t, fixed_entries(t)), ""]
     return "\n".join(lines)
 
 
@@ -675,54 +684,24 @@ FAMILY_WHO = {
     "disease": "the single-task disease CNNs (pooled and within-variety); the six-head models are on "
                "[../moo_single_task_learning/RESULTS.md](../moo_single_task_learning/RESULTS.md)",
     "moo": "the six-head models (one network, four variety heads + red blotch + leafroll, eight ways of combining "
-           "their gradients). Their variety head is chosen among six-head models only, since its loss differs "
-           "from the variety CNNs'"}
-
-
-def family_view(t: Task, kind: str) -> Task:
-    """A task restricted to one category's models, each ranked on its own validation loss.
-
-    Within one category every model of a task has the same loss on the same validation leaves, so the
-    MOO variety heads, not comparable with the variety CNNs, are comparable among themselves.
-    """
-    return replace(t, entries=[replace(e, val=e.own_val) for e in t.entries if e.model.kind == kind])
+           "their gradients)"}
 
 
 def family_results_markdown(kind: str, tasks: list[Task]) -> str:
-    """<category>/RESULTS.md: per task, the category's model with the lowest mean validation loss, then rankings."""
-    views = [v for t in tasks if (v := family_view(t, kind)).entries]
-    rows = []
-    for v in views:
-        ranked, _ = by_validation(v)
-        top = ranked[0] if ranked and np.isfinite(mean_val(ranked[0])) else None
-        bb, ba = best(v, "ba"), best(v, "ap")
-        rows.append([f"[{v.title}](#{anchor(v.title)})", f"{v.chance_ba:.3f} · {v.chance_ap:.3f}",
-                     ref_cell(v, (MR.RULE, "all")), ref_cell(v, (MR.BASELINE, "all")), ref_cell(v, (MR.BASELINE, "rgb")),
-                     "" if top is None else f"**{fmt(top.score.ba, top.score.ba_ci)} · "
-                                            f"{fmt(top.score.ap, top.score.ap_ci)}**",
-                     "" if top is None else f"{link(top, '../')} ({seeds_text(top.model.seeds)})",
-                     "" if bb is None else f"{bb.score.ba:.3f} · {ba.score.ap:.3f}"])
-    lines = [f"# {FAMILY_TITLE[kind]}: results", "",
-             f"Built by `report_runs.py` (repo root) from {FAMILY_WHO[kind]}. Same scores, intervals and selection "
-             "rule as the repo's [RESULTS.md](../RESULTS.md), which picks among every category; what was trained is "
-             "in [CONFIGURATIONS.md](CONFIGURATIONS.md).", "",
-             "**How to read it.** Every score is on field rows the model never trained on (5 folds, one row each). "
-             "The model reported for a task is the one whose seed-0 validation loss, averaged over the 5 folds, is "
-             "lowest; its score is that one model on all 5 test rows. BA: balanced accuracy at P ≥ 0.5 (chance 0.5; "
-             "variety 0.25). AUPRC: average precision (chance: the share of positive leaves). Brackets: 95% "
-             "interval. **Highest test** is the best of many models on the test rows themselves, so optimistic. The "
-             "variety-only rule guesses disease from the variety's disease rate alone.", "",
+    """<category>/RESULTS.md (set 1): per task, this category's methods at their one fixed setting."""
+    pages = [(t, es) for t in tasks if (es := fixed_entries(t, kind))]
+    rows = [[f"[{t.title}](#{anchor(t.title)})", f"{t.chance_ba:.3f} · {t.chance_ap:.3f}",
+             ref_cell(t, (MR.RULE, "all")), ref_cell(t, (MR.BASELINE, "all")), ref_cell(t, (MR.BASELINE, "rgb")),
+             str(len(es)), spread_cell(es)] for t, es in pages]
+    lines = [f"# {FAMILY_TITLE[kind]}: results, set 1 (fixed methods)", "",
+             f"Built by `report_runs.py` (repo root) from {FAMILY_WHO[kind]}. Same scores and intervals as the repo's "
+             "[RESULTS.md](../RESULTS.md); each method tuned per fold: [RESULTS_TUNED.md](../RESULTS_TUNED.md); what "
+             "was trained: [CONFIGURATIONS.md](CONFIGURATIONS.md).", "",
+             SET1_READ.format(up="../"), "",
              *table(["task", "chance", "variety-only rule", "logistic regression (204 bands)",
-                     "logistic regression (RGB)", "lowest validation loss: BA [95% CI] · AUPRC [95% CI]",
-                     "model (seeds)", "highest test BA · AUPRC (optimistic)"], rows), ""]
-    for v in views:
-        ranked, _ = by_validation(v)
-        lines += [f"## {v.title}", "", f"Chance: BA {v.chance_ba:.3f}, AUPRC {v.chance_ap:.3f}.", "",
-                  f"Top {TOP} by mean validation loss (#1 is the model reported above):", "",
-                  *table(RANK_HEAD, rank_rows(ranked[:TOP], "../")), "",
-                  f"Highest test scores (optimistic), top {TOP_TEST} by balanced accuracy:", "",
-                  *ranking(v, "ba", TOP_TEST, "../"), "",
-                  f"All {len(v.entries)} models of this category: [ALL_RUNS.md](../ALL_RUNS.md#{anchor(v.title)}).", ""]
+                     "logistic regression (RGB)", "fixed methods", "BA: median (range)"], rows), ""]
+    for t, es in pages:
+        lines += [f"## {t.title}", "", *fixed_table(t, es, "../"), ""]
     return "\n".join(lines)
 
 

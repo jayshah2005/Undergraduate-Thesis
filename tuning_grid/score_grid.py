@@ -1,6 +1,7 @@
-"""Score the tuning grid (tuning_grid/RESULTS.md): each test row's chosen setting against the plan's setting and the references."""
+"""Score the tuning grid: each test row's chosen setting (tuning_grid/RESULTS.md) and every method tuned per fold (RESULTS_TUNED.md, set 2)."""
 from __future__ import annotations
 
+import json
 import sys
 from dataclasses import dataclass
 from pathlib import Path
@@ -13,12 +14,14 @@ for p in (ROOT, HERE):
     if str(p) not in sys.path:
         sys.path.insert(0, str(p))
 import make_results as MR  # noqa: E402  (COMPARISONS.md's panels, scores and two-part rule, so the pages agree)
-from grid import PLAN, SETTINGS  # noqa: E402
+import report_runs as RR  # noqa: E402  (RESULTS.md's tasks and references, so set 1 and set 2 agree)
+from grid import PLAN, SETTINGS, SGD_SETTINGS, label  # noqa: E402
 from helpers.log import get_logger  # noqa: E402
 from helpers.pca_common import get_device  # noqa: E402
 from helpers.report_tables import delta, table  # noqa: E402
 
 OUT = HERE / "RESULTS.md"
+TUNED_OUT = ROOT / "RESULTS_TUNED.md"   # set 2: every method with a full grid, tuned per fold
 FAMILY = {
     "G1": "tuned against the plan's setting, same network",
     "G2": "tuned against logistic regression",
@@ -34,7 +37,7 @@ EXTRA = {("all", "red_blotch"): ("small_cnn_cbam",)}
 class Cell:
     """One setting's out-of-fold run of one model."""
 
-    prob: np.ndarray     # (5 seeds, 998) P(positive), NaN where a leaf was not tested
+    prob: np.ndarray     # (5 seeds, 998[, 4]) P(positive) or P(variety), NaN where a leaf was not tested
     fold: np.ndarray     # (998,) the test fold of each leaf, -1 if never tested
     val: np.ndarray      # (5 folds,) the mean over the 5 seeds of each seed's lowest validation loss
 
@@ -45,7 +48,7 @@ class Tuned:
 
     chosen: np.ndarray   # (5 folds,) index into grid.SETTINGS
     val: np.ndarray      # (settings, 5 folds) validation losses
-    prob: np.ndarray     # (5 seeds, 998), each fold's leaves from the setting that fold chose
+    prob: np.ndarray     # (5 seeds, 998[, 4]), each fold's leaves from the setting that fold chose
 
 
 # --------------------------------------------------------------------------
@@ -81,20 +84,22 @@ def disease_folder(source: str, network: str, setting: tuple[float, float, float
                    + ("" if network == "small_cnn" else f"_{network}"))
 
 
-def read_cell(run: Path, to998: np.ndarray) -> Cell | None:
+def read_cell(run: Path, to998: np.ndarray, shape: tuple = ()) -> Cell | None:
     """One setting's predictions and validation losses, 5 seeds × 5 folds; None if a file is missing.
 
     :param run: Holds seed<s>/fold<k>.npz.
     :type run: Path
     :param to998: Position in the 998-leaf order of each leaf the run's test_idx indexes.
     :type to998: np.ndarray
+    :param shape: Prediction shape per leaf: () for a disease, (4,) for variety.
+    :type shape: tuple
     :return: The cell.
     :rtype: Cell | None
     """
     files = {(s, k): run / f"seed{s}" / f"fold{k}.npz" for s in MR.SEEDS for k in MR.FOLDS}
     if not all(f.exists() for f in files.values()):
         return None
-    prob = np.full((len(MR.SEEDS), MR.N_LEAVES), np.nan)
+    prob = np.full((len(MR.SEEDS), MR.N_LEAVES, *shape), np.nan)
     fold = np.full(MR.N_LEAVES, -1)
     val = np.zeros((len(MR.SEEDS), len(MR.FOLDS)))
     for (s, k), f in files.items():
@@ -221,6 +226,84 @@ def disease_part(meta998, device, partial: bool = False) -> tuple[list[MR.Block]
 
 
 # --------------------------------------------------------------------------
+# Set 2 (RESULTS_TUNED.md): every method with a full grid, tuned per fold
+# --------------------------------------------------------------------------
+def variety_folder(network: str, setting: tuple[float, float, float]) -> Path:
+    """Results folder of one variety CNN (mean pooling, 204 bands) at one AdamW setting."""
+    return MR.VARIETY_CNN / ("all" + grid_suffix(setting) + ("" if network == "small_cnn" else f"_{network}"))
+
+
+def variety_tuned(network: str) -> Tuned | str:
+    """Tune one variety CNN (mean pooling, 204 bands) over the AdamW grid, each fold on its own validation row.
+
+    :param network: "small_cnn" or "small_resnet".
+    :type network: str
+    :return: The tuned model, or "pending (n of 18 settings)".
+    :rtype: Tuned | str
+    """
+    cells = []
+    for setting in SETTINGS:
+        folder = variety_folder(network, setting)
+        cell = read_cell(folder, np.arange(MR.N_LEAVES), (4,)) if folder.exists() else None
+        if cell is not None:
+            lr, wd, do = setting
+            MR.check_config(folder, {"bands": "all", "backbone": network, "pooling": "mean", "pixel_norm": "snv",
+                                     "lr": lr, "weight_decay": wd, "dropout": do})
+        cells.append(cell)
+    done = sum(c is not None for c in cells)
+    if done < len(SETTINGS):
+        return f"pending ({done} of {len(SETTINGS)} settings)"
+    return tune(cells)
+
+
+def moo_folder(network: str, optimizer: str, setting: tuple[float, float, float]) -> Path:
+    """Results folder of a six-head grid setting (204 bands), named as run_moo.results_dir names it."""
+    if optimizer == "adamw":
+        suffix = grid_suffix(setting)
+    else:   # SGD has no default rate, so the rate is always in the name; weight decay 5e-4 and dropout 0.5 are not
+        lr, wd, do = setting
+        suffix = ("" if do == PLAN[2] else f"_dropout{do:g}") + f"_lr{lr:g}" + ("" if wd == 5e-4 else f"_wd{wd:g}")
+    return MR.MOO / f"{network}_{optimizer}{suffix}"
+
+
+def moo_tuned(network: str, optimizer: str, method: str, checkpoint: str, paths: np.ndarray) -> np.ndarray | str:
+    """A six-head method's tuned predictions for one checkpoint choice, from the choices moo_stage2.py recorded.
+
+    Each test fold uses the setting with the lowest seed-0 validation loss on its own validation row
+    (results/moo_<optimizer>_<network>_<method>.json); its 5 seeds supply the predictions.
+
+    :param checkpoint: "variety", "red_blotch" or "leafroll".
+    :type checkpoint: str
+    :param paths: The 998 leaf paths, to check each file's leaf order.
+    :type paths: np.ndarray
+    :return: P per seed, leaf and head, shape (5, 998, 6), or why it is not ready.
+    :rtype: np.ndarray | str
+    """
+    rec_path = HERE / "results" / f"moo_{optimizer}_{network}_{method}.json"
+    if not rec_path.exists():
+        return "pending (no choice recorded yet)"
+    rec = json.loads(rec_path.read_text())
+    settings = SETTINGS if optimizer == "adamw" else SGD_SETTINGS
+    assert rec["settings"] == [label(s) for s in settings], f"{rec_path.name}: grid differs from grid.py"
+    j = rec["checkpoints"].index(checkpoint)
+    prob = np.full((len(MR.SEEDS), MR.N_LEAVES, 6), np.nan)
+    missing = 0
+    for k in MR.FOLDS:
+        run = moo_folder(network, optimizer, settings[rec["chosen_index"][k][j]]) / method
+        for s in MR.SEEDS:
+            f = run / f"seed{s}" / f"fold{k}.npz"
+            if not f.exists():
+                missing += 1
+                continue
+            d = np.load(f)
+            assert list(d["paths"]) == list(paths[d["test_idx"]]), f"{f}: leaf order differs"
+            prob[s, d["test_idx"]] = d[f"prob_{checkpoint}"]
+    if missing:
+        return f"pending ({missing} of {len(MR.SEEDS) * len(MR.FOLDS)} seed × fold files missing)"
+    return prob
+
+
+# --------------------------------------------------------------------------
 # The page
 # --------------------------------------------------------------------------
 def block_networks(block: MR.Block, choices: dict) -> list[str]:
@@ -318,13 +401,119 @@ def to_markdown(disease: list[MR.Block], choices: dict) -> str:
     return "\n".join(lines)
 
 
+# --------------------------------------------------------------------------
+# RESULTS_TUNED.md (set 2)
+# --------------------------------------------------------------------------
+TUNED_READ = (
+    "**How to read it.** A method is a network, its pooling and its optimizer, fixed on every fold. What adapts is "
+    "the training setting (AdamW: learning rate, weight decay, dropout; SGD: learning rate, weight decay, dropout): "
+    "each test row uses the setting with the lowest validation loss on its own validation row, so the test rows "
+    "choose nothing ([tuning_grid/README.md](tuning_grid/README.md), rule fixed before the runs). Single-task CNNs "
+    "choose on the mean over 5 seeds of each seed's lowest validation loss; six-head models on seed 0's, after "
+    "which the chosen setting's other 4 seeds were trained. Logistic regression picks C on each fold's validation "
+    "row, as in set 1. Only methods with the full grid are here: the single-task CNN and small ResNet with mean "
+    "pooling, and the 8 six-head methods on both networks with AdamW and with SGD (attention pooling), all on 204 "
+    "bands. ECA, CBAM, single-task attention pooling and RGB were trained at the plan's setting only, so they are "
+    "on set 1 ([RESULTS.md](RESULTS.md)) alone. CNN + CBAM on pooled red blotch was also tuned, but it was added "
+    "after its test score was seen, so it is left out here (it is on "
+    "[tuning_grid/RESULTS.md](tuning_grid/RESULTS.md), labelled). The setting each fold chose: "
+    "[tuning_grid/RESULTS.md](tuning_grid/RESULTS.md) (single-task) and `tuning_grid/results/moo_*.json` "
+    "(six-head). Scores, intervals and references as on [RESULTS.md](RESULTS.md): the 5 test rows pooled into "
+    "one confusion matrix, seeds averaged first; BA at P ≥ 0.5 (chance 0.5; variety 0.25); AUPRC chance is the "
+    "share of diseased leaves; brackets are 95% intervals from 2000 resamples of leaves within row × class.")
+
+
+def tuned_scores(meta998, device) -> tuple[list, dict]:
+    """Every task of RESULTS.md with its references, and each method with a full grid, tuned per fold.
+
+    :return: The tasks (report_runs.Task, with panels and references) and
+        {task title: [(method, make_results.Score or why it is not ready)]}.
+    :rtype: tuple[list, dict]
+    """
+    tasks = RR.build_tasks(meta998, device)
+    by_setting = {t.setting: t for t in tasks if t.setting is not None}
+    paths = meta998.path.to_numpy()
+    out: dict = {t.title: [] for t in tasks}
+
+    def add(t, name: str, P) -> None:
+        """Score one tuned method on one task's leaves, or note why it is not ready."""
+        if isinstance(P, str):
+            out[t.title].append((name, P))
+            return
+        P = P[:, t.panel.idx]
+        assert np.isfinite(P).all(), f"{t.title}: {name} has no prediction for a scored leaf"
+        out[t.title].append((name, MR.score_model(t.panel, P)))
+
+    # 1. single-task CNNs: variety, then every disease setting
+    for nw in MR.NETWORKS:
+        tu = variety_tuned(nw)
+        add(tasks[0], MR.cnn_name(nw, "mean"), tu.prob if isinstance(tu, Tuned) else tu)
+    cache: dict = {}
+    for s in MR.SETTINGS:
+        to998 = MR.positions(meta998, MR.disease_lr.load_meta(s.source))
+        for nw in MR.NETWORKS:
+            key = (s.source, s.task, nw)
+            if key not in cache:   # red blotch on all 998 is scored twice (with and without Cab Franc)
+                cache[key] = disease_tuned(s.source, s.task, nw, to998)
+            tu = cache[key]
+            add(by_setting[s], MR.cnn_name(nw, "mean"), tu.prob if isinstance(tu, Tuned) else tu)
+    # 2. six-head methods: each head on the tasks it is scored on in RESULTS.md
+    heads_on = [(ck, tasks[0] if st is None else by_setting[st]) for ck, _title, st in MR.MOO_TASKS]
+    heads_on.append(("leafroll", by_setting[RR.LEAFROLL_ALL]))
+    for opt in MR.OPTIMIZERS:
+        for nw in MR.NETWORKS:
+            for method in MR.METHODS:
+                for ck, t in heads_on:
+                    P = moo_tuned(nw, opt, method, ck, paths)
+                    if not isinstance(P, str):
+                        heads = MR.MOO_CHECKPOINTS[ck]
+                        P = P[:, :, heads]
+                        P = P[:, :, 0] if len(heads) == 1 else P
+                    add(t, MR.moo_name(nw, opt, method), P)
+    return tasks, out
+
+
+def tuned_markdown(tasks: list, out: dict) -> str:
+    """RESULTS_TUNED.md: a summary per task, then each task's references and tuned methods."""
+    rows = []
+    for t in tasks:
+        sc = [s for _n, s in out[t.title] if not isinstance(s, str)]
+        v = np.array([s.ba for s in sc])
+        rows.append([f"[{t.title}](#{RR.anchor(t.title)})", f"{t.chance_ba:.3f} · {t.chance_ap:.3f}",
+                     RR.ref_cell(t, (MR.RULE, "all")), RR.ref_cell(t, (MR.BASELINE, "all")),
+                     f"{len(sc)} of {len(out[t.title])}",
+                     f"{np.median(v):.3f} ({v.min():.3f}–{v.max():.3f})" if len(v) else ""])
+    lines = ["# Results, set 2: each method tuned per fold on its own validation row", "",
+             "Built by `tuning_grid/score_grid.py` from the saved predictions. Set 1, every method at one fixed "
+             "setting, is [RESULTS.md](RESULTS.md).", "", TUNED_READ, "",
+             "## Score per task", "",
+             "BA · AUPRC for the references; for the tuned methods, how many are finished and their median balanced "
+             "accuracy with its range (the highest of many methods is optimistic, since it is picked after seeing the "
+             "test rows).", "",
+             *table(["task", "chance", "variety-only rule", "logistic regression (204 bands)", "tuned methods ready",
+                     "BA: median (range)"], rows), ""]
+    for t in tasks:
+        body = [["*chance*", f"{t.chance_ba:.3f}", f"{t.chance_ap:.3f}", "0.500"]]
+        body += [[f"*{r.name}*" + ("" if k[0] == MR.RULE else f" *({MR.BANDS_NAME[k[1]]})*"), *RR.score_cells(r.score)]
+                 for k, r in t.refs.items()]
+        body += [[name, *(RR.score_cells(s) if not isinstance(s, str) else [s, "", ""])] for name, s in out[t.title]]
+        lines += [f"## {t.title}", "",
+                  *table(["method (tuned per fold)", "bal. acc. [95% CI]", "AUPRC [95% CI]", "AUC [95% CI]"], body),
+                  ""]
+    return "\n".join(lines)
+
+
 def main() -> None:
-    """Score the finished grids -> tuning_grid/RESULTS.md."""
+    """Score the finished grids -> tuning_grid/RESULTS.md (single-task details) and RESULTS_TUNED.md (set 2)."""
     log = get_logger("score_grid")
     meta998 = MR.load_dataset()[0]
-    disease, choices = disease_part(meta998, get_device())
+    device = get_device()
+    disease, choices = disease_part(meta998, device)
     OUT.write_text(to_markdown(disease, choices))
-    log.info("[saved] %s: %d comparisons", OUT.relative_to(ROOT), sum(len(bl.rows) for bl in disease))
+    tasks, tuned = tuned_scores(meta998, device)
+    TUNED_OUT.write_text(tuned_markdown(tasks, tuned))
+    log.info("[saved] %s (%d comparisons) and %s", OUT.relative_to(ROOT), sum(len(bl.rows) for bl in disease),
+             TUNED_OUT.relative_to(ROOT))
 
 
 if __name__ == "__main__":
