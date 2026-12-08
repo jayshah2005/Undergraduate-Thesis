@@ -1,0 +1,43 @@
+{
+ "network": "small_cnn",
+ "best_method": "upgrad",
+ "mean_chosen_val_loss_all": {
+  "ls": 1.780079436302185,
+  "mgda": 2.2199339628219605,
+  "mgda_gn": 2.0632861852645874,
+  "mgda_ln": 2.1116936922073366,
+  "mgda_lgn": 2.0629679679870607,
+  "svdpga": 2.3630284309387206,
+  "osnmfpga": 2.2976896286010744,
+  "upgrad": 1.774924874305725
+ },
+ "queued": [
+  "cd moo_single_task_learning && PYTHONPATH=../../torchjd/src ../.venv/bin/python -u run_moo.py --network small_cnn --optimizer sgd --method upgrad --bands rgb --sgd-lr 0.001 --sgd-weight-decay 5e-05 --dropout 0.25 --seeds 0 1 2 3 4 --folds 1 3",
+  "cd moo_single_task_learning && PYTHONPATH=../../torchjd/src ../.venv/bin/python -u run_moo.py --network small_cnn --optimizer sgd --method upgrad --bands rgb --sgd-lr 0.001 --sgd-weight-decay 0.0005 --dropout 0.25 --seeds 0 1 2 3 4 --folds 2",
+  "cd moo_single_task_learning && PYTHONPATH=../../torchjd/src ../.venv/bin/python -u run_moo.py --network small_cnn --optimizer sgd --method upgrad --bands rgb --sgd-lr 0.001 --sgd-weight-decay 0.0005 --dropout 0.5 --seeds 0 1 2 3 4 --folds 2 4",
+  "cd moo_single_task_learning && PYTHONPATH=../../torchjd/src ../.venv/bin/python -u run_moo.py --network small_cnn --optimizer sgd --method upgrad --bands rgb --sgd-lr 0.003 --sgd-weight-decay 5e-05 --dropout 0.25 --seeds 0 1 2 3 4 --folds 2",
+  "cd moo_single_task_learning && PYTHONPATH=../../torchjd/src ../.venv/bin/python -u run_moo.py --network small_cnn --optimizer sgd --method upgrad --bands rgb --sgd-lr 0.003 --sgd-weight-decay 5e-05 --dropout 0.5 --seeds 0 1 2 3 4 --folds 1",
+  "cd moo_single_task_learning && PYTHONPATH=../../torchjd/src ../.venv/bin/python -u run_moo.py --network small_cnn --optimizer sgd --method upgrad --bands rgb --sgd-lr 0.003 --sgd-weight-decay 0.0005 --dropout 0.25 --seeds 0 1 2 3 4 --folds 3",
+  "cd moo_single_task_learning && PYTHONPATH=../../torchjd/src ../.venv/bin/python -u run_moo.py --network small_cnn --optimizer sgd --method upgrad --bands rgb --sgd-lr 0.01 --sgd-weight-decay 5e-05 --dropout 0.25 --seeds 0 1 2 3 4 --folds 0",
+  "cd moo_single_task_learning && PYTHONPATH=../../torchjd/src ../.venv/bin/python -u run_moo.py --network small_cnn --optimizer sgd --method upgrad --bands rgb --sgd-lr 0.01 --sgd-weight-decay 5e-05 --dropout 0.5 --seeds 0 1 2 3 4 --folds 0",
+  "cd moo_single_task_learning && PYTHONPATH=../../torchjd/src ../.venv/bin/python -u run_moo.py --network small_cnn --optimizer sgd --method upgrad --bands rgb --sgd-lr 0.01 --sgd-weight-decay 0.0005 --dropout 0.25 --seeds 0 1 2 3 4 --folds 4",
+  "cd moo_single_task_learning && PYTHONPATH=../../torchjd/src ../.venv/bin/python -u run_moo.py --network small_cnn --optimizer sgd --method upgrad --bands rgb --sgd-lr 0.01 --sgd-weight-decay 0.0005 --dropout 0.5 --seeds 0 1 2 3 4 --folds 0",
+  "cd moo_single_task_learning && PYTHONPATH=../../torchjd/src ../.venv/bin/python -u run_moo.py --network small_cnn --optimizer sgd --method upgrad --bands rgb --sgd-lr 0.01 --sgd-weight-decay 0.005 --dropout 0.25 --seeds 0 1 2 3 4 --folds 1",
+  "cd moo_single_task_learning && PYTHONPATH=../../torchjd/src ../.venv/bin/python -u run_moo.py --network small_cnn --optimizer sgd --method upgrad --bands rgb --sgd-lr 0.1 --sgd-weight-decay 0.0005 --dropout 0.5 --seeds 0 1 2 3 4 --folds 4",
+  "cd moo_single_task_learning && PYTHONPATH=../../torchjd/src ../.venv/bin/python -u run_moo.py --network small_cnn --optimizer sgd --method upgrad --bands rgb --sgd-lr 0.1 --sgd-weight-decay 0.005 --dropout 0.25 --seeds 0 1 2 3 4 --folds 2",
+  "cd moo_single_task_learning && PYTHONPATH=../../torchjd/src ../.venv/bin/python -u run_moo.py --network small_cnn --optimizer sgd --method ls --bands rgb --sgd-lr 0.001 --sgd-weight-decay 5e-05 --dropout 0.5 --seeds 0 1 2 3 4 --folds 0 2",
+  "cd moo_single_task_learning && PYTHONPATH=../../torchjd/src ../.venv/bin/python -u run_moo.py --network small_cnn --optimizer sgd --method ls --bands rgb --sgd-lr 0.001 --sgd-weight-decay 0.0005 --dropout 0.25 --seeds 0 1 2 3 4 --folds 4",
+  "cd moo_single_task_learning && PYTHONPATH=../../torchjd/src ../.venv/bin/python -u run_moo.py --network small_cnn --optimizer sgd --method ls --bands rgb --sgd-lr 0.001 --sgd-weight-decay 0.0005 --dropout 0.5 --seeds 0 1 2 3 4 --folds 2",
+  "cd moo_single_task_learning && PYTHONPATH=../../torchjd/src ../.venv/bin/python -u run_moo.py --network small_cnn --optimizer sgd --method ls --bands rgb --sgd-lr 0.003 --sgd-weight-decay 5e-05 --dropout 0.25 --seeds 0 1 2 3 4 --folds 1",
+  "cd moo_single_task_learning && PYTHONPATH=../../torchjd/src ../.venv/bin/python -u run_moo.py --network small_cnn --optimizer sgd --method ls --bands rgb --sgd-lr 0.003 --sgd-weight-decay 0.0005 --dropout 0.25 --seeds 0 1 2 3 4 --folds 3",
+  "cd moo_single_task_learning && PYTHONPATH=../../torchjd/src ../.venv/bin/python -u run_moo.py --network small_cnn --optimizer sgd --method ls --bands rgb --sgd-lr 0.003 --sgd-weight-decay 0.005 --dropout 0.25 --seeds 0 1 2 3 4 --folds 4",
+  "cd moo_single_task_learning && PYTHONPATH=../../torchjd/src ../.venv/bin/python -u run_moo.py --network small_cnn --optimizer sgd --method ls --bands rgb --sgd-lr 0.003 --sgd-weight-decay 0.005 --dropout 0.5 --seeds 0 1 2 3 4 --folds 3",
+  "cd moo_single_task_learning && PYTHONPATH=../../torchjd/src ../.venv/bin/python -u run_moo.py --network small_cnn --optimizer sgd --method ls --bands rgb --sgd-lr 0.01 --sgd-weight-decay 0.0005 --dropout 0.25 --seeds 0 1 2 3 4 --folds 1",
+  "cd moo_single_task_learning && PYTHONPATH=../../torchjd/src ../.venv/bin/python -u run_moo.py --network small_cnn --optimizer sgd --method ls --bands rgb --sgd-lr 0.01 --sgd-weight-decay 0.0005 --dropout 0.5 --seeds 0 1 2 3 4 --folds 4",
+  "cd moo_single_task_learning && PYTHONPATH=../../torchjd/src ../.venv/bin/python -u run_moo.py --network small_cnn --optimizer sgd --method ls --bands rgb --sgd-lr 0.01 --sgd-weight-decay 0.005 --dropout 0.25 --seeds 0 1 2 3 4 --folds 2",
+  "cd moo_single_task_learning && PYTHONPATH=../../torchjd/src ../.venv/bin/python -u run_moo.py --network small_cnn --optimizer sgd --method ls --bands rgb --sgd-lr 0.01 --sgd-weight-decay 0.005 --dropout 0.5 --seeds 0 1 2 3 4 --folds 1",
+  "cd moo_single_task_learning && PYTHONPATH=../../torchjd/src ../.venv/bin/python -u run_moo.py --network small_cnn --optimizer sgd --method ls --bands rgb --sgd-lr 0.03 --sgd-weight-decay 5e-05 --dropout 0.5 --seeds 0 1 2 3 4 --folds 3",
+  "cd moo_single_task_learning && PYTHONPATH=../../torchjd/src ../.venv/bin/python -u run_moo.py --network small_cnn --optimizer sgd --method ls --bands rgb --sgd-lr 0.03 --sgd-weight-decay 0.005 --dropout 0.5 --seeds 0 1 2 3 4 --folds 0",
+  "cd moo_single_task_learning && PYTHONPATH=../../torchjd/src ../.venv/bin/python -u run_moo.py --network small_cnn --optimizer sgd --method ls --bands rgb --sgd-lr 0.1 --sgd-weight-decay 0.0005 --dropout 0.25 --seeds 0 1 2 3 4 --folds 0"
+ ]
+}
