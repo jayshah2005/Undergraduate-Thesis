@@ -401,7 +401,7 @@ class Setting:
 
 
 # Leafroll never uses Cab Franc (1 leaf with leafroll), so "all 998" and "without Cab Franc" are one model.
-LEAFROLL_POOLED = Setting("leafroll", "pooled, Baco + Chardonnay + Vidal (leafroll never uses Cab Franc)", "all", BCV)
+LEAFROLL_POOLED = Setting("leafroll", "pooled", "all", BCV)   # scored on Baco + Chardonnay + Vidal
 RED_BLOTCH_ALL = Setting("red_blotch", "pooled, all 998 leaves", "all", tuple(VARIETIES))
 RED_BLOTCH_WITHOUT_CF = Setting("red_blotch", "pooled, trained without Cab Franc (Baco + Chardonnay + Vidal)",
                                 "baco_chardonnay_vidal", BCV)
