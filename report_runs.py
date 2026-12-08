@@ -740,21 +740,59 @@ def family_config_markdown(kind: str, models: list[Model]) -> str:
     return "\n".join(lines)
 
 
-def grid_settings_section(sgd: bool = False) -> list[str]:
-    """The plan's setting and every tuning-grid setting, one row each (tuning_grid/grid.py), as Markdown."""
+def _grid():
+    """tuning_grid/grid.py, imported here because tuning_grid/ is not on the path at the top."""
     import sys
     if str(ROOT / "tuning_grid") not in sys.path:
         sys.path.insert(0, str(ROOT / "tuning_grid"))
     import grid as G
-    rows = [[str(i + 1), f"{lr:g}", f"{wd:g}", f"{do:g}", "plan" if (lr, wd, do) == G.PLAN else "grid"]
-            for i, (lr, wd, do) in enumerate(G.SETTINGS)]
-    out = ["### The 18 AdamW settings (the plan + 17 grid settings)", "",
-           *table(["#", "learning rate", "weight decay", "dropout", ""], rows), ""]
-    if sgd:   # the plan's SGD runs used weight decay 5e-4 and dropout 0.5, one of the 5 rates per method
-        rows = [[str(i + 1), f"{lr:g}", f"{wd:g}", f"{do:g}", "plan rate" if (wd, do) == (5e-4, 0.5) else "grid"]
-                for i, (lr, wd, do) in enumerate(G.SGD_SETTINGS)]
-        out += ["### The 30 SGD settings (momentum 0.9)", "",
-                *table(["#", "learning rate", "weight decay", "dropout", ""], rows), ""]
+    return G
+
+
+def numbered_settings() -> tuple[list, list]:
+    """The AdamW settings with the plan's first (settings 1-18) and the SGD settings (S1-S30)."""
+    G = _grid()
+    return [G.PLAN, *G.NEW], list(G.SGD_SETTINGS)
+
+
+def setting_number(m: Model) -> str:
+    """A model's setting as its number on the settings table: "1"-"18" (AdamW) or "S1"-"S30" (SGD)."""
+    x = re.search(r"lr ([\d.e-]+), weight decay ([\d.e-]+), dropout ([\d.e-]+)", m.setting)
+    if x is None:
+        return "?"
+    key = tuple(round(float(v), 8) for v in x.groups())
+    adamw, sgd = numbered_settings()
+    look = sgd if m.setting.startswith("SGD") else adamw
+    hit = [k for k, st in enumerate(look) if tuple(round(v, 8) for v in st) == key]
+    return ("S" if look is sgd else "") + str(hit[0] + 1) if hit else "?"
+
+
+def number_list(nums: set) -> str:
+    """Setting numbers as short ranges, e.g. {"1", "2", "3", "7"} -> "1–3, 7"; "S" numbers likewise."""
+    out = []
+    for pre in ("", "S"):
+        v = sorted(int(n[len(pre):]) for n in nums if n != "?" and (n.startswith("S") == (pre == "S")))
+        k = 0
+        while k < len(v):
+            e = k
+            while e + 1 < len(v) and v[e + 1] == v[e] + 1:
+                e += 1
+            out.append(f"{pre}{v[k]}" if e == k else f"{pre}{v[k]}–{pre}{v[e]}")
+            k = e + 1
+    return ", ".join(out)
+
+
+def grid_settings_section(sgd: bool = False) -> list[str]:
+    """The numbered settings tables: AdamW 1-18 (1 = the plan's), and on request SGD S1-S30."""
+    adamw, sgd_list = numbered_settings()
+    rows = [[str(k + 1), f"{lr:g}", f"{wd:g}", f"{do:g}", "plan" if k == 0 else ""]
+            for k, (lr, wd, do) in enumerate(adamw)]
+    out = ["### Settings", "", "AdamW:", "",
+           *table(["setting", "learning rate", "weight decay", "dropout", ""], rows), ""]
+    if sgd:   # the plan's SGD runs: weight decay 5e-4, dropout 0.5, one of the 5 rates per method
+        rows = [[f"S{k + 1}", f"{lr:g}", f"{wd:g}", f"{do:g}", "plan rate" if (wd, do) == (5e-4, 0.5) else ""]
+                for k, (lr, wd, do) in enumerate(sgd_list)]
+        out += ["SGD (momentum 0.9):", "", *table(["setting", "learning rate", "weight decay", "dropout", ""], rows), ""]
     return out
 
 
@@ -763,9 +801,7 @@ def variety_tried_rows(ms: list[Model]) -> list[list[str]]:
     rows = []
     for (name, bands) in dict.fromkeys((m.name, m.bands) for m in sorted(ms, key=lambda m: (m.bands != "all", m.name))):
         mine = [m for m in ms if m.name == name and m.bands == bands]
-        grid = sum(not m.plan for m in mine)
-        rows.append([name, MR.BANDS_NAME[bands],
-                     f"plan + {grid} AdamW grid settings ({grid + 1})" if grid else "plan only (1)"])
+        rows.append([name, MR.BANDS_NAME[bands], number_list({setting_number(m) for m in mine})])
     return rows
 
 
@@ -812,21 +848,22 @@ def variety_results_markdown(t: Task, models: list[Model]) -> str:
     lines = [
         "# Variety: results", "",
         "## What was tried", "",
+        *grid_settings_section(),
         "- **Networks:** the small CNN and the small ResNet (`helpers/backbones.py`), each plain, with ECA "
         "(channel attention) or with CBAM (channel + spatial attention); 6 backbones.",
         "- **Pooling over the leaf:** mean pooling or attention pooling; 6 backbones × 2 = 12 CNNs.",
         "- **Bands:** all 204 bands (each pixel SNV-normalised) or RGB (the bands nearest 640, 550 and 460 nm, each "
         "pixel's r, g, b normalised).",
-        "- **Plan setting** (every CNN, both band sets): AdamW, learning rate 0.001, weight decay 0.01, dropout 0.5.",
+        "- **Plan setting** (setting 1; every CNN, both band sets): AdamW, learning rate 0.001, weight decay 0.01, dropout 0.5.",
         "- **AdamW grid** (CNN and small ResNet with mean pooling, 204 bands; `tuning_grid/`): learning rate 0.0003 / "
-        "0.001 / 0.003 × weight decay 0.0001 / 0.01 / 0.1 × dropout 0.25 / 0.5, the 17 settings other than the plan's.",
+        "0.001 / 0.003 × weight decay 0.0001 / 0.01 / 0.1 × dropout 0.25 / 0.5, the 17 settings other than the plan's (settings 2–18).",
         "- **The same for every CNN:** whole leaf on a 212 × 212 canvas; batch 8; rotations and flips; up to 80 "
         "epochs, stopping early on the validation row's loss (patience 15); cross-entropy; 5 seeds (0–4).",
         "- **Logistic regression:** the leaf's mean spectrum (204 numbers, or 3 on RGB), standardised, L2 with "
         "balanced class weights; C from 1e-5 to 1e3, chosen on each fold's validation row.",
         "- **Six-head models** also have variety heads; their loss is not comparable, so they are on "
         "[../moo_single_task_learning/RESULTS.md](../moo_single_task_learning/RESULTS.md), not here.", "",
-        *table(["CNN", "bands", "settings trained"], variety_tried_rows(ms)), "", *grid_settings_section(),
+        *table(["CNN", "bands", "settings trained"], variety_tried_rows(ms)), "",
         "## Set 1: one setting per method, the same on every fold", ""]
     set1 = fixed_entries(t, "variety")
     for bands in ("all", "rgb"):
@@ -880,13 +917,12 @@ def disease_tried_rows(ms: list[Model]) -> list[list[str]]:
     for (name, bands) in dict.fromkeys((m.name, m.bands) for m in sorted(ms, key=lambda m: (m.bands != "all", m.name))):
         mine = [m for m in ms if m.name == name and m.bands == bands]
         sets = [s for s in LEAF_SET if any(m.source == s for m in mine)]
-        grid = {s: len({m.folder for m in mine if m.source == s and not m.plan}) for s in sets}
-        tuned = [s for s in sets if grid[s]]
+        nums = {s: number_list({setting_number(m) for m in mine if m.source == s}) for s in sets}
+        by = {}   # leaf sets that share the same settings
+        for s in sets:
+            by.setdefault(nums[s], []).append(LEAF_SET[s])
         rows.append([name, MR.BANDS_NAME[bands], ", ".join(LEAF_SET[s] for s in sets),
-                     "plan only (1)" if not tuned else
-                     f"plan + {max(grid.values())} AdamW grid settings ({max(grid.values()) + 1})"
-                     + ("" if len(tuned) == len(sets) else " on " + ", ".join(LEAF_SET[s] for s in tuned)
-                        + "; plan only on the rest")])
+                     next(iter(by)) if len(by) == 1 else "; ".join(f"{n} on {', '.join(v)}" for n, v in by.items())])
     return rows
 
 
@@ -933,6 +969,7 @@ def disease_results_markdown(tasks: list[Task], models: list[Model], meta998) ->
     lines = [
         "# Disease: results", "",
         "## What was tried", "",
+        *grid_settings_section(),
         "- **Networks:** the small CNN and the small ResNet (`helpers/backbones.py`), each plain, with ECA "
         "(channel attention) or with CBAM (channel + spatial attention); 6 backbones.",
         "- **Pooling over the leaf:** mean pooling or attention pooling; 6 backbones × 2 = 12 CNNs.",
@@ -940,17 +977,16 @@ def disease_results_markdown(tasks: list[Task], models: list[Model], meta998) ->
         "pixel's r, g, b normalised).",
         "- **Leaves trained on:** one variety at a time (Baco, Chardonnay, Vidal; Cab Franc has too few positives), "
         "or all 998 leaves. Pooled leafroll always leaves Cab Franc out (1 leafroll leaf in 250).",
-        "- **Plan setting** (every CNN, every leaf set; RGB on most): AdamW, learning rate 0.001, weight decay 0.01, "
+        "- **Plan setting** (setting 1; every CNN, every leaf set; RGB on most): AdamW, learning rate 0.001, weight decay 0.01, "
         "dropout 0.5.",
         "- **AdamW grid** (`tuning_grid/`, 204 bands): learning rate 0.0003 / 0.001 / 0.003 × weight decay 0.0001 / "
-        "0.01 / 0.1 × dropout 0.25 / 0.5, the 17 settings other than the plan's. CNN and small ResNet with mean "
+        "0.01 / 0.1 × dropout 0.25 / 0.5, the 17 settings other than the plan's (settings 2–18). CNN and small ResNet with mean "
         "pooling on every leaf set; CNN + CBAM with mean pooling on red blotch, all 998 leaves.",
         "- **The same for every CNN:** whole leaf on a 212 × 212 canvas; batch 8; rotations and flips; up to 80 "
         "epochs, stopping early on the validation row's loss (patience 15); class-weighted cross-entropy; 5 seeds.",
         "- **Logistic regression:** the leaf's mean spectrum (204 numbers, or 3 on RGB), standardised, L2 with "
         "balanced class weights; C from 1e-5 to 1e3, chosen on each fold's validation row.", "",
         *table(["CNN", "bands", "leaves trained on", "settings trained"], disease_tried_rows(ms)), "",
-        *grid_settings_section(),
         "## Summary", "",
         *table(["task", "chance", "variety-only rule", "logistic regression (204 bands)", "set 1, top (204 bands)",
                 "set 1, top (RGB)", "set 2, CNN, mean pool", "set 2, small ResNet, mean pool"], summary), "",
@@ -980,12 +1016,9 @@ def moo_tried_rows(ms: list[Model]) -> list[list[str]]:
                          for m in sorted(ms, key=lambda m: (m.bands != "all", m.name)))
     for net, opt, bands in keys:
         mine = [m for m in ms if m.name.startswith(f"{net}, {opt},") and m.bands == bands]
-        plan = len({m.folder for m in mine if m.plan})
-        grid = len({m.folder for m in mine if not m.plan})
-        what = (("plan" if opt == "AdamW" else "plan SGD rate") if plan else "") + (
-            f"{' + ' if plan else ''}{grid} grid settings" if grid else "")
+        what = number_list({setting_number(m) for m in mine})
         five = sum(sorted(map(len, m.seeds.values())) == [5] * 5 for m in mine)
-        rows.append([net, opt, MR.BANDS_NAME[bands], f"{what} ({plan + grid})", str(len({m.path.name for m in mine})),
+        rows.append([net, opt, MR.BANDS_NAME[bands], what, str(len({m.path.name for m in mine})),
                      f"{len(mine)} models; {five} with 5 seeds on every fold"])
     return rows
 
@@ -1068,16 +1101,17 @@ def moo_results_markdown(tasks: list[Task], models: list[Model], meta998) -> str
     lines = [
         "# MOO (six-head models): results", "",
         "## What was tried", "",
+        *grid_settings_section(sgd=True),
         "- **One network, six outputs:** four variety heads, red blotch and leafroll, on a shared backbone; all 998 "
         "leaves (leafroll masks Cab Franc, which has 1 leafroll leaf in 250).",
         "- **Networks:** the small CNN and the small ResNet, attention pooling.",
         "- **Methods (how the six gradients are combined):** LS (plain sum), MGDA, MGDA-GN, MGDA-LN, MGDA-LGN, "
         "SVD-PGA, OSNMF-PGA, UPGrad.",
         "- **Bands:** all 204 bands; RGB at the plan's AdamW setting only (listed in the table once finished).",
-        "- **AdamW:** the plan's setting (learning rate 0.001, weight decay 0.01, dropout 0.5) and the grid's other "
-        "17: learning rate 0.0003 / 0.001 / 0.003 × weight decay 0.0001 / 0.01 / 0.1 × dropout 0.25 / 0.5.",
+        "- **AdamW:** the plan's setting (setting 1: learning rate 0.001, weight decay 0.01, dropout 0.5) and the "
+        "grid's other 17 (settings 2–18): learning rate 0.0003 / 0.001 / 0.003 × weight decay 0.0001 / 0.01 / 0.1 × dropout 0.25 / 0.5.",
         "- **SGD** (momentum 0.9), the grid: learning rate 0.001 / 0.003 / 0.01 / 0.03 / 0.1 × weight decay 5e-5 / "
-        "5e-4 / 5e-3 × dropout 0.25 / 0.5, 30 settings; it includes the plan's five SGD rates (weight decay 5e-4, "
+        "5e-4 / 5e-3 × dropout 0.25 / 0.5, 30 settings (S1–S30); it includes the plan's five SGD rates (weight decay 5e-4, "
         "dropout 0.5).",
         "- **Seeds:** the plan's runs train 5 seeds; a grid setting trains seed 0, then seeds 1–4 only on the folds "
         "where it was chosen (`tuning_grid/moo_stage2.py`).",
@@ -1086,7 +1120,6 @@ def moo_results_markdown(tasks: list[Task], models: list[Model], meta998) -> str
         "- **The same for every model:** whole leaf on a 212 × 212 canvas; batch 8; rotations and flips; up to 80 "
         "epochs, early stopping with patience 15; class-weighted cross-entropy per head.", "",
         *table(["network", "optimiser", "bands", "settings trained", "methods", "models"], moo_tried_rows(ms)), "",
-        *grid_settings_section(sgd=True),
         "## Summary", "",
         *table(["task", "chance", "variety-only rule", "logistic regression (204 bands)", "set 1, top (204 bands)",
                 "set 1, top (RGB)", "set 2, BA median (range)"], summary), "",
