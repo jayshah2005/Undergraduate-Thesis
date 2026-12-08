@@ -2,7 +2,9 @@
 
 Everything here was decided before any of the runs it covers. Results go on one page, `RESULTS.md`, built by one
 script from the saved predictions. (Since 2026-12-02 that page is `COMPARISONS.md`, unchanged; `RESULTS.md` now
-shows the score per task with models chosen on validation loss, at the user's request.)
+shows the score per task with models chosen on validation loss, at the user's request. Since 2026-12-07,
+at the user's request, `RESULTS.md` instead shows every method at one fixed setting, and `RESULTS_TUNED.md`
+every method with a full grid tuned per fold; no model is picked across methods.)
 
 ## Data, the same for every model
 
