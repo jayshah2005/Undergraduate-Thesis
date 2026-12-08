@@ -162,29 +162,3 @@
 | six-head small ResNet, SGD, SVD-PGA | 425 | 212 | 112 | 249 |
 | six-head small ResNet, SGD, OSNMF-PGA | 449 | 188 | 143 | 218 |
 | six-head small ResNet, SGD, UPGrad | 387 | 250 | 80 | 281 |
-
-## Red blotch, pooled, all 998 leaves, scored without Cab Franc (same models as all 998) (396 + / 352 −)
-
-| model | accuracy [95% CI] | sensitivity [95% CI] | specificity [95% CI] | precision [95% CI] | F1 [95% CI] |
-|---|---|---|---|---|---|
-| six-head small ResNet, SGD, LS | 0.602 [0.590, 0.615] | 0.480 [0.462, 0.497] | 0.739 [0.722, 0.756] | 0.674 [0.657, 0.692] | 0.560 [0.545, 0.576] |
-| six-head small ResNet, SGD, MGDA | 0.607 [0.588, 0.626] | 0.533 [0.505, 0.561] | 0.690 [0.665, 0.716] | 0.659 [0.638, 0.682] | 0.589 [0.568, 0.612] |
-| six-head small ResNet, SGD, MGDA-GN | 0.570 [0.553, 0.586] | 0.520 [0.497, 0.540] | 0.625 [0.599, 0.651] | 0.609 [0.592, 0.628] | 0.561 [0.542, 0.579] |
-| six-head small ResNet, SGD, MGDA-LN | 0.572 [0.553, 0.591] | 0.503 [0.475, 0.530] | 0.651 [0.625, 0.673] | 0.618 [0.597, 0.640] | 0.554 [0.532, 0.578] |
-| six-head small ResNet, SGD, MGDA-LGN | 0.594 [0.576, 0.611] | 0.462 [0.434, 0.490] | 0.741 [0.719, 0.764] | 0.668 [0.645, 0.692] | 0.546 [0.522, 0.570] |
-| six-head small ResNet, SGD, SVD-PGA | 0.590 [0.571, 0.607] | 0.485 [0.457, 0.513] | 0.707 [0.685, 0.730] | 0.651 [0.629, 0.673] | 0.556 [0.532, 0.580] |
-| six-head small ResNet, SGD, OSNMF-PGA | 0.578 [0.560, 0.595] | 0.543 [0.520, 0.566] | 0.616 [0.591, 0.642] | 0.614 [0.595, 0.633] | 0.576 [0.557, 0.595] |
-| six-head small ResNet, SGD, UPGrad | 0.575 [0.559, 0.591] | 0.379 [0.354, 0.404] | 0.795 [0.773, 0.818] | 0.676 [0.648, 0.703] | 0.485 [0.460, 0.510] |
-
-**Confusion counts** (P ≥ 0.5)
-
-| model | true +, called + | true +, called − | true −, called + | true −, called − |
-|---|---|---|---|---|
-| six-head small ResNet, SGD, LS | 190 | 206 | 92 | 260 |
-| six-head small ResNet, SGD, MGDA | 211 | 185 | 109 | 243 |
-| six-head small ResNet, SGD, MGDA-GN | 206 | 190 | 132 | 220 |
-| six-head small ResNet, SGD, MGDA-LN | 199 | 197 | 123 | 229 |
-| six-head small ResNet, SGD, MGDA-LGN | 183 | 213 | 91 | 261 |
-| six-head small ResNet, SGD, SVD-PGA | 192 | 204 | 103 | 249 |
-| six-head small ResNet, SGD, OSNMF-PGA | 215 | 181 | 135 | 217 |
-| six-head small ResNet, SGD, UPGrad | 150 | 246 | 72 | 280 |

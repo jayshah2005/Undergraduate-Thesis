@@ -11,15 +11,3 @@
 | model | true +, called + | true +, called − | true −, called + | true −, called − |
 |---|---|---|---|---|
 | CNN + CBAM, mean pool | 421 | 216 | 90 | 271 |
-
-## Red blotch, pooled, all 998 leaves, scored without Cab Franc (same models as all 998) (396 + / 352 −)
-
-| model | accuracy [95% CI] | sensitivity [95% CI] | specificity [95% CI] | precision [95% CI] | F1 [95% CI] |
-|---|---|---|---|---|---|
-| CNN + CBAM, mean pool | 0.612 [0.591, 0.635] | 0.475 [0.444, 0.508] | 0.767 [0.736, 0.798] | 0.696 [0.665, 0.728] | 0.565 [0.536, 0.594] |
-
-**Confusion counts** (P ≥ 0.5)
-
-| model | true +, called + | true +, called − | true −, called + | true −, called − |
-|---|---|---|---|---|
-| CNN + CBAM, mean pool | 188 | 208 | 82 | 270 |

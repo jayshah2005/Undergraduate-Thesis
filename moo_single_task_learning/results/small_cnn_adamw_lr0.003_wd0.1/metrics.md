@@ -162,29 +162,3 @@
 | six-head CNN, AdamW, SVD-PGA | 434 | 203 | 95 | 266 |
 | six-head CNN, AdamW, OSNMF-PGA | 358 | 279 | 83 | 278 |
 | six-head CNN, AdamW, UPGrad | 419 | 218 | 107 | 254 |
-
-## Red blotch, pooled, all 998 leaves, scored without Cab Franc (same models as all 998) (396 + / 352 −)
-
-| model | accuracy [95% CI] | sensitivity [95% CI] | specificity [95% CI] | precision [95% CI] | F1 [95% CI] |
-|---|---|---|---|---|---|
-| six-head CNN, AdamW, LS | 0.560 [0.540, 0.582] | 0.359 [0.328, 0.391] | 0.787 [0.761, 0.812] | 0.654 [0.620, 0.688] | 0.463 [0.432, 0.494] |
-| six-head CNN, AdamW, MGDA | 0.623 [0.606, 0.639] | 0.593 [0.568, 0.619] | 0.656 [0.636, 0.676] | 0.660 [0.644, 0.676] | 0.625 [0.606, 0.644] |
-| six-head CNN, AdamW, MGDA-GN | 0.618 [0.599, 0.636] | 0.505 [0.477, 0.533] | 0.744 [0.719, 0.770] | 0.690 [0.666, 0.713] | 0.583 [0.560, 0.606] |
-| six-head CNN, AdamW, MGDA-LN | 0.543 [0.525, 0.560] | 0.427 [0.399, 0.455] | 0.673 [0.651, 0.693] | 0.595 [0.572, 0.618] | 0.497 [0.473, 0.520] |
-| six-head CNN, AdamW, MGDA-LGN | 0.591 [0.571, 0.611] | 0.495 [0.467, 0.523] | 0.699 [0.670, 0.727] | 0.649 [0.624, 0.674] | 0.562 [0.537, 0.587] |
-| six-head CNN, AdamW, SVD-PGA | 0.616 [0.600, 0.631] | 0.495 [0.475, 0.518] | 0.753 [0.727, 0.776] | 0.693 [0.670, 0.715] | 0.577 [0.559, 0.596] |
-| six-head CNN, AdamW, OSNMF-PGA | 0.531 [0.511, 0.551] | 0.301 [0.270, 0.331] | 0.790 [0.761, 0.818] | 0.617 [0.578, 0.655] | 0.404 [0.371, 0.438] |
-| six-head CNN, AdamW, UPGrad | 0.602 [0.584, 0.619] | 0.497 [0.475, 0.520] | 0.719 [0.696, 0.744] | 0.666 [0.644, 0.688] | 0.569 [0.548, 0.589] |
-
-**Confusion counts** (P ≥ 0.5)
-
-| model | true +, called + | true +, called − | true −, called + | true −, called − |
-|---|---|---|---|---|
-| six-head CNN, AdamW, LS | 142 | 254 | 75 | 277 |
-| six-head CNN, AdamW, MGDA | 235 | 161 | 121 | 231 |
-| six-head CNN, AdamW, MGDA-GN | 200 | 196 | 90 | 262 |
-| six-head CNN, AdamW, MGDA-LN | 169 | 227 | 115 | 237 |
-| six-head CNN, AdamW, MGDA-LGN | 196 | 200 | 106 | 246 |
-| six-head CNN, AdamW, SVD-PGA | 196 | 200 | 87 | 265 |
-| six-head CNN, AdamW, OSNMF-PGA | 119 | 277 | 74 | 278 |
-| six-head CNN, AdamW, UPGrad | 197 | 199 | 99 | 253 |

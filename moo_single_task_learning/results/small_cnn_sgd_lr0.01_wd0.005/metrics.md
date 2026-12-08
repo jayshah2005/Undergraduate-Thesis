@@ -162,29 +162,3 @@
 | six-head CNN, SGD, SVD-PGA | 410 | 227 | 87 | 274 |
 | six-head CNN, SGD, OSNMF-PGA | 374 | 263 | 76 | 285 |
 | six-head CNN, SGD, UPGrad | 384 | 253 | 84 | 277 |
-
-## Red blotch, pooled, all 998 leaves, scored without Cab Franc (same models as all 998) (396 + / 352 −)
-
-| model | accuracy [95% CI] | sensitivity [95% CI] | specificity [95% CI] | precision [95% CI] | F1 [95% CI] |
-|---|---|---|---|---|---|
-| six-head CNN, SGD, LS | 0.571 [0.556, 0.586] | 0.391 [0.369, 0.414] | 0.773 [0.753, 0.793] | 0.660 [0.637, 0.682] | 0.491 [0.468, 0.513] |
-| six-head CNN, SGD, MGDA | 0.591 [0.571, 0.610] | 0.460 [0.432, 0.487] | 0.739 [0.710, 0.764] | 0.664 [0.637, 0.691] | 0.543 [0.517, 0.568] |
-| six-head CNN, SGD, MGDA-GN | 0.587 [0.572, 0.602] | 0.404 [0.384, 0.424] | 0.793 [0.773, 0.812] | 0.687 [0.662, 0.710] | 0.509 [0.488, 0.529] |
-| six-head CNN, SGD, MGDA-LN | 0.574 [0.556, 0.590] | 0.528 [0.503, 0.553] | 0.625 [0.602, 0.648] | 0.613 [0.594, 0.631] | 0.567 [0.547, 0.586] |
-| six-head CNN, SGD, MGDA-LGN | 0.612 [0.598, 0.627] | 0.505 [0.485, 0.525] | 0.733 [0.710, 0.756] | 0.680 [0.660, 0.701] | 0.580 [0.562, 0.597] |
-| six-head CNN, SGD, SVD-PGA | 0.596 [0.582, 0.612] | 0.437 [0.414, 0.460] | 0.776 [0.753, 0.798] | 0.687 [0.664, 0.711] | 0.534 [0.513, 0.555] |
-| six-head CNN, SGD, OSNMF-PGA | 0.561 [0.545, 0.578] | 0.343 [0.321, 0.366] | 0.807 [0.784, 0.827] | 0.667 [0.638, 0.694] | 0.453 [0.429, 0.478] |
-| six-head CNN, SGD, UPGrad | 0.563 [0.545, 0.580] | 0.364 [0.338, 0.389] | 0.787 [0.764, 0.810] | 0.658 [0.628, 0.687] | 0.468 [0.442, 0.493] |
-
-**Confusion counts** (P ≥ 0.5)
-
-| model | true +, called + | true +, called − | true −, called + | true −, called − |
-|---|---|---|---|---|
-| six-head CNN, SGD, LS | 155 | 241 | 80 | 272 |
-| six-head CNN, SGD, MGDA | 182 | 214 | 92 | 260 |
-| six-head CNN, SGD, MGDA-GN | 160 | 236 | 73 | 279 |
-| six-head CNN, SGD, MGDA-LN | 209 | 187 | 132 | 220 |
-| six-head CNN, SGD, MGDA-LGN | 200 | 196 | 94 | 258 |
-| six-head CNN, SGD, SVD-PGA | 173 | 223 | 79 | 273 |
-| six-head CNN, SGD, OSNMF-PGA | 136 | 260 | 68 | 284 |
-| six-head CNN, SGD, UPGrad | 144 | 252 | 75 | 277 |

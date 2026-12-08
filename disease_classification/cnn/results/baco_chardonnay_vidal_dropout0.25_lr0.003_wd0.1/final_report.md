@@ -5,20 +5,3 @@
 **What finished.**
 
 - Red blotch, CNN, mean pool: 5 seeds × 5 folds
-
-## Red blotch, pooled, trained without Cab Franc (Baco + Chardonnay + Vidal) (396 + / 352 −)
-
-| model | bal. acc. [95% CI] | AUPRC [95% CI] | AUC [95% CI] | Fold 1 (R1): BA · AUPRC | Fold 2 (R2): BA · AUPRC | Fold 3 (R3): BA · AUPRC | Fold 4 (R4): BA · AUPRC | Fold 5 (R5): BA · AUPRC |
-|---|---|---|---|---|---|---|---|---|
-| *chance* | 0.500 | 0.529 | 0.500 |  |  |  |  |  |
-| *variety-only rule* | 0.619 [0.619, 0.619] | 0.650 [0.650, 0.650] | 0.650 [0.650, 0.650] | 0.587 · 0.707 | 0.589 · 0.599 | 0.691 · 0.730 | 0.571 · 0.542 | 0.666 · 0.596 |
-| *logistic regression (204 bands)* | 0.580 [0.557, 0.605] | 0.646 [0.618, 0.679] | 0.638 [0.614, 0.662] | 0.582 · 0.764 | 0.572 · 0.682 | 0.662 · 0.689 | 0.501 · 0.574 | 0.609 · 0.581 |
-| **CNN, mean pool** | 0.605 [0.583, 0.627] | 0.636 [0.612, 0.666] | 0.638 [0.616, 0.660] | 0.568 · 0.742 | 0.575 · 0.688 | 0.636 · 0.745 | 0.596 · 0.598 | 0.639 · 0.587 |
-
-**Per variety** (BA · AUPRC)
-
-| model | Baco | Chardonnay | Vidal |
-|---|---|---|---|
-| *variety-only rule* | 0.500 · 0.565 | 0.500 · 0.343 | 0.500 · 0.701 |
-| *logistic regression* | 0.452 · 0.522 | 0.521 · 0.495 | 0.491 · 0.741 |
-| **CNN, mean pool** | 0.483 · 0.523 | 0.545 · 0.442 | 0.552 · 0.733 |

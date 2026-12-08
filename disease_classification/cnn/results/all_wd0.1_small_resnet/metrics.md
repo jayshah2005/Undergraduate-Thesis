@@ -23,15 +23,3 @@
 | model | true +, called + | true +, called − | true −, called + | true −, called − |
 |---|---|---|---|---|
 | small ResNet, mean pool | 406 | 231 | 92 | 269 |
-
-## Red blotch, pooled, all 998 leaves, scored without Cab Franc (same models as all 998) (396 + / 352 −)
-
-| model | accuracy [95% CI] | sensitivity [95% CI] | specificity [95% CI] | precision [95% CI] | F1 [95% CI] |
-|---|---|---|---|---|---|
-| small ResNet, mean pool | 0.595 [0.572, 0.619] | 0.447 [0.412, 0.482] | 0.761 [0.730, 0.793] | 0.678 [0.646, 0.714] | 0.539 [0.506, 0.571] |
-
-**Confusion counts** (P ≥ 0.5)
-
-| model | true +, called + | true +, called − | true −, called + | true −, called − |
-|---|---|---|---|---|
-| small ResNet, mean pool | 177 | 219 | 84 | 268 |

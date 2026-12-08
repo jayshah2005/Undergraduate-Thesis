@@ -162,29 +162,3 @@
 | six-head small ResNet, AdamW, SVD-PGA | 417 | 220 | 127 | 234 |
 | six-head small ResNet, AdamW, OSNMF-PGA | 392 | 245 | 95 | 266 |
 | six-head small ResNet, AdamW, UPGrad | 432 | 205 | 114 | 247 |
-
-## Red blotch, pooled, all 998 leaves, scored without Cab Franc (same models as all 998) (396 + / 352 −)
-
-| model | accuracy [95% CI] | sensitivity [95% CI] | specificity [95% CI] | precision [95% CI] | F1 [95% CI] |
-|---|---|---|---|---|---|
-| six-head small ResNet, AdamW, LS | 0.553 [0.536, 0.570] | 0.343 [0.321, 0.369] | 0.790 [0.767, 0.812] | 0.648 [0.617, 0.676] | 0.449 [0.424, 0.473] |
-| six-head small ResNet, AdamW, MGDA | 0.580 [0.561, 0.599] | 0.513 [0.485, 0.540] | 0.656 [0.628, 0.682] | 0.627 [0.604, 0.648] | 0.564 [0.540, 0.587] |
-| six-head small ResNet, AdamW, MGDA-GN | 0.559 [0.544, 0.574] | 0.503 [0.485, 0.520] | 0.622 [0.599, 0.645] | 0.599 [0.583, 0.617] | 0.547 [0.532, 0.562] |
-| six-head small ResNet, AdamW, MGDA-LN | 0.553 [0.533, 0.574] | 0.379 [0.351, 0.409] | 0.750 [0.722, 0.776] | 0.630 [0.598, 0.661] | 0.473 [0.443, 0.503] |
-| six-head small ResNet, AdamW, MGDA-LGN | 0.594 [0.575, 0.612] | 0.470 [0.442, 0.497] | 0.733 [0.707, 0.759] | 0.664 [0.641, 0.690] | 0.550 [0.526, 0.574] |
-| six-head small ResNet, AdamW, SVD-PGA | 0.563 [0.543, 0.583] | 0.477 [0.447, 0.505] | 0.659 [0.631, 0.688] | 0.612 [0.587, 0.637] | 0.536 [0.510, 0.560] |
-| six-head small ResNet, AdamW, OSNMF-PGA | 0.572 [0.553, 0.591] | 0.412 [0.384, 0.437] | 0.753 [0.730, 0.778] | 0.652 [0.625, 0.679] | 0.505 [0.478, 0.529] |
-| six-head small ResNet, AdamW, UPGrad | 0.587 [0.568, 0.606] | 0.485 [0.457, 0.513] | 0.702 [0.679, 0.724] | 0.646 [0.624, 0.669] | 0.554 [0.529, 0.578] |
-
-**Confusion counts** (P ≥ 0.5)
-
-| model | true +, called + | true +, called − | true −, called + | true −, called − |
-|---|---|---|---|---|
-| six-head small ResNet, AdamW, LS | 136 | 260 | 74 | 278 |
-| six-head small ResNet, AdamW, MGDA | 203 | 193 | 121 | 231 |
-| six-head small ResNet, AdamW, MGDA-GN | 199 | 197 | 133 | 219 |
-| six-head small ResNet, AdamW, MGDA-LN | 150 | 246 | 88 | 264 |
-| six-head small ResNet, AdamW, MGDA-LGN | 186 | 210 | 94 | 258 |
-| six-head small ResNet, AdamW, SVD-PGA | 189 | 207 | 120 | 232 |
-| six-head small ResNet, AdamW, OSNMF-PGA | 163 | 233 | 87 | 265 |
-| six-head small ResNet, AdamW, UPGrad | 192 | 204 | 105 | 247 |

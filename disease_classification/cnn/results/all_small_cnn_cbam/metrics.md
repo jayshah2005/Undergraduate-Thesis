@@ -27,17 +27,3 @@
 |---|---|---|---|---|
 | CNN + CBAM, attention pool | 391 | 246 | 78 | 283 |
 | CNN + CBAM, mean pool | 404 | 233 | 83 | 278 |
-
-## Red blotch, pooled, all 998 leaves, scored without Cab Franc (same models as all 998) (396 + / 352 −)
-
-| model | accuracy [95% CI] | sensitivity [95% CI] | specificity [95% CI] | precision [95% CI] | F1 [95% CI] |
-|---|---|---|---|---|---|
-| CNN + CBAM, attention pool | 0.590 [0.568, 0.612] | 0.402 [0.371, 0.432] | 0.801 [0.770, 0.832] | 0.694 [0.657, 0.732] | 0.509 [0.477, 0.540] |
-| CNN + CBAM, mean pool | 0.606 [0.584, 0.628] | 0.447 [0.417, 0.477] | 0.784 [0.756, 0.812] | 0.700 [0.668, 0.733] | 0.545 [0.516, 0.575] |
-
-**Confusion counts** (P ≥ 0.5)
-
-| model | true +, called + | true +, called − | true −, called + | true −, called − |
-|---|---|---|---|---|
-| CNN + CBAM, attention pool | 159 | 237 | 70 | 282 |
-| CNN + CBAM, mean pool | 177 | 219 | 76 | 276 |

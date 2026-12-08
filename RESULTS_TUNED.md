@@ -14,8 +14,6 @@
 | [Red blotch, Chardonnay](#red-blotch-chardonnay) | 0.500 · 0.352 |  | 0.597 · 0.467 | 2 of 2 | 0.559 (0.554–0.563) |
 | [Red blotch, Vidal](#red-blotch-vidal) | 0.500 · 0.692 |  | 0.538 · 0.745 | 2 of 2 | 0.507 (0.502–0.512) |
 | [Red blotch, pooled, all 998 leaves](#red-blotch-pooled-all-998-leaves) | 0.500 · 0.638 | 0.706 · 0.853 | 0.663 · 0.808 | 35 of 35 | 0.690 (0.674–0.710) |
-| [Red blotch, pooled, trained without Cab Franc (Baco + Chardonnay + Vidal)](#red-blotch-pooled-trained-without-cab-franc-baco--chardonnay--vidal) | 0.500 · 0.529 | 0.619 · 0.650 | 0.580 · 0.646 | 2 of 2 | 0.601 (0.598–0.604) |
-| [Red blotch, pooled, all 998 leaves, scored without Cab Franc (same models as all 998)](#red-blotch-pooled-all-998-leaves-scored-without-cab-franc-same-models-as-all-998) | 0.500 · 0.529 | 0.609 · 0.647 | 0.590 · 0.640 | 35 of 35 | 0.593 (0.556–0.616) |
 
 ## Variety (4 classes), all 998 leaves
 
@@ -246,58 +244,3 @@
 | six-head small ResNet, SGD, SVD-PGA | 0.689 [0.676, 0.701] | 0.845 [0.838, 0.852] | 0.754 [0.745, 0.763] |
 | six-head small ResNet, SGD, OSNMF-PGA | 0.692 [0.682, 0.701] | 0.840 [0.833, 0.848] | 0.753 [0.743, 0.764] |
 | six-head small ResNet, SGD, UPGrad | 0.684 [0.671, 0.696] | 0.846 [0.840, 0.853] | 0.757 [0.749, 0.766] |
-
-## Red blotch, pooled, trained without Cab Franc (Baco + Chardonnay + Vidal)
-
-| method (tuned per fold) | bal. acc. [95% CI] | AUPRC [95% CI] | AUC [95% CI] |
-|---|---|---|---|
-| *chance* | 0.500 | 0.529 | 0.500 |
-| *logistic regression* *(204 bands)* | 0.580 [0.557, 0.605] | 0.646 [0.618, 0.679] | 0.638 [0.614, 0.662] |
-| *logistic regression* *(RGB)* | 0.610 [0.588, 0.633] | 0.663 [0.635, 0.692] | 0.651 [0.628, 0.672] |
-| *variety-only rule* | 0.619 [0.619, 0.619] | 0.650 [0.650, 0.650] | 0.650 [0.650, 0.650] |
-| CNN, mean pool | 0.604 [0.582, 0.626] | 0.637 [0.611, 0.666] | 0.629 [0.608, 0.651] |
-| small ResNet, mean pool | 0.598 [0.574, 0.623] | 0.639 [0.615, 0.669] | 0.645 [0.624, 0.666] |
-
-## Red blotch, pooled, all 998 leaves, scored without Cab Franc (same models as all 998)
-
-| method (tuned per fold) | bal. acc. [95% CI] | AUPRC [95% CI] | AUC [95% CI] |
-|---|---|---|---|
-| *chance* | 0.500 | 0.529 | 0.500 |
-| *logistic regression* *(204 bands)* | 0.590 [0.566, 0.615] | 0.640 [0.616, 0.670] | 0.634 [0.611, 0.658] |
-| *logistic regression* *(RGB)* | 0.585 [0.559, 0.611] | 0.637 [0.607, 0.670] | 0.615 [0.587, 0.642] |
-| *variety-only rule* | 0.609 [0.609, 0.609] | 0.647 [0.647, 0.647] | 0.645 [0.645, 0.645] |
-| CNN, mean pool | 0.597 [0.575, 0.621] | 0.636 [0.614, 0.667] | 0.642 [0.619, 0.667] |
-| small ResNet, mean pool | 0.601 [0.579, 0.625] | 0.648 [0.622, 0.681] | 0.651 [0.626, 0.675] |
-| CNN + CBAM, mean pool | 0.611 [0.590, 0.631] | 0.648 [0.623, 0.677] | 0.650 [0.629, 0.672] |
-| six-head CNN, AdamW, LS | 0.593 [0.578, 0.608] | 0.649 [0.628, 0.671] | 0.649 [0.636, 0.662] |
-| six-head CNN, AdamW, MGDA | 0.611 [0.593, 0.628] | 0.637 [0.619, 0.659] | 0.650 [0.637, 0.664] |
-| six-head CNN, AdamW, MGDA-GN | 0.614 [0.598, 0.630] | 0.632 [0.620, 0.649] | 0.649 [0.636, 0.663] |
-| six-head CNN, AdamW, MGDA-LN | 0.589 [0.572, 0.605] | 0.644 [0.623, 0.666] | 0.643 [0.628, 0.658] |
-| six-head CNN, AdamW, MGDA-LGN | 0.581 [0.562, 0.599] | 0.634 [0.613, 0.662] | 0.642 [0.624, 0.659] |
-| six-head CNN, AdamW, SVD-PGA | 0.604 [0.588, 0.620] | 0.662 [0.642, 0.687] | 0.656 [0.641, 0.671] |
-| six-head CNN, AdamW, OSNMF-PGA | 0.598 [0.581, 0.614] | 0.662 [0.643, 0.683] | 0.655 [0.638, 0.672] |
-| six-head CNN, AdamW, UPGrad | 0.581 [0.566, 0.597] | 0.632 [0.616, 0.653] | 0.639 [0.625, 0.652] |
-| six-head small ResNet, AdamW, LS | 0.595 [0.581, 0.610] | 0.640 [0.620, 0.665] | 0.642 [0.628, 0.656] |
-| six-head small ResNet, AdamW, MGDA | 0.595 [0.579, 0.611] | 0.620 [0.602, 0.642] | 0.623 [0.607, 0.639] |
-| six-head small ResNet, AdamW, MGDA-GN | 0.607 [0.587, 0.628] | 0.649 [0.631, 0.672] | 0.656 [0.641, 0.671] |
-| six-head small ResNet, AdamW, MGDA-LN | 0.574 [0.560, 0.587] | 0.634 [0.617, 0.657] | 0.642 [0.627, 0.655] |
-| six-head small ResNet, AdamW, MGDA-LGN | 0.591 [0.572, 0.610] | 0.644 [0.623, 0.669] | 0.649 [0.631, 0.667] |
-| six-head small ResNet, AdamW, SVD-PGA | 0.567 [0.547, 0.585] | 0.625 [0.607, 0.647] | 0.628 [0.613, 0.642] |
-| six-head small ResNet, AdamW, OSNMF-PGA | 0.589 [0.570, 0.607] | 0.650 [0.631, 0.670] | 0.638 [0.623, 0.651] |
-| six-head small ResNet, AdamW, UPGrad | 0.587 [0.569, 0.604] | 0.650 [0.629, 0.677] | 0.656 [0.641, 0.672] |
-| six-head CNN, SGD, LS | 0.595 [0.580, 0.612] | 0.641 [0.623, 0.663] | 0.651 [0.637, 0.665] |
-| six-head CNN, SGD, MGDA | 0.600 [0.585, 0.616] | 0.637 [0.620, 0.659] | 0.636 [0.621, 0.651] |
-| six-head CNN, SGD, MGDA-GN | 0.556 [0.541, 0.571] | 0.624 [0.610, 0.645] | 0.642 [0.629, 0.656] |
-| six-head CNN, SGD, MGDA-LN | 0.582 [0.567, 0.598] | 0.612 [0.594, 0.637] | 0.626 [0.611, 0.641] |
-| six-head CNN, SGD, MGDA-LGN | 0.616 [0.600, 0.632] | 0.644 [0.625, 0.666] | 0.646 [0.633, 0.659] |
-| six-head CNN, SGD, SVD-PGA | 0.599 [0.579, 0.618] | 0.654 [0.636, 0.678] | 0.649 [0.634, 0.664] |
-| six-head CNN, SGD, OSNMF-PGA | 0.593 [0.579, 0.608] | 0.655 [0.638, 0.676] | 0.661 [0.648, 0.673] |
-| six-head CNN, SGD, UPGrad | 0.597 [0.584, 0.612] | 0.632 [0.614, 0.658] | 0.638 [0.623, 0.653] |
-| six-head small ResNet, SGD, LS | 0.602 [0.587, 0.618] | 0.653 [0.636, 0.673] | 0.652 [0.639, 0.665] |
-| six-head small ResNet, SGD, MGDA | 0.597 [0.584, 0.611] | 0.636 [0.617, 0.658] | 0.650 [0.636, 0.663] |
-| six-head small ResNet, SGD, MGDA-GN | 0.577 [0.562, 0.592] | 0.623 [0.608, 0.643] | 0.630 [0.617, 0.642] |
-| six-head small ResNet, SGD, MGDA-LN | 0.579 [0.560, 0.597] | 0.634 [0.611, 0.662] | 0.637 [0.620, 0.655] |
-| six-head small ResNet, SGD, MGDA-LGN | 0.590 [0.573, 0.608] | 0.649 [0.629, 0.675] | 0.650 [0.632, 0.667] |
-| six-head small ResNet, SGD, SVD-PGA | 0.577 [0.561, 0.595] | 0.637 [0.622, 0.655] | 0.633 [0.620, 0.646] |
-| six-head small ResNet, SGD, OSNMF-PGA | 0.573 [0.562, 0.586] | 0.632 [0.615, 0.654] | 0.639 [0.623, 0.654] |
-| six-head small ResNet, SGD, UPGrad | 0.574 [0.558, 0.589] | 0.637 [0.621, 0.658] | 0.642 [0.630, 0.655] |

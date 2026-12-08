@@ -38,6 +38,29 @@
 | small ResNet, attention pool | RGB | plan only (1) |
 | small ResNet, mean pool | RGB | plan only (1) |
 
+### The 18 AdamW settings (the plan + 17 grid settings)
+
+| # | learning rate | weight decay | dropout |  |
+|---|---|---|---|---|
+| 1 | 0.0003 | 0.0001 | 0.25 | grid |
+| 2 | 0.0003 | 0.0001 | 0.5 | grid |
+| 3 | 0.0003 | 0.01 | 0.25 | grid |
+| 4 | 0.0003 | 0.01 | 0.5 | grid |
+| 5 | 0.0003 | 0.1 | 0.25 | grid |
+| 6 | 0.0003 | 0.1 | 0.5 | grid |
+| 7 | 0.001 | 0.0001 | 0.25 | grid |
+| 8 | 0.001 | 0.0001 | 0.5 | grid |
+| 9 | 0.001 | 0.01 | 0.25 | grid |
+| 10 | 0.001 | 0.01 | 0.5 | plan |
+| 11 | 0.001 | 0.1 | 0.25 | grid |
+| 12 | 0.001 | 0.1 | 0.5 | grid |
+| 13 | 0.003 | 0.0001 | 0.25 | grid |
+| 14 | 0.003 | 0.0001 | 0.5 | grid |
+| 15 | 0.003 | 0.01 | 0.25 | grid |
+| 16 | 0.003 | 0.01 | 0.5 | grid |
+| 17 | 0.003 | 0.1 | 0.25 | grid |
+| 18 | 0.003 | 0.1 | 0.5 | grid |
+
 ## Set 1: one setting per method, the same on every fold
 
 ### 204 bands
