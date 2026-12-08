@@ -2,32 +2,17 @@
 
 Scores are balanced accuracy unless marked AUC. Chance is 0.25 for variety and 0.5 for disease. Disease is scored per disease (leafroll, red blotch), never averaged. Items marked *removed* are in git history at the commit given.
 
-**Current scores: [RESULTS.md](RESULTS.md)** (per task, models chosen on validation loss; the planned comparisons: [COMPARISONS.md](COMPARISONS.md)) (the plan of 2026-11-25: 5 seeds, one logistic-regression recipe, RGB as normalized rgb per pixel; runs still going). The "In the repo" rows below are from before that rebuild (3 seeds, the older recipe and RGB input), so their numbers differ; they are updated when the runs finish.
-
 ## In the repo
 
-### Variety (4 classes)
+What is trained now, and its scores, is on pages rebuilt from the run folders by `report_runs.py`:
 
-| Test | Outcome |
-|---|---|
-| Logistic regression on the SNV leaf-mean spectrum, 204 bands / RGB | 0.874 / 0.503 |
-| Whole-leaf CNN (`small_cnn`), 204 bands / RGB | 0.898 / 0.824 |
-| Small ResNet backbone (He et al. 2016), 204 bands / RGB | 0.907 / 0.885 |
-| Attention pooling (Ilse et al. 2018) instead of the mean, small CNN and small ResNet, 204 bands / RGB | no gain anywhere (paired Δ −0.005 to +0.005); worse for the small ResNet on RGB (0.834 vs 0.885) |
+| category | results | configurations |
+|---|---|---|
+| Variety | [variety_classification/RESULTS.md](variety_classification/RESULTS.md) | [variety_classification/CONFIGURATIONS.md](variety_classification/CONFIGURATIONS.md) |
+| Disease | [disease_classification/RESULTS.md](disease_classification/RESULTS.md) | [disease_classification/CONFIGURATIONS.md](disease_classification/CONFIGURATIONS.md) |
+| MOO (six-head) | [moo_single_task_learning/RESULTS.md](moo_single_task_learning/RESULTS.md) | [moo_single_task_learning/CONFIGURATIONS.md](moo_single_task_learning/CONFIGURATIONS.md) |
 
-Row R1 is the weak fold for every model (about 0.6).
-
-### Disease
-
-| Test | Outcome |
-|---|---|
-| Logistic regression baseline, per variety (Baco, Chardonnay, Vidal), 204 bands and RGB | 0.42–0.62; Chardonnay red blotch is the clearest (0.605) |
-| CNN within variety, mean vs attention pooling (Ilse et al. 2018) | 0.37–0.59; no reliable gain over logistic regression |
-| CNN pooled (all 998 leaves; Baco + Chardonnay + Vidal) | higher overall (red blotch 0.691) but near chance per variety; the gain is variety disease rates |
-| 204 bands vs RGB | about equal |
-| Small ResNet backbone on every disease run | in each run's `final_report.md` |
-| ECA (Wang et al. 2020) and CBAM (Woo et al. 2018) inside the small CNN and small ResNet, within variety and pooled, 204 bands and RGB (3 seeds; counts include mean ∥ max, now removed) | no consistent gain: 41 of 180 paired intervals against the same model without the change exclude 0 (29 above, 12 below); within a variety the gains lift below-chance RGB leafroll models or bring Chardonnay red blotch up to logistic regression. Pooled, CBAM in the small CNN scores highest (all 998: leafroll 0.624, red blotch 0.702) but 0.42–0.59 on each variety |
-| Every disease model rerun on the FINAL 2026 virus tests (7 Vidal leaves relabelled) | headline unchanged (nothing beats logistic regression within a variety; pooled gains come from variety disease rates); Baco and Chardonnay within-variety runs bit-identical; pooled CNN scores moved up to 0.04, logistic regression at most 0.01, so fewer pooled CNNs clear logistic regression on all 998 leaves (red blotch 4 of 8, was 8; leafroll 1 of 8, was 2). Interim-label file: `labelling/vine_hsi_interim_labels.h5` |
+All categories together: [RESULTS.md](RESULTS.md) (every method at one fixed setting) and [RESULTS_TUNED.md](RESULTS_TUNED.md) (tuned per fold); the planned comparisons: [COMPARISONS.md](COMPARISONS.md).
 
 ### Spectral analysis
 
