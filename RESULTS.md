@@ -9,7 +9,7 @@
 | [Leafroll, Chardonnay](#leafroll-chardonnay) | 0.500 · 0.488 |  | 0.533 · 0.482 | 0.491 · 0.498 | 24 | 0.560 (0.526–0.580) |
 | [Leafroll, Vidal](#leafroll-vidal) | 0.500 · 0.104 |  | 0.457 · 0.115 | 0.422 · 0.100 | 24 | 0.451 (0.384–0.514) |
 | [Leafroll, pooled](#leafroll-pooled) | 0.500 · 0.341 | 0.676 · 0.418 | 0.587 · 0.397 | 0.573 · 0.427 | 56 | 0.614 (0.574–0.668) |
-| [Leafroll, pooled, all 998 leaves, Cab Franc included (extra; six-head models only)](#leafroll-pooled-all-998-leaves-cab-franc-included-extra-six-head-models-only) | 0.500 · 0.257 | 0.766 · 0.416 | 0.711 · 0.377 | 0.637 · 0.365 | 32 | 0.686 (0.624–0.741) |
+| [Leafroll, pooled, all 998 leaves, Cab Franc included](#leafroll-pooled-all-998-leaves-cab-franc-included) | 0.500 · 0.257 | 0.766 · 0.416 | 0.711 · 0.377 | 0.637 · 0.365 | 32 | 0.686 (0.624–0.741) |
 | [Red blotch, Baco](#red-blotch-baco) | 0.500 · 0.544 |  | 0.548 · 0.547 | 0.559 · 0.548 | 24 | 0.515 (0.471–0.550) |
 | [Red blotch, Chardonnay](#red-blotch-chardonnay) | 0.500 · 0.352 |  | 0.597 · 0.467 | 0.634 · 0.484 | 24 | 0.593 (0.512–0.628) |
 | [Red blotch, Vidal](#red-blotch-vidal) | 0.500 · 0.692 |  | 0.538 · 0.745 | 0.528 · 0.793 | 24 | 0.510 (0.480–0.573) |
@@ -224,7 +224,7 @@
 | [six-head small ResNet, SGD, SVD-PGA](moo_single_task_learning/results/small_resnet_sgd_lr0.01/final_report.md) | 204 bands | SGD lr 0.01, weight decay 0.0005, dropout 0.5, momentum 0.9 | seed 0 on folds 1, 3, 4, 5; seeds 0–4 on fold 2 | 0.7807 | 0.613 [0.594, 0.632] | 0.490 [0.469, 0.517] | 0.670 [0.655, 0.685] |
 | [six-head small ResNet, SGD, UPGrad](moo_single_task_learning/results/small_resnet_sgd_dropout0.25_lr0.1_wd5e-05/final_report.md) | 204 bands | SGD lr 0.1, weight decay 5e-05, dropout 0.25, momentum 0.9 | seed 0 on folds 1, 3, 5; seeds 0–4 on folds 2, 4 | 0.7728 | 0.636 [0.623, 0.649] | 0.499 [0.476, 0.533] | 0.685 [0.673, 0.698] |
 
-## Leafroll, pooled, all 998 leaves, Cab Franc included (extra; six-head models only)
+## Leafroll, pooled, all 998 leaves, Cab Franc included
 
 | method | bands | chosen setting | seeds | mean val. loss | bal. acc. [95% CI] | AUPRC [95% CI] | AUC [95% CI] |
 |---|---|---|---|---|---|---|---|

@@ -111,7 +111,7 @@
 | six-head small ResNet, AdamW, OSNMF-PGA | 168 | 87 | 223 | 270 |
 | six-head small ResNet, AdamW, UPGrad | 163 | 92 | 175 | 318 |
 
-## Leafroll, pooled, all 998 leaves, Cab Franc included (extra; six-head models only) (256 + / 742 −)
+## Leafroll, pooled, all 998 leaves, Cab Franc included (256 + / 742 −)
 
 | model | accuracy [95% CI] | sensitivity [95% CI] | specificity [95% CI] | precision [95% CI] | F1 [95% CI] |
 |---|---|---|---|---|---|

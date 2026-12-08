@@ -1861,7 +1861,7 @@ Chance: BA 0.500 · AUPRC 0.341
 | 825 | [six-head small ResNet, SGD, MGDA · 204 bands · SGD lr 0.003, weight decay 5e-05, dropout 0.25, momentum 0.9](moo_single_task_learning/results/small_resnet_sgd_dropout0.25_lr0.003_wd5e-05/final_report.md) | seed 0 on folds 1, 2, 3, 5; seeds 0–4 on fold 4 | 0.9245 | 0.532 [0.515, 0.548] | 0.392 [0.377, 0.416] | 0.601 [0.586, 0.615] |
 | 826 | [six-head small ResNet, SGD, MGDA · 204 bands · SGD lr 0.001, weight decay 5e-05, dropout 0.5, momentum 0.9](moo_single_task_learning/results/small_resnet_sgd_lr0.001_wd5e-05/final_report.md) | seed 0 on folds 1, 3, 4, 5; seeds 0–4 on fold 2 | 0.9272 | 0.571 [0.550, 0.592] | 0.435 [0.411, 0.467] | 0.629 [0.611, 0.648] |
 
-## Leafroll, pooled, all 998 leaves, Cab Franc included (extra; six-head models only)
+## Leafroll, pooled, all 998 leaves, Cab Franc included
 
 Chance: BA 0.500 · AUPRC 0.257
 
@@ -3692,3 +3692,4 @@ Chance: BA 0.500 · AUPRC 0.638
 | six-head CNN, SGD, UPGrad · RGB · SGD lr 0.01, weight decay 5e-05, dropout 0.25, momentum 0.9 | `moo_single_task_learning/results/small_cnn_sgd_rgb_dropout0.25_lr0.01_wd5e-05/upgrad` | 5 |
 | six-head CNN, SGD, UPGrad · RGB · SGD lr 0.001, weight decay 0.0005, dropout 0.5, momentum 0.9 | `moo_single_task_learning/results/small_cnn_sgd_rgb_lr0.001/upgrad` | 10 |
 | six-head CNN, SGD, UPGrad · RGB · SGD lr 0.003, weight decay 5e-05, dropout 0.5, momentum 0.9 | `moo_single_task_learning/results/small_cnn_sgd_rgb_lr0.003_wd5e-05/upgrad` | 5 |
+| six-head CNN, SGD, UPGrad · RGB · SGD lr 0.01, weight decay 5e-05, dropout 0.5, momentum 0.9 | `moo_single_task_learning/results/small_cnn_sgd_rgb_lr0.01_wd5e-05/upgrad` | 5 |

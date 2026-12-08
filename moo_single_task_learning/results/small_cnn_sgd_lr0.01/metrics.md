@@ -111,7 +111,7 @@
 | six-head CNN, SGD, OSNMF-PGA | 188 | 67 | 229 | 264 |
 | six-head CNN, SGD, UPGrad | 200 | 55 | 258 | 235 |
 
-## Leafroll, pooled, all 998 leaves, Cab Franc included (extra; six-head models only) (256 + / 742 −)
+## Leafroll, pooled, all 998 leaves, Cab Franc included (256 + / 742 −)
 
 | model | accuracy [95% CI] | sensitivity [95% CI] | specificity [95% CI] | precision [95% CI] | F1 [95% CI] |
 |---|---|---|---|---|---|

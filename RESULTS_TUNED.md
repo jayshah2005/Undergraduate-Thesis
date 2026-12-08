@@ -9,7 +9,7 @@
 | [Leafroll, Chardonnay](#leafroll-chardonnay) | 0.500 · 0.488 |  | 0.533 · 0.482 | 2 of 2 | 0.532 (0.531–0.534) |
 | [Leafroll, Vidal](#leafroll-vidal) | 0.500 · 0.104 |  | 0.457 · 0.115 | 2 of 2 | 0.459 (0.422–0.496) |
 | [Leafroll, pooled](#leafroll-pooled) | 0.500 · 0.341 | 0.676 · 0.418 | 0.587 · 0.397 | 34 of 34 | 0.619 (0.601–0.639) |
-| [Leafroll, pooled, all 998 leaves, Cab Franc included (extra; six-head models only)](#leafroll-pooled-all-998-leaves-cab-franc-included-extra-six-head-models-only) | 0.500 · 0.257 | 0.766 · 0.416 | 0.711 · 0.377 | 32 of 32 | 0.686 (0.656–0.707) |
+| [Leafroll, pooled, all 998 leaves, Cab Franc included](#leafroll-pooled-all-998-leaves-cab-franc-included) | 0.500 · 0.257 | 0.766 · 0.416 | 0.711 · 0.377 | 32 of 32 | 0.686 (0.656–0.707) |
 | [Red blotch, Baco](#red-blotch-baco) | 0.500 · 0.544 |  | 0.548 · 0.547 | 2 of 2 | 0.508 (0.498–0.517) |
 | [Red blotch, Chardonnay](#red-blotch-chardonnay) | 0.500 · 0.352 |  | 0.597 · 0.467 | 2 of 2 | 0.559 (0.554–0.563) |
 | [Red blotch, Vidal](#red-blotch-vidal) | 0.500 · 0.692 |  | 0.538 · 0.745 | 2 of 2 | 0.507 (0.502–0.512) |
@@ -130,7 +130,7 @@
 | six-head small ResNet, SGD, OSNMF-PGA | 0.624 [0.614, 0.633] | 0.499 [0.478, 0.526] | 0.689 [0.676, 0.701] |
 | six-head small ResNet, SGD, UPGrad | 0.622 [0.608, 0.636] | 0.497 [0.476, 0.528] | 0.687 [0.674, 0.699] |
 
-## Leafroll, pooled, all 998 leaves, Cab Franc included (extra; six-head models only)
+## Leafroll, pooled, all 998 leaves, Cab Franc included
 
 | method (tuned per fold) | bal. acc. [95% CI] | AUPRC [95% CI] | AUC [95% CI] |
 |---|---|---|---|

@@ -59,7 +59,7 @@
 | **six-head CNN, AdamW, OSNMF-PGA** | 0.554 · 0.489 | 0.450 · 0.505 | 0.435 · 0.101 |
 | **six-head CNN, AdamW, UPGrad** | 0.488 · 0.432 | 0.449 · 0.534 | 0.491 · 0.120 |
 
-## Leafroll, pooled, all 998 leaves, Cab Franc included (extra; six-head models only) (256 + / 742 −)
+## Leafroll, pooled, all 998 leaves, Cab Franc included (256 + / 742 −)
 
 | model | bal. acc. [95% CI] | AUPRC [95% CI] | AUC [95% CI] | Fold 1 (R1): BA · AUPRC | Fold 2 (R2): BA · AUPRC | Fold 3 (R3): BA · AUPRC | Fold 4 (R4): BA · AUPRC | Fold 5 (R5): BA · AUPRC |
 |---|---|---|---|---|---|---|---|---|

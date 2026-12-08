@@ -111,7 +111,7 @@
 | six-head small ResNet, SGD, OSNMF-PGA | 177 | 78 | 241 | 252 |
 | six-head small ResNet, SGD, UPGrad | 161 | 94 | 177 | 316 |
 
-## Leafroll, pooled, all 998 leaves, Cab Franc included (extra; six-head models only) (256 + / 742 −)
+## Leafroll, pooled, all 998 leaves, Cab Franc included (256 + / 742 −)
 
 | model | accuracy [95% CI] | sensitivity [95% CI] | specificity [95% CI] | precision [95% CI] | F1 [95% CI] |
 |---|---|---|---|---|---|

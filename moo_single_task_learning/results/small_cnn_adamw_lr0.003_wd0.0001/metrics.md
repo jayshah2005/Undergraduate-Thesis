@@ -111,7 +111,7 @@
 | six-head CNN, AdamW, OSNMF-PGA | 183 | 72 | 218 | 275 |
 | six-head CNN, AdamW, UPGrad | 214 | 41 | 271 | 222 |
 
-## Leafroll, pooled, all 998 leaves, Cab Franc included (extra; six-head models only) (256 + / 742 −)
+## Leafroll, pooled, all 998 leaves, Cab Franc included (256 + / 742 −)
 
 | model | accuracy [95% CI] | sensitivity [95% CI] | specificity [95% CI] | precision [95% CI] | F1 [95% CI] |
 |---|---|---|---|---|---|

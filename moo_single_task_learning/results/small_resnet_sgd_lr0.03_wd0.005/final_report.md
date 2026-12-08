@@ -59,7 +59,7 @@
 | **six-head small ResNet, SGD, OSNMF-PGA** | 0.513 · 0.449 | 0.446 · 0.548 | 0.485 · 0.105 |
 | **six-head small ResNet, SGD, UPGrad** | 0.523 · 0.460 | 0.423 · 0.539 | 0.482 · 0.104 |
 
-## Leafroll, pooled, all 998 leaves, Cab Franc included (extra; six-head models only) (256 + / 742 −)
+## Leafroll, pooled, all 998 leaves, Cab Franc included (256 + / 742 −)
 
 | model | bal. acc. [95% CI] | AUPRC [95% CI] | AUC [95% CI] | Fold 1 (R1): BA · AUPRC | Fold 2 (R2): BA · AUPRC | Fold 3 (R3): BA · AUPRC | Fold 4 (R4): BA · AUPRC | Fold 5 (R5): BA · AUPRC |
 |---|---|---|---|---|---|---|---|---|

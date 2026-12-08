@@ -59,7 +59,7 @@
 | **six-head CNN, SGD, OSNMF-PGA** | 0.514 · 0.576 | 0.447 · 0.543 | 0.493 · 0.146 |
 | **six-head CNN, SGD, UPGrad** | 0.556 · 0.468 | 0.422 · 0.522 | 0.489 · 0.117 |
 
-## Leafroll, pooled, all 998 leaves, Cab Franc included (extra; six-head models only) (256 + / 742 −)
+## Leafroll, pooled, all 998 leaves, Cab Franc included (256 + / 742 −)
 
 | model | bal. acc. [95% CI] | AUPRC [95% CI] | AUC [95% CI] | Fold 1 (R1): BA · AUPRC | Fold 2 (R2): BA · AUPRC | Fold 3 (R3): BA · AUPRC | Fold 4 (R4): BA · AUPRC | Fold 5 (R5): BA · AUPRC |
 |---|---|---|---|---|---|---|---|---|
