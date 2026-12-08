@@ -12,7 +12,7 @@ Same models, leaves and resamples as `final_report.md`. Sensitivity (= recall): 
 | six-head small ResNet, SGD, MGDA-LN | 0.827 [0.811, 0.842] |
 | six-head small ResNet, SGD, MGDA-LGN | 0.895 [0.881, 0.909] |
 | six-head small ResNet, SGD, SVD-PGA | 0.901 [0.888, 0.913] |
-| six-head small ResNet, SGD, OSNMF-PGA | 0.894 [0.881, 0.907] |
+| six-head small ResNet, SGD, OSNMF-PGA | 0.909 [0.897, 0.921] |
 | six-head small ResNet, SGD, UPGrad | 0.899 [0.886, 0.911] |
 
 | model | variety | recall | precision |
@@ -41,10 +41,10 @@ Same models, leaves and resamples as `final_report.md`. Sensitivity (= recall): 
 | six-head small ResNet, SGD, SVD-PGA | Cab Franc | 0.884 | 0.810 |
 | six-head small ResNet, SGD, SVD-PGA | Chardonnay | 0.960 | 0.960 |
 | six-head small ResNet, SGD, SVD-PGA | Vidal | 0.796 | 0.847 |
-| six-head small ResNet, SGD, OSNMF-PGA | Baco | 0.915 | 1.000 |
+| six-head small ResNet, SGD, OSNMF-PGA | Baco | 0.976 | 1.000 |
 | six-head small ResNet, SGD, OSNMF-PGA | Cab Franc | 0.900 | 0.812 |
-| six-head small ResNet, SGD, OSNMF-PGA | Chardonnay | 0.960 | 0.945 |
-| six-head small ResNet, SGD, OSNMF-PGA | Vidal | 0.800 | 0.833 |
+| six-head small ResNet, SGD, OSNMF-PGA | Chardonnay | 0.960 | 0.980 |
+| six-head small ResNet, SGD, OSNMF-PGA | Vidal | 0.800 | 0.855 |
 | six-head small ResNet, SGD, UPGrad | Baco | 0.980 | 0.938 |
 | six-head small ResNet, SGD, UPGrad | Cab Franc | 0.876 | 0.849 |
 | six-head small ResNet, SGD, UPGrad | Chardonnay | 0.956 | 0.988 |
@@ -78,7 +78,7 @@ Confusion counts (rows = true variety, columns = predicted):
 | six-head small ResNet, SGD, SVD-PGA | Cab Franc | 0 | 221 | 7 | 22 |
 | six-head small ResNet, SGD, SVD-PGA | Chardonnay | 0 | 2 | 240 | 8 |
 | six-head small ResNet, SGD, SVD-PGA | Vidal | 1 | 50 | 0 | 199 |
-| six-head small ResNet, SGD, OSNMF-PGA | Baco | 227 | 0 | 11 | 10 |
+| six-head small ResNet, SGD, OSNMF-PGA | Baco | 242 | 0 | 2 | 4 |
 | six-head small ResNet, SGD, OSNMF-PGA | Cab Franc | 0 | 225 | 3 | 22 |
 | six-head small ResNet, SGD, OSNMF-PGA | Chardonnay | 0 | 2 | 240 | 8 |
 | six-head small ResNet, SGD, OSNMF-PGA | Vidal | 0 | 50 | 0 | 200 |
@@ -97,7 +97,7 @@ Confusion counts (rows = true variety, columns = predicted):
 | six-head small ResNet, SGD, MGDA-LN | 0.586 [0.574, 0.599] | 0.624 [0.604, 0.643] | 0.566 [0.550, 0.582] | 0.426 [0.414, 0.439] | 0.506 [0.492, 0.519] |
 | six-head small ResNet, SGD, MGDA-LGN | 0.579 [0.560, 0.598] | 0.737 [0.706, 0.769] | 0.497 [0.473, 0.519] | 0.431 [0.416, 0.446] | 0.544 [0.525, 0.562] |
 | six-head small ResNet, SGD, SVD-PGA | 0.615 [0.600, 0.630] | 0.694 [0.671, 0.718] | 0.574 [0.556, 0.592] | 0.457 [0.444, 0.471] | 0.551 [0.536, 0.567] |
-| six-head small ResNet, SGD, OSNMF-PGA | 0.596 [0.578, 0.614] | 0.729 [0.698, 0.761] | 0.527 [0.503, 0.550] | 0.444 [0.428, 0.460] | 0.552 [0.532, 0.571] |
+| six-head small ResNet, SGD, OSNMF-PGA | 0.596 [0.579, 0.614] | 0.741 [0.714, 0.769] | 0.521 [0.499, 0.544] | 0.445 [0.430, 0.460] | 0.556 [0.538, 0.574] |
 | six-head small ResNet, SGD, UPGrad | 0.627 [0.611, 0.643] | 0.765 [0.737, 0.788] | 0.556 [0.533, 0.578] | 0.471 [0.456, 0.486] | 0.583 [0.566, 0.599] |
 
 Confusion counts (P ≥ 0.5 called positive):
@@ -110,7 +110,7 @@ Confusion counts (P ≥ 0.5 called positive):
 | six-head small ResNet, SGD, MGDA-LN | 159 | 96 | 214 | 279 |
 | six-head small ResNet, SGD, MGDA-LGN | 188 | 67 | 248 | 245 |
 | six-head small ResNet, SGD, SVD-PGA | 177 | 78 | 210 | 283 |
-| six-head small ResNet, SGD, OSNMF-PGA | 186 | 69 | 233 | 260 |
+| six-head small ResNet, SGD, OSNMF-PGA | 189 | 66 | 236 | 257 |
 | six-head small ResNet, SGD, UPGrad | 195 | 60 | 219 | 274 |
 
 ## Leafroll, pooled, all 998 leaves, Cab Franc included (extra; six-head models only) (256 + / 742 −)
@@ -123,7 +123,7 @@ Confusion counts (P ≥ 0.5 called positive):
 | six-head small ResNet, SGD, MGDA-LN | 0.683 [0.672, 0.693] | 0.621 [0.598, 0.637] | 0.705 [0.693, 0.717] | 0.421 [0.408, 0.433] | 0.502 [0.487, 0.515] |
 | six-head small ResNet, SGD, MGDA-LGN | 0.612 [0.594, 0.631] | 0.734 [0.703, 0.766] | 0.570 [0.550, 0.593] | 0.371 [0.356, 0.388] | 0.493 [0.474, 0.512] |
 | six-head small ResNet, SGD, SVD-PGA | 0.706 [0.694, 0.717] | 0.691 [0.668, 0.715] | 0.712 [0.698, 0.724] | 0.453 [0.438, 0.466] | 0.547 [0.530, 0.563] |
-| six-head small ResNet, SGD, OSNMF-PGA | 0.686 [0.671, 0.701] | 0.727 [0.695, 0.758] | 0.673 [0.655, 0.690] | 0.434 [0.417, 0.450] | 0.543 [0.524, 0.562] |
+| six-head small ResNet, SGD, OSNMF-PGA | 0.692 [0.678, 0.706] | 0.738 [0.707, 0.766] | 0.677 [0.660, 0.693] | 0.441 [0.425, 0.456] | 0.552 [0.534, 0.570] |
 | six-head small ResNet, SGD, UPGrad | 0.701 [0.686, 0.715] | 0.762 [0.734, 0.789] | 0.681 [0.663, 0.697] | 0.451 [0.435, 0.467] | 0.567 [0.549, 0.584] |
 
 Confusion counts (P ≥ 0.5 called positive):
@@ -136,7 +136,7 @@ Confusion counts (P ≥ 0.5 called positive):
 | six-head small ResNet, SGD, MGDA-LN | 159 | 97 | 219 | 523 |
 | six-head small ResNet, SGD, MGDA-LGN | 188 | 68 | 319 | 423 |
 | six-head small ResNet, SGD, SVD-PGA | 177 | 79 | 214 | 528 |
-| six-head small ResNet, SGD, OSNMF-PGA | 186 | 70 | 243 | 499 |
+| six-head small ResNet, SGD, OSNMF-PGA | 189 | 67 | 240 | 502 |
 | six-head small ResNet, SGD, UPGrad | 195 | 61 | 237 | 505 |
 
 ## Red blotch, pooled, all 998 leaves (637 + / 361 −)
@@ -149,7 +149,7 @@ Confusion counts (P ≥ 0.5 called positive):
 | six-head small ResNet, SGD, MGDA-LN | 0.667 [0.650, 0.683] | 0.617 [0.598, 0.636] | 0.756 [0.729, 0.784] | 0.817 [0.799, 0.835] | 0.703 [0.687, 0.718] |
 | six-head small ResNet, SGD, MGDA-LGN | 0.658 [0.643, 0.672] | 0.617 [0.600, 0.634] | 0.731 [0.709, 0.756] | 0.802 [0.787, 0.817] | 0.697 [0.683, 0.712] |
 | six-head small ResNet, SGD, SVD-PGA | 0.661 [0.649, 0.673] | 0.606 [0.592, 0.620] | 0.759 [0.737, 0.781] | 0.816 [0.802, 0.830] | 0.695 [0.684, 0.707] |
-| six-head small ResNet, SGD, OSNMF-PGA | 0.676 [0.662, 0.690] | 0.639 [0.622, 0.655] | 0.742 [0.717, 0.767] | 0.814 [0.799, 0.829] | 0.716 [0.703, 0.729] |
+| six-head small ResNet, SGD, OSNMF-PGA | 0.675 [0.662, 0.687] | 0.620 [0.604, 0.634] | 0.773 [0.753, 0.795] | 0.828 [0.815, 0.842] | 0.709 [0.697, 0.721] |
 | six-head small ResNet, SGD, UPGrad | 0.668 [0.653, 0.682] | 0.650 [0.631, 0.669] | 0.701 [0.676, 0.723] | 0.793 [0.779, 0.807] | 0.714 [0.700, 0.728] |
 
 Confusion counts (P ≥ 0.5 called positive):
@@ -162,7 +162,7 @@ Confusion counts (P ≥ 0.5 called positive):
 | six-head small ResNet, SGD, MGDA-LN | 393 | 244 | 88 | 273 |
 | six-head small ResNet, SGD, MGDA-LGN | 393 | 244 | 97 | 264 |
 | six-head small ResNet, SGD, SVD-PGA | 386 | 251 | 87 | 274 |
-| six-head small ResNet, SGD, OSNMF-PGA | 407 | 230 | 93 | 268 |
+| six-head small ResNet, SGD, OSNMF-PGA | 395 | 242 | 82 | 279 |
 | six-head small ResNet, SGD, UPGrad | 414 | 223 | 108 | 253 |
 
 ## Red blotch, pooled, all 998 leaves, scored without Cab Franc (same models as all 998) (396 + / 352 −)
@@ -175,7 +175,7 @@ Confusion counts (P ≥ 0.5 called positive):
 | six-head small ResNet, SGD, MGDA-LN | 0.575 [0.555, 0.595] | 0.404 [0.374, 0.432] | 0.767 [0.739, 0.793] | 0.661 [0.629, 0.693] | 0.502 [0.473, 0.530] |
 | six-head small ResNet, SGD, MGDA-LGN | 0.561 [0.544, 0.580] | 0.396 [0.369, 0.424] | 0.747 [0.722, 0.770] | 0.638 [0.612, 0.665] | 0.489 [0.463, 0.515] |
 | six-head small ResNet, SGD, SVD-PGA | 0.561 [0.545, 0.578] | 0.369 [0.348, 0.391] | 0.778 [0.756, 0.798] | 0.652 [0.626, 0.679] | 0.471 [0.450, 0.494] |
-| six-head small ResNet, SGD, OSNMF-PGA | 0.580 [0.560, 0.599] | 0.419 [0.394, 0.444] | 0.761 [0.733, 0.787] | 0.664 [0.634, 0.692] | 0.514 [0.488, 0.539] |
+| six-head small ResNet, SGD, OSNMF-PGA | 0.579 [0.561, 0.595] | 0.389 [0.364, 0.414] | 0.793 [0.770, 0.815] | 0.678 [0.651, 0.705] | 0.494 [0.468, 0.517] |
 | six-head small ResNet, SGD, UPGrad | 0.572 [0.553, 0.591] | 0.442 [0.414, 0.470] | 0.719 [0.696, 0.744] | 0.639 [0.615, 0.663] | 0.522 [0.498, 0.548] |
 
 Confusion counts (P ≥ 0.5 called positive):
@@ -188,5 +188,5 @@ Confusion counts (P ≥ 0.5 called positive):
 | six-head small ResNet, SGD, MGDA-LN | 160 | 236 | 82 | 270 |
 | six-head small ResNet, SGD, MGDA-LGN | 157 | 239 | 89 | 263 |
 | six-head small ResNet, SGD, SVD-PGA | 146 | 250 | 78 | 274 |
-| six-head small ResNet, SGD, OSNMF-PGA | 166 | 230 | 84 | 268 |
+| six-head small ResNet, SGD, OSNMF-PGA | 154 | 242 | 73 | 279 |
 | six-head small ResNet, SGD, UPGrad | 175 | 221 | 99 | 253 |
