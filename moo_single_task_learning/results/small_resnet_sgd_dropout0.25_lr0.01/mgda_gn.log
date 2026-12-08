@@ -1,0 +1,19 @@
+[2026-12-07 02:30:47] small_resnet_sgd_dropout0.25_lr0.01 mgda_gn: 998 leaves, 204 bands, canvas 212, padding check 4.4e-16, SGD lr 0.01
+[2026-12-07 02:33:10] mgda_gn seed 0 fold 0: best epochs variety 1, red_blotch 10, leafroll 12, all 1 of 27, 143 s
+[2026-12-07 02:36:10] mgda_gn seed 0 fold 1: best epochs variety 12, red_blotch 19, leafroll 19, all 12 of 34, 180 s
+[2026-12-07 02:43:10] mgda_gn seed 0 fold 2: best epochs variety 72, red_blotch 70, leafroll 1, all 70 of 80, 419 s
+[2026-12-07 02:47:28] mgda_gn seed 0 fold 3: best epochs variety 1, red_blotch 34, leafroll 27, all 1 of 49, 258 s
+[2026-12-07 02:49:19] mgda_gn seed 0 fold 4: best epochs variety 3, red_blotch 2, leafroll 6, all 3 of 21, 111 s
+[2026-12-07 06:02:46] small_resnet_sgd_dropout0.25_lr0.01 mgda_gn: 998 leaves, 204 bands, canvas 212, padding check 4.4e-16, SGD lr 0.01
+[2026-12-07 06:05:47] mgda_gn seed 1 fold 1: best epochs variety 16, red_blotch 3, leafroll 19, all 16 of 34, 181 s
+[2026-12-07 06:11:02] mgda_gn seed 1 fold 2: best epochs variety 45, red_blotch 32, leafroll 1, all 45 of 60, 316 s
+[2026-12-07 06:16:07] mgda_gn seed 1 fold 3: best epochs variety 1, red_blotch 30, leafroll 43, all 1 of 58, 304 s
+[2026-12-07 06:20:04] mgda_gn seed 2 fold 1: best epochs variety 16, red_blotch 13, leafroll 30, all 16 of 45, 237 s
+[2026-12-07 06:25:24] mgda_gn seed 2 fold 2: best epochs variety 31, red_blotch 46, leafroll 2, all 31 of 61, 320 s
+[2026-12-07 06:30:49] mgda_gn seed 2 fold 3: best epochs variety 3, red_blotch 47, leafroll 45, all 3 of 62, 325 s
+[2026-12-07 06:33:23] mgda_gn seed 3 fold 1: best epochs variety 7, red_blotch 7, leafroll 14, all 12 of 29, 154 s
+[2026-12-07 06:38:22] mgda_gn seed 3 fold 2: best epochs variety 5, red_blotch 42, leafroll 1, all 5 of 57, 299 s
+[2026-12-07 06:45:20] mgda_gn seed 3 fold 3: best epochs variety 71, red_blotch 41, leafroll 20, all 71 of 80, 418 s
+[2026-12-07 06:47:44] mgda_gn seed 4 fold 1: best epochs variety 12, red_blotch 7, leafroll 12, all 12 of 27, 144 s
+[2026-12-07 06:51:15] mgda_gn seed 4 fold 2: best epochs variety 22, red_blotch 15, leafroll 25, all 22 of 40, 211 s
+[2026-12-07 06:56:20] mgda_gn seed 4 fold 3: best epochs variety 18, red_blotch 43, leafroll 42, all 18 of 58, 305 s
