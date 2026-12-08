@@ -13,6 +13,33 @@ Built by `report_runs.py` (repo root) from every finished single-task disease CN
 - **The same for every CNN:** whole leaf on a 212 × 212 canvas; batch 8; rotations and flips; up to 80 epochs, stopping early on the validation row's loss (patience 15); class-weighted cross-entropy; 5 seeds.
 - **Logistic regression:** the leaf's mean spectrum (204 numbers, or 3 on RGB), standardised, L2 with balanced class weights; C from 1e-5 to 1e3, chosen on each fold's validation row.
 
+| CNN | bands | leaves trained on | settings trained |
+|---|---|---|---|
+| CNN + CBAM, attention pool | 204 bands | all 998, Baco + Chardonnay + Vidal, Baco only, Chardonnay only, Vidal only | plan only (1) |
+| CNN + CBAM, mean pool | 204 bands | all 998, Baco + Chardonnay + Vidal, Baco only, Chardonnay only, Vidal only | plan + 17 AdamW grid settings (18) on all 998; plan only on the rest |
+| CNN + ECA, attention pool | 204 bands | all 998, Baco + Chardonnay + Vidal, Baco only, Chardonnay only, Vidal only | plan only (1) |
+| CNN + ECA, mean pool | 204 bands | all 998, Baco + Chardonnay + Vidal, Baco only, Chardonnay only, Vidal only | plan only (1) |
+| CNN, attention pool | 204 bands | all 998, Baco + Chardonnay + Vidal, Baco only, Chardonnay only, Vidal only | plan only (1) |
+| CNN, mean pool | 204 bands | all 998, Baco + Chardonnay + Vidal, Baco only, Chardonnay only, Vidal only | plan + 17 AdamW grid settings (18) |
+| small ResNet + CBAM, attention pool | 204 bands | all 998, Baco + Chardonnay + Vidal, Baco only, Chardonnay only, Vidal only | plan only (1) |
+| small ResNet + CBAM, mean pool | 204 bands | all 998, Baco + Chardonnay + Vidal, Baco only, Chardonnay only, Vidal only | plan only (1) |
+| small ResNet + ECA, attention pool | 204 bands | all 998, Baco + Chardonnay + Vidal, Baco only, Chardonnay only, Vidal only | plan only (1) |
+| small ResNet + ECA, mean pool | 204 bands | all 998, Baco + Chardonnay + Vidal, Baco only, Chardonnay only, Vidal only | plan only (1) |
+| small ResNet, attention pool | 204 bands | all 998, Baco + Chardonnay + Vidal, Baco only, Chardonnay only, Vidal only | plan only (1) |
+| small ResNet, mean pool | 204 bands | all 998, Baco + Chardonnay + Vidal, Baco only, Chardonnay only, Vidal only | plan + 17 AdamW grid settings (18) |
+| CNN + CBAM, attention pool | RGB | all 998, Baco only, Chardonnay only, Vidal only | plan only (1) |
+| CNN + CBAM, mean pool | RGB | all 998, Baco only, Chardonnay only, Vidal only | plan only (1) |
+| CNN + ECA, attention pool | RGB | all 998, Baco only, Chardonnay only, Vidal only | plan only (1) |
+| CNN + ECA, mean pool | RGB | all 998, Baco only, Chardonnay only, Vidal only | plan only (1) |
+| CNN, attention pool | RGB | all 998, Baco only, Chardonnay only, Vidal only | plan only (1) |
+| CNN, mean pool | RGB | all 998, Baco only, Chardonnay only, Vidal only | plan only (1) |
+| small ResNet + CBAM, attention pool | RGB | Baco only, Chardonnay only, Vidal only | plan only (1) |
+| small ResNet + CBAM, mean pool | RGB | Baco only, Chardonnay only, Vidal only | plan only (1) |
+| small ResNet + ECA, attention pool | RGB | all 998, Baco only, Chardonnay only, Vidal only | plan only (1) |
+| small ResNet + ECA, mean pool | RGB | all 998, Baco only, Chardonnay only, Vidal only | plan only (1) |
+| small ResNet, attention pool | RGB | all 998, Baco only, Chardonnay only, Vidal only | plan only (1) |
+| small ResNet, mean pool | RGB | all 998, Baco only, Chardonnay only, Vidal only | plan only (1) |
+
 523 finished disease CNNs (a model = one network, bands, setting, leaf set and disease).
 
 ## Summary
@@ -24,7 +51,7 @@ BA · AUPRC. *Set 1, top*: of the methods at their one setting (below), the one 
 | Leafroll, Baco | 0.500 · 0.431 |  | 0.438 · 0.424 | small ResNet, mean pool: 0.559 · 0.515 | small ResNet, attention pool: 0.562 · 0.491 | 0.587 · 0.491 | 0.563 · 0.506 |
 | Leafroll, Chardonnay | 0.500 · 0.488 |  | 0.533 · 0.482 | CNN, mean pool: 0.554 · 0.582 | small ResNet, mean pool: 0.566 · 0.557 | 0.531 · 0.573 | 0.534 · 0.563 |
 | Leafroll, Vidal | 0.500 · 0.104 |  | 0.457 · 0.115 | CNN, mean pool: 0.387 · 0.083 | small ResNet + CBAM, mean pool: 0.458 · 0.095 | 0.422 · 0.090 | 0.496 · 0.102 |
-| Leafroll, pooled, Baco + Chardonnay + Vidal (leafroll never uses Cab Franc) | 0.500 · 0.341 | 0.676 · 0.418 | 0.587 · 0.397 | small ResNet, mean pool: 0.597 · 0.448 | CNN + CBAM, attention pool: 0.591 · 0.395 | 0.610 · 0.479 | 0.619 · 0.479 |
+| Leafroll, pooled | 0.500 · 0.341 | 0.676 · 0.418 | 0.587 · 0.397 | small ResNet, mean pool: 0.597 · 0.448 | CNN + CBAM, attention pool: 0.591 · 0.395 | 0.610 · 0.479 | 0.619 · 0.479 |
 | Red blotch, Baco | 0.500 · 0.544 |  | 0.548 · 0.547 | CNN, attention pool: 0.485 · 0.545 | small ResNet + CBAM, mean pool: 0.518 · 0.594 | 0.517 · 0.543 | 0.498 · 0.529 |
 | Red blotch, Chardonnay | 0.500 · 0.352 |  | 0.597 · 0.467 | CNN, mean pool: 0.589 · 0.496 | CNN + CBAM, attention pool: 0.597 · 0.494 | 0.554 · 0.484 | 0.563 · 0.508 |
 | Red blotch, Vidal | 0.500 · 0.692 |  | 0.538 · 0.745 | small ResNet, mean pool: 0.515 · 0.718 | CNN + ECA, mean pool: 0.505 · 0.747 | 0.512 · 0.713 | 0.502 · 0.716 |
@@ -132,7 +159,7 @@ Each method (network, pooling, bands, leaves trained on) keeps one learning rate
 | 11 | [small ResNet + ECA, attention pool](../disease_classification/within_variety_disease_cnn/results/vidal_rgb_small_resnet_eca/final_report.md) | RGB | AdamW lr 0.001, weight decay 0.01, dropout 0.5 | 5 seeds × 5 folds | 1.2532 | 0.419 [0.382, 0.464] | 0.097 [0.087, 0.143] | 0.416 [0.371, 0.462] |
 | 12 | [CNN, attention pool](../disease_classification/within_variety_disease_cnn/results/vidal_rgb/final_report.md) | RGB | AdamW lr 0.001, weight decay 0.01, dropout 0.5 | 5 seeds × 5 folds | 1.2558 | 0.480 [0.420, 0.541] | 0.085 [0.082, 0.099] | 0.411 [0.368, 0.458] |
 
-### Leafroll, pooled, Baco + Chardonnay + Vidal (leafroll never uses Cab Franc)
+### Leafroll, pooled
 
 | # | method | bands | setting | seeds | mean val. loss | bal. acc. [95% CI] | AUPRC [95% CI] | AUC [95% CI] |
 |---|---|---|---|---|---|---|---|---|
@@ -354,8 +381,8 @@ Only the methods trained at every grid setting (CNN and small ResNet, mean pooli
 | Leafroll, Chardonnay | small ResNet, mean pool | F1 0.003 / 0.01 / 0.25; F2 0.003 / 0.01 / 0.5; F3 0.0003 / 0.0001 / 0.25; F4 0.0003 / 0.01 / 0.5; F5 0.003 / 0.01 / 0.5 | 0.534 [0.506, 0.561] | 0.563 [0.523, 0.622] | 0.546 [0.518, 0.576] |
 | Leafroll, Vidal | CNN, mean pool | F1 0.001 / 0.0001 / 0.25; F2 0.003 / 0.01 / 0.5; F3 0.0003 / 0.0001 / 0.5; F4 0.003 / 0.01 / 0.25; F5 0.003 / 0.01 / 0.5 | 0.422 [0.356, 0.497] | 0.090 [0.082, 0.117] | 0.424 [0.353, 0.497] |
 | Leafroll, Vidal | small ResNet, mean pool | F1 0.001 / 0.01 / 0.25; F2 0.001 / 0.0001 / 0.5; F3 0.0003 / 0.0001 / 0.25; F4 0.0003 / 0.1 / 0.5; F5 0.003 / 0.0001 / 0.25 | 0.496 [0.423, 0.569] | 0.102 [0.088, 0.137] | 0.469 [0.387, 0.554] |
-| Leafroll, pooled, Baco + Chardonnay + Vidal (leafroll never uses Cab Franc) | CNN, mean pool | F1 0.003 / 0.01 / 0.5; F2 0.003 / 0.01 / 0.25; F3 0.0003 / 0.1 / 0.25; F4 0.0003 / 0.1 / 0.25; F5 0.001 / 0.0001 / 0.25 | 0.610 [0.590, 0.630] | 0.479 [0.448, 0.516] | 0.644 [0.625, 0.663] |
-| Leafroll, pooled, Baco + Chardonnay + Vidal (leafroll never uses Cab Franc) | small ResNet, mean pool | F1 0.001 / 0.1 / 0.5; F2 0.0003 / 0.0001 / 0.25; F3 0.001 / 0.1 / 0.25; F4 0.001 / 0.1 / 0.5; F5 0.0003 / 0.01 / 0.25 | 0.619 [0.599, 0.640] | 0.479 [0.449, 0.519] | 0.654 [0.635, 0.674] |
+| Leafroll, pooled | CNN, mean pool | F1 0.003 / 0.01 / 0.5; F2 0.003 / 0.01 / 0.25; F3 0.0003 / 0.1 / 0.25; F4 0.0003 / 0.1 / 0.25; F5 0.001 / 0.0001 / 0.25 | 0.610 [0.590, 0.630] | 0.479 [0.448, 0.516] | 0.644 [0.625, 0.663] |
+| Leafroll, pooled | small ResNet, mean pool | F1 0.001 / 0.1 / 0.5; F2 0.0003 / 0.0001 / 0.25; F3 0.001 / 0.1 / 0.25; F4 0.001 / 0.1 / 0.5; F5 0.0003 / 0.01 / 0.25 | 0.619 [0.599, 0.640] | 0.479 [0.449, 0.519] | 0.654 [0.635, 0.674] |
 | Red blotch, Baco | CNN, mean pool | F1 0.003 / 0.01 / 0.25; F2 0.003 / 0.1 / 0.5; F3 0.001 / 0.1 / 0.5; F4 0.001 / 0.01 / 0.5; F5 0.0003 / 0.01 / 0.5 | 0.517 [0.465, 0.572] | 0.543 [0.502, 0.602] | 0.505 [0.443, 0.568] |
 | Red blotch, Baco | small ResNet, mean pool | F1 0.003 / 0.01 / 0.5; F2 0.003 / 0.1 / 0.5; F3 0.0003 / 0.0001 / 0.5; F4 0.0003 / 0.1 / 0.5; F5 0.001 / 0.0001 / 0.5 | 0.498 [0.451, 0.545] | 0.529 [0.495, 0.584] | 0.491 [0.442, 0.541] |
 | Red blotch, Chardonnay | CNN, mean pool | F1 0.0003 / 0.0001 / 0.25; F2 0.001 / 0.1 / 0.25; F3 0.003 / 0.1 / 0.5; F4 0.001 / 0.1 / 0.25; F5 0.003 / 0.0001 / 0.25 | 0.554 [0.499, 0.612] | 0.484 [0.413, 0.564] | 0.545 [0.481, 0.605] |
@@ -571,7 +598,7 @@ Every finished disease CNN at every setting, per task: 204 bands first, then RGB
 | [small ResNet, attention pool](../disease_classification/within_variety_disease_cnn/results/vidal_rgb_small_resnet/final_report.md) | RGB | AdamW lr 0.001, weight decay 0.01, dropout 0.5 | 5 seeds × 5 folds | 1.1821 | 0.408 [0.346, 0.466] | 0.084 [0.080, 0.101] | 0.385 [0.342, 0.425] |
 | [small ResNet, mean pool](../disease_classification/within_variety_disease_cnn/results/vidal_rgb_small_resnet/final_report.md) | RGB | AdamW lr 0.001, weight decay 0.01, dropout 0.5 | 5 seeds × 5 folds | 1.2023 | 0.450 [0.438, 0.463] | 0.086 [0.084, 0.100] | 0.405 [0.367, 0.442] |
 
-### Leafroll, pooled, Baco + Chardonnay + Vidal (leafroll never uses Cab Franc)
+### Leafroll, pooled
 
 | method | bands | setting | seeds | mean val. loss | bal. acc. [95% CI] | AUPRC [95% CI] | AUC [95% CI] |
 |---|---|---|---|---|---|---|---|

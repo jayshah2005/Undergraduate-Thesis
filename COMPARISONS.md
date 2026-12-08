@@ -1,6 +1,6 @@
 # Planned comparisons
 
-Built by `make_results.py` from the saved predictions; the plan, fixed before the runs, is [ANALYSIS_PLAN.md](ANALYSIS_PLAN.md). The best score per task, from every model including the tuning grid, is on [RESULTS.md](RESULTS.md).
+Built by `make_results.py` from the saved predictions; the plan, fixed before the runs, is [ANALYSIS_PLAN.md](ANALYSIS_PLAN.md). Every method's score per task: [RESULTS.md](RESULTS.md) (one fixed setting) and [RESULTS_TUNED.md](RESULTS_TUNED.md) (tuned per fold).
 
 **How to read it.** Each score is the seed ensemble (the mean probability of 5 seeds; logistic regression and the variety-only rule are one fit) on the held-out rows, with a 95% interval from 2000 resamples of leaves within each row × class (× variety when pooled). Balanced accuracy: chance 0.5 for a disease, 0.25 for variety. AUC: chance 0.5. AUPRC (average precision, added 2026-12-01): chance is the share of positive leaves, given under each table; it is shown with its interval but never marked. Each comparison A − B is paired (the same resamples for both models). It gets ✓ (A better) or ✗ (A worse) only when its 95% interval excludes 0 **and** A beats (or loses to) B in at least 4 of the 5 seeds trained separately (seed s against seed s; a CNN seed against the one logistic-regression fit). Two single fits (logistic regression 204 bands − RGB) have only the interval and the sign. Unmarked rows are ties within the noise.
 
@@ -167,54 +167,54 @@ Disease:
 | Leafroll, Vidal | 2a | small ResNet + CBAM, attention pool − small ResNet, attention pool | RGB | +0.106 [+0.005, +0.211]  | +0.091 [+0.009, +0.186] ✓ |
 | Leafroll, Vidal | 3 | small ResNet, mean pool − CNN, mean pool | RGB | +0.065 [+0.050, +0.083] ✓ | +0.013 [-0.026, +0.053]  |
 | Leafroll, Vidal | 4 | small ResNet, attention pool − small ResNet, attention pool | 204 bands − RGB | +0.074 [+0.005, +0.150] ✓ | +0.075 [+0.006, +0.143] ✓ |
-| Leafroll, pooled, Baco + Chardonnay + Vidal (leafroll never uses Cab Franc) | 1 | CNN + CBAM, attention pool − logistic regression | 204 bands | +0.039 [+0.008, +0.070] ✓ | +0.048 [+0.024, +0.070] ✓ |
-| Leafroll, pooled, Baco + Chardonnay + Vidal (leafroll never uses Cab Franc) | 1 | small ResNet, attention pool − logistic regression | 204 bands | +0.024 [-0.007, +0.057]  | +0.042 [+0.019, +0.064] ✓ |
-| Leafroll, pooled, Baco + Chardonnay + Vidal (leafroll never uses Cab Franc) | 1 | CNN, mean pool − logistic regression | RGB | +0.034 [+0.004, +0.064] ✓ | -0.003 [-0.023, +0.019]  |
-| Leafroll, pooled, Baco + Chardonnay + Vidal (leafroll never uses Cab Franc) | 1 | CNN, attention pool − logistic regression | RGB | +0.041 [+0.012, +0.071] ✓ | -0.008 [-0.028, +0.014]  |
-| Leafroll, pooled, Baco + Chardonnay + Vidal (leafroll never uses Cab Franc) | 1 | CNN + ECA, mean pool − logistic regression | RGB | +0.034 [+0.006, +0.062] ✓ | +0.002 [-0.016, +0.021]  |
-| Leafroll, pooled, Baco + Chardonnay + Vidal (leafroll never uses Cab Franc) | 1 | CNN + ECA, attention pool − logistic regression | RGB | +0.042 [+0.013, +0.070] ✓ | -0.008 [-0.029, +0.013]  |
-| Leafroll, pooled, Baco + Chardonnay + Vidal (leafroll never uses Cab Franc) | 1 | small ResNet, attention pool − logistic regression | RGB | +0.056 [+0.026, +0.085] ✓ | +0.011 [-0.007, +0.030]  |
-| Leafroll, pooled, Baco + Chardonnay + Vidal (leafroll never uses Cab Franc) | 1 | small ResNet + ECA, mean pool − logistic regression | RGB | +0.035 [+0.004, +0.066] ✓ | -0.010 [-0.032, +0.013]  |
-| Leafroll, pooled, Baco + Chardonnay + Vidal (leafroll never uses Cab Franc) | 1b | logistic regression − variety-only rule | 204 bands | -0.089 [-0.120, -0.061] ✗ | -0.033 [-0.058, -0.008] ✗ |
-| Leafroll, pooled, Baco + Chardonnay + Vidal (leafroll never uses Cab Franc) | 1b | CNN, mean pool − variety-only rule | 204 bands | -0.079 [-0.098, -0.060] ✗ | -0.016 [-0.035, +0.002]  |
-| Leafroll, pooled, Baco + Chardonnay + Vidal (leafroll never uses Cab Franc) | 1b | CNN, attention pool − variety-only rule | 204 bands | -0.081 [-0.100, -0.060] ✗ | -0.028 [-0.049, -0.008] ✗ |
-| Leafroll, pooled, Baco + Chardonnay + Vidal (leafroll never uses Cab Franc) | 1b | CNN + ECA, mean pool − variety-only rule | 204 bands | -0.071 [-0.090, -0.050] ✗ | -0.016 [-0.036, +0.004]  |
-| Leafroll, pooled, Baco + Chardonnay + Vidal (leafroll never uses Cab Franc) | 1b | CNN + ECA, attention pool − variety-only rule | 204 bands | -0.069 [-0.087, -0.051] ✗ | -0.019 [-0.037, -0.001] ✗ |
-| Leafroll, pooled, Baco + Chardonnay + Vidal (leafroll never uses Cab Franc) | 1b | CNN + CBAM, mean pool − variety-only rule | 204 bands | -0.065 [-0.085, -0.045] ✗ | -0.001 [-0.022, +0.019]  |
-| Leafroll, pooled, Baco + Chardonnay + Vidal (leafroll never uses Cab Franc) | 1b | CNN + CBAM, attention pool − variety-only rule | 204 bands | -0.051 [-0.072, -0.029] ✗ | +0.014 [-0.004, +0.032]  |
-| Leafroll, pooled, Baco + Chardonnay + Vidal (leafroll never uses Cab Franc) | 1b | small ResNet, mean pool − variety-only rule | 204 bands | -0.092 [-0.114, -0.072] ✗ | -0.020 [-0.040, +0.000]  |
-| Leafroll, pooled, Baco + Chardonnay + Vidal (leafroll never uses Cab Franc) | 1b | small ResNet, attention pool − variety-only rule | 204 bands | -0.065 [-0.087, -0.041] ✗ | +0.009 [-0.012, +0.030]  |
-| Leafroll, pooled, Baco + Chardonnay + Vidal (leafroll never uses Cab Franc) | 1b | small ResNet + ECA, mean pool − variety-only rule | 204 bands | -0.072 [-0.092, -0.053] ✗ | +0.003 [-0.016, +0.022]  |
-| Leafroll, pooled, Baco + Chardonnay + Vidal (leafroll never uses Cab Franc) | 1b | small ResNet + ECA, attention pool − variety-only rule | 204 bands | -0.103 [-0.122, -0.084] ✗ | -0.030 [-0.049, -0.011] ✗ |
-| Leafroll, pooled, Baco + Chardonnay + Vidal (leafroll never uses Cab Franc) | 1b | small ResNet + CBAM, mean pool − variety-only rule | 204 bands | -0.064 [-0.082, -0.047] ✗ | -0.015 [-0.031, +0.002]  |
-| Leafroll, pooled, Baco + Chardonnay + Vidal (leafroll never uses Cab Franc) | 1b | small ResNet + CBAM, attention pool − variety-only rule | 204 bands | -0.092 [-0.110, -0.074] ✗ | -0.026 [-0.044, -0.007] ✗ |
-| Leafroll, pooled, Baco + Chardonnay + Vidal (leafroll never uses Cab Franc) | 1b | logistic regression − variety-only rule | RGB | -0.103 [-0.130, -0.077] ✗ | -0.030 [-0.057, -0.005] ✗ |
-| Leafroll, pooled, Baco + Chardonnay + Vidal (leafroll never uses Cab Franc) | 1b | CNN, mean pool − variety-only rule | RGB | -0.069 [-0.095, -0.045] ✗ | -0.033 [-0.058, -0.009] ✗ |
-| Leafroll, pooled, Baco + Chardonnay + Vidal (leafroll never uses Cab Franc) | 1b | CNN, attention pool − variety-only rule | RGB | -0.061 [-0.086, -0.039] ✗ | -0.038 [-0.063, -0.013] ✗ |
-| Leafroll, pooled, Baco + Chardonnay + Vidal (leafroll never uses Cab Franc) | 1b | CNN + ECA, mean pool − variety-only rule | RGB | -0.069 [-0.095, -0.044] ✗ | -0.028 [-0.052, -0.006] ✗ |
-| Leafroll, pooled, Baco + Chardonnay + Vidal (leafroll never uses Cab Franc) | 1b | CNN + ECA, attention pool − variety-only rule | RGB | -0.061 [-0.085, -0.039] ✗ | -0.038 [-0.063, -0.015] ✗ |
-| Leafroll, pooled, Baco + Chardonnay + Vidal (leafroll never uses Cab Franc) | 1b | CNN + CBAM, mean pool − variety-only rule | RGB | -0.076 [-0.102, -0.052] ✗ | -0.037 [-0.060, -0.016] ✗ |
-| Leafroll, pooled, Baco + Chardonnay + Vidal (leafroll never uses Cab Franc) | 1b | CNN + CBAM, attention pool − variety-only rule | RGB | -0.085 [-0.112, -0.060] ✗ | -0.047 [-0.071, -0.024] ✗ |
-| Leafroll, pooled, Baco + Chardonnay + Vidal (leafroll never uses Cab Franc) | 1b | small ResNet, mean pool − variety-only rule | RGB | -0.080 [-0.105, -0.055] ✗ | -0.032 [-0.056, -0.009] ✗ |
-| Leafroll, pooled, Baco + Chardonnay + Vidal (leafroll never uses Cab Franc) | 1b | small ResNet, attention pool − variety-only rule | RGB | -0.047 [-0.070, -0.024] ✗ | -0.019 [-0.043, +0.004]  |
-| Leafroll, pooled, Baco + Chardonnay + Vidal (leafroll never uses Cab Franc) | 1b | small ResNet + ECA, mean pool − variety-only rule | RGB | -0.068 [-0.091, -0.045] ✗ | -0.040 [-0.064, -0.017] ✗ |
-| Leafroll, pooled, Baco + Chardonnay + Vidal (leafroll never uses Cab Franc) | 1b | small ResNet + ECA, attention pool − variety-only rule | RGB | -0.071 [-0.095, -0.048] ✗ | -0.042 [-0.068, -0.016] ✗ |
-| Leafroll, pooled, Baco + Chardonnay + Vidal (leafroll never uses Cab Franc) | 2a | CNN + CBAM, attention pool − CNN, attention pool | 204 bands | +0.030 [+0.007, +0.053] ✓ | +0.043 [+0.026, +0.060] ✓ |
-| Leafroll, pooled, Baco + Chardonnay + Vidal (leafroll never uses Cab Franc) | 2a | small ResNet + ECA, attention pool − small ResNet, attention pool | 204 bands | -0.038 [-0.059, -0.018] ✗ | -0.039 [-0.051, -0.026] ✗ |
-| Leafroll, pooled, Baco + Chardonnay + Vidal (leafroll never uses Cab Franc) | 2a | small ResNet + CBAM, attention pool − small ResNet, attention pool | 204 bands | -0.027 [-0.051, -0.005] ✗ | -0.035 [-0.049, -0.020] ✗ |
-| Leafroll, pooled, Baco + Chardonnay + Vidal (leafroll never uses Cab Franc) | 2a | small ResNet + ECA, attention pool − small ResNet, attention pool | RGB | -0.024 [-0.040, -0.009] ✗ | -0.023 [-0.033, -0.013] ✗ |
-| Leafroll, pooled, Baco + Chardonnay + Vidal (leafroll never uses Cab Franc) | 2b | small ResNet, attention pool − small ResNet, mean pool | 204 bands | +0.027 [+0.002, +0.054]  | +0.029 [+0.010, +0.049] ✓ |
-| Leafroll, pooled, Baco + Chardonnay + Vidal (leafroll never uses Cab Franc) | 2b | small ResNet + ECA, attention pool − small ResNet + ECA, mean pool | 204 bands | -0.031 [-0.053, -0.011]  | -0.032 [-0.051, -0.014] ✗ |
-| Leafroll, pooled, Baco + Chardonnay + Vidal (leafroll never uses Cab Franc) | 2b | small ResNet + CBAM, attention pool − small ResNet + CBAM, mean pool | 204 bands | -0.028 [-0.049, -0.007] ✗ | -0.011 [-0.025, +0.003]  |
-| Leafroll, pooled, Baco + Chardonnay + Vidal (leafroll never uses Cab Franc) | 2b | CNN + ECA, attention pool − CNN + ECA, mean pool | RGB | +0.007 [-0.005, +0.021]  | -0.010 [-0.017, -0.004] ✗ |
-| Leafroll, pooled, Baco + Chardonnay + Vidal (leafroll never uses Cab Franc) | 2b | small ResNet, attention pool − small ResNet, mean pool | RGB | +0.033 [+0.013, +0.053] ✓ | +0.014 [+0.003, +0.024] ✓ |
-| Leafroll, pooled, Baco + Chardonnay + Vidal (leafroll never uses Cab Franc) | 3 | small ResNet, attention pool − CNN, attention pool | 204 bands | +0.016 [-0.005, +0.038]  | +0.037 [+0.020, +0.054] ✓ |
-| Leafroll, pooled, Baco + Chardonnay + Vidal (leafroll never uses Cab Franc) | 3 | small ResNet + ECA, mean pool − CNN + ECA, mean pool | 204 bands | -0.001 [-0.022, +0.019]  | +0.019 [+0.004, +0.033] ✓ |
-| Leafroll, pooled, Baco + Chardonnay + Vidal (leafroll never uses Cab Franc) | 3 | small ResNet + CBAM, attention pool − CNN + CBAM, attention pool | 204 bands | -0.041 [-0.066, -0.018] ✗ | -0.040 [-0.056, -0.025] ✗ |
-| Leafroll, pooled, Baco + Chardonnay + Vidal (leafroll never uses Cab Franc) | 3 | small ResNet, attention pool − CNN, attention pool | RGB | +0.015 [-0.001, +0.031]  | +0.019 [+0.008, +0.030] ✓ |
-| Leafroll, pooled, Baco + Chardonnay + Vidal (leafroll never uses Cab Franc) | 4 | CNN + CBAM, attention pool − CNN + CBAM, attention pool | 204 bands − RGB | +0.035 [+0.004, +0.067] ✓ | +0.062 [+0.036, +0.089] ✓ |
-| Leafroll, pooled, Baco + Chardonnay + Vidal (leafroll never uses Cab Franc) | 4 | small ResNet, attention pool − small ResNet, attention pool | 204 bands − RGB | -0.018 [-0.047, +0.013]  | +0.028 [+0.002, +0.054] ✓ |
-| Leafroll, pooled, Baco + Chardonnay + Vidal (leafroll never uses Cab Franc) | 4 | small ResNet + ECA, mean pool − small ResNet + ECA, mean pool | 204 bands − RGB | -0.004 [-0.032, +0.024]  | +0.043 [+0.015, +0.070] ✓ |
+| Leafroll, pooled | 1 | CNN + CBAM, attention pool − logistic regression | 204 bands | +0.039 [+0.008, +0.070] ✓ | +0.048 [+0.024, +0.070] ✓ |
+| Leafroll, pooled | 1 | small ResNet, attention pool − logistic regression | 204 bands | +0.024 [-0.007, +0.057]  | +0.042 [+0.019, +0.064] ✓ |
+| Leafroll, pooled | 1 | CNN, mean pool − logistic regression | RGB | +0.034 [+0.004, +0.064] ✓ | -0.003 [-0.023, +0.019]  |
+| Leafroll, pooled | 1 | CNN, attention pool − logistic regression | RGB | +0.041 [+0.012, +0.071] ✓ | -0.008 [-0.028, +0.014]  |
+| Leafroll, pooled | 1 | CNN + ECA, mean pool − logistic regression | RGB | +0.034 [+0.006, +0.062] ✓ | +0.002 [-0.016, +0.021]  |
+| Leafroll, pooled | 1 | CNN + ECA, attention pool − logistic regression | RGB | +0.042 [+0.013, +0.070] ✓ | -0.008 [-0.029, +0.013]  |
+| Leafroll, pooled | 1 | small ResNet, attention pool − logistic regression | RGB | +0.056 [+0.026, +0.085] ✓ | +0.011 [-0.007, +0.030]  |
+| Leafroll, pooled | 1 | small ResNet + ECA, mean pool − logistic regression | RGB | +0.035 [+0.004, +0.066] ✓ | -0.010 [-0.032, +0.013]  |
+| Leafroll, pooled | 1b | logistic regression − variety-only rule | 204 bands | -0.089 [-0.120, -0.061] ✗ | -0.033 [-0.058, -0.008] ✗ |
+| Leafroll, pooled | 1b | CNN, mean pool − variety-only rule | 204 bands | -0.079 [-0.098, -0.060] ✗ | -0.016 [-0.035, +0.002]  |
+| Leafroll, pooled | 1b | CNN, attention pool − variety-only rule | 204 bands | -0.081 [-0.100, -0.060] ✗ | -0.028 [-0.049, -0.008] ✗ |
+| Leafroll, pooled | 1b | CNN + ECA, mean pool − variety-only rule | 204 bands | -0.071 [-0.090, -0.050] ✗ | -0.016 [-0.036, +0.004]  |
+| Leafroll, pooled | 1b | CNN + ECA, attention pool − variety-only rule | 204 bands | -0.069 [-0.087, -0.051] ✗ | -0.019 [-0.037, -0.001] ✗ |
+| Leafroll, pooled | 1b | CNN + CBAM, mean pool − variety-only rule | 204 bands | -0.065 [-0.085, -0.045] ✗ | -0.001 [-0.022, +0.019]  |
+| Leafroll, pooled | 1b | CNN + CBAM, attention pool − variety-only rule | 204 bands | -0.051 [-0.072, -0.029] ✗ | +0.014 [-0.004, +0.032]  |
+| Leafroll, pooled | 1b | small ResNet, mean pool − variety-only rule | 204 bands | -0.092 [-0.114, -0.072] ✗ | -0.020 [-0.040, +0.000]  |
+| Leafroll, pooled | 1b | small ResNet, attention pool − variety-only rule | 204 bands | -0.065 [-0.087, -0.041] ✗ | +0.009 [-0.012, +0.030]  |
+| Leafroll, pooled | 1b | small ResNet + ECA, mean pool − variety-only rule | 204 bands | -0.072 [-0.092, -0.053] ✗ | +0.003 [-0.016, +0.022]  |
+| Leafroll, pooled | 1b | small ResNet + ECA, attention pool − variety-only rule | 204 bands | -0.103 [-0.122, -0.084] ✗ | -0.030 [-0.049, -0.011] ✗ |
+| Leafroll, pooled | 1b | small ResNet + CBAM, mean pool − variety-only rule | 204 bands | -0.064 [-0.082, -0.047] ✗ | -0.015 [-0.031, +0.002]  |
+| Leafroll, pooled | 1b | small ResNet + CBAM, attention pool − variety-only rule | 204 bands | -0.092 [-0.110, -0.074] ✗ | -0.026 [-0.044, -0.007] ✗ |
+| Leafroll, pooled | 1b | logistic regression − variety-only rule | RGB | -0.103 [-0.130, -0.077] ✗ | -0.030 [-0.057, -0.005] ✗ |
+| Leafroll, pooled | 1b | CNN, mean pool − variety-only rule | RGB | -0.069 [-0.095, -0.045] ✗ | -0.033 [-0.058, -0.009] ✗ |
+| Leafroll, pooled | 1b | CNN, attention pool − variety-only rule | RGB | -0.061 [-0.086, -0.039] ✗ | -0.038 [-0.063, -0.013] ✗ |
+| Leafroll, pooled | 1b | CNN + ECA, mean pool − variety-only rule | RGB | -0.069 [-0.095, -0.044] ✗ | -0.028 [-0.052, -0.006] ✗ |
+| Leafroll, pooled | 1b | CNN + ECA, attention pool − variety-only rule | RGB | -0.061 [-0.085, -0.039] ✗ | -0.038 [-0.063, -0.015] ✗ |
+| Leafroll, pooled | 1b | CNN + CBAM, mean pool − variety-only rule | RGB | -0.076 [-0.102, -0.052] ✗ | -0.037 [-0.060, -0.016] ✗ |
+| Leafroll, pooled | 1b | CNN + CBAM, attention pool − variety-only rule | RGB | -0.085 [-0.112, -0.060] ✗ | -0.047 [-0.071, -0.024] ✗ |
+| Leafroll, pooled | 1b | small ResNet, mean pool − variety-only rule | RGB | -0.080 [-0.105, -0.055] ✗ | -0.032 [-0.056, -0.009] ✗ |
+| Leafroll, pooled | 1b | small ResNet, attention pool − variety-only rule | RGB | -0.047 [-0.070, -0.024] ✗ | -0.019 [-0.043, +0.004]  |
+| Leafroll, pooled | 1b | small ResNet + ECA, mean pool − variety-only rule | RGB | -0.068 [-0.091, -0.045] ✗ | -0.040 [-0.064, -0.017] ✗ |
+| Leafroll, pooled | 1b | small ResNet + ECA, attention pool − variety-only rule | RGB | -0.071 [-0.095, -0.048] ✗ | -0.042 [-0.068, -0.016] ✗ |
+| Leafroll, pooled | 2a | CNN + CBAM, attention pool − CNN, attention pool | 204 bands | +0.030 [+0.007, +0.053] ✓ | +0.043 [+0.026, +0.060] ✓ |
+| Leafroll, pooled | 2a | small ResNet + ECA, attention pool − small ResNet, attention pool | 204 bands | -0.038 [-0.059, -0.018] ✗ | -0.039 [-0.051, -0.026] ✗ |
+| Leafroll, pooled | 2a | small ResNet + CBAM, attention pool − small ResNet, attention pool | 204 bands | -0.027 [-0.051, -0.005] ✗ | -0.035 [-0.049, -0.020] ✗ |
+| Leafroll, pooled | 2a | small ResNet + ECA, attention pool − small ResNet, attention pool | RGB | -0.024 [-0.040, -0.009] ✗ | -0.023 [-0.033, -0.013] ✗ |
+| Leafroll, pooled | 2b | small ResNet, attention pool − small ResNet, mean pool | 204 bands | +0.027 [+0.002, +0.054]  | +0.029 [+0.010, +0.049] ✓ |
+| Leafroll, pooled | 2b | small ResNet + ECA, attention pool − small ResNet + ECA, mean pool | 204 bands | -0.031 [-0.053, -0.011]  | -0.032 [-0.051, -0.014] ✗ |
+| Leafroll, pooled | 2b | small ResNet + CBAM, attention pool − small ResNet + CBAM, mean pool | 204 bands | -0.028 [-0.049, -0.007] ✗ | -0.011 [-0.025, +0.003]  |
+| Leafroll, pooled | 2b | CNN + ECA, attention pool − CNN + ECA, mean pool | RGB | +0.007 [-0.005, +0.021]  | -0.010 [-0.017, -0.004] ✗ |
+| Leafroll, pooled | 2b | small ResNet, attention pool − small ResNet, mean pool | RGB | +0.033 [+0.013, +0.053] ✓ | +0.014 [+0.003, +0.024] ✓ |
+| Leafroll, pooled | 3 | small ResNet, attention pool − CNN, attention pool | 204 bands | +0.016 [-0.005, +0.038]  | +0.037 [+0.020, +0.054] ✓ |
+| Leafroll, pooled | 3 | small ResNet + ECA, mean pool − CNN + ECA, mean pool | 204 bands | -0.001 [-0.022, +0.019]  | +0.019 [+0.004, +0.033] ✓ |
+| Leafroll, pooled | 3 | small ResNet + CBAM, attention pool − CNN + CBAM, attention pool | 204 bands | -0.041 [-0.066, -0.018] ✗ | -0.040 [-0.056, -0.025] ✗ |
+| Leafroll, pooled | 3 | small ResNet, attention pool − CNN, attention pool | RGB | +0.015 [-0.001, +0.031]  | +0.019 [+0.008, +0.030] ✓ |
+| Leafroll, pooled | 4 | CNN + CBAM, attention pool − CNN + CBAM, attention pool | 204 bands − RGB | +0.035 [+0.004, +0.067] ✓ | +0.062 [+0.036, +0.089] ✓ |
+| Leafroll, pooled | 4 | small ResNet, attention pool − small ResNet, attention pool | 204 bands − RGB | -0.018 [-0.047, +0.013]  | +0.028 [+0.002, +0.054] ✓ |
+| Leafroll, pooled | 4 | small ResNet + ECA, mean pool − small ResNet + ECA, mean pool | 204 bands − RGB | -0.004 [-0.032, +0.024]  | +0.043 [+0.015, +0.070] ✓ |
 | Red blotch, Baco | 1 | CNN + CBAM, mean pool − logistic regression | 204 bands | -0.077 [-0.141, -0.008] ✗ | -0.055 [-0.118, +0.014]  |
 | Red blotch, Baco | 2a | CNN + ECA, attention pool − CNN, attention pool | RGB | -0.023 [-0.059, +0.012]  | -0.030 [-0.054, -0.007] ✗ |
 | Red blotch, Baco | 2a | CNN + CBAM, attention pool − CNN, attention pool | RGB | -0.039 [-0.090, +0.010]  | -0.054 [-0.092, -0.016] ✗ |
@@ -568,7 +568,7 @@ Balanced accuracy · AUC of every model in every setting; intervals and comparis
 
 204 bands:
 
-| model | Baco | Chardonnay | Vidal | pooled, Baco + Chardonnay + Vidal |
+| model | Baco | Chardonnay | Vidal | pooled |
 |---|---|---|---|---|
 | logistic regression | 0.438 · 0.468 | 0.533 · 0.528 | 0.457 · 0.432 | 0.587 · 0.619 |
 | CNN, mean pool | 0.497 · 0.521 | 0.569 · 0.563 | 0.454 · 0.424 | 0.598 · 0.635 |
@@ -587,7 +587,7 @@ Balanced accuracy · AUC of every model in every setting; intervals and comparis
 
 RGB:
 
-| model | Baco | Chardonnay | Vidal | pooled, Baco + Chardonnay + Vidal |
+| model | Baco | Chardonnay | Vidal | pooled |
 |---|---|---|---|---|
 | logistic regression | 0.427 · 0.410 | 0.491 · 0.470 | 0.422 · 0.411 | 0.573 · 0.622 |
 | CNN, mean pool | 0.464 · 0.459 | 0.551 · 0.578 | 0.384 · 0.392 | 0.607 · 0.619 |
@@ -958,7 +958,7 @@ Comparisons (# column): **1** against logistic regression, same data; **2a** ECA
 
 Marked, of 77 comparisons: balanced accuracy 4 ✓ and 1 ✗; AUC 2 ✓ and 0 ✗. Chance alone would put about 3.9 intervals per score off 0 (fewer once the seeds must agree).
 
-### Leafroll, pooled, Baco + Chardonnay + Vidal (leafroll never uses Cab Franc)
+### Leafroll, pooled
 
 | model | 204 bands: bal. acc. [95% CI] | 204 bands: AUC [95% CI] | 204 bands: AUPRC [95% CI] | RGB: bal. acc. [95% CI] | RGB: AUC [95% CI] | RGB: AUPRC [95% CI] |
 |---|---|---|---|---|---|---|

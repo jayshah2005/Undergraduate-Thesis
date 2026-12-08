@@ -87,7 +87,7 @@ Confusion counts (rows = true variety, columns = predicted):
 | six-head small ResNet, AdamW, UPGrad | Chardonnay | 0 | 1 | 249 | 0 |
 | six-head small ResNet, AdamW, UPGrad | Vidal | 46 | 10 | 1 | 193 |
 
-## Leafroll, pooled, Baco + Chardonnay + Vidal (leafroll never uses Cab Franc) (255 + / 493 −)
+## Leafroll, pooled (255 + / 493 −)
 
 | model | accuracy [95% CI] | sensitivity [95% CI] | specificity [95% CI] | precision [95% CI] | F1 [95% CI] |
 |---|---|---|---|---|---|

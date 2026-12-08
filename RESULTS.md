@@ -14,8 +14,8 @@ BA · AUPRC for the references; for the methods, the median balanced accuracy an
 | [Leafroll, Baco](#leafroll-baco) | 0.500 · 0.431 |  | 0.438 · 0.424 | 0.427 · 0.406 | 24 | 0.543 (0.403–0.594) |
 | [Leafroll, Chardonnay](#leafroll-chardonnay) | 0.500 · 0.488 |  | 0.533 · 0.482 | 0.491 · 0.498 | 24 | 0.560 (0.526–0.580) |
 | [Leafroll, Vidal](#leafroll-vidal) | 0.500 · 0.104 |  | 0.457 · 0.115 | 0.422 · 0.100 | 24 | 0.451 (0.384–0.514) |
-| [Leafroll, pooled, Baco + Chardonnay + Vidal (leafroll never uses Cab Franc)](#leafroll-pooled-baco--chardonnay--vidal-leafroll-never-uses-cab-franc) | 0.500 · 0.341 | 0.676 · 0.418 | 0.587 · 0.397 | 0.573 · 0.427 | 54 | 0.614 (0.574–0.668) |
-| [Leafroll, pooled, all 998 leaves, Cab Franc included (extra; six-head models only)](#leafroll-pooled-all-998-leaves-cab-franc-included-extra-six-head-models-only) | 0.500 · 0.257 | 0.766 · 0.416 | 0.711 · 0.377 | 0.637 · 0.365 | 32 | 0.687 (0.588–0.741) |
+| [Leafroll, pooled](#leafroll-pooled) | 0.500 · 0.341 | 0.676 · 0.418 | 0.587 · 0.397 | 0.573 · 0.427 | 54 | 0.614 (0.574–0.668) |
+| [Leafroll, pooled, all 998 leaves, Cab Franc included (extra; six-head models only)](#leafroll-pooled-all-998-leaves-cab-franc-included-extra-six-head-models-only) | 0.500 · 0.257 | 0.766 · 0.416 | 0.711 · 0.377 | 0.637 · 0.365 | 32 | 0.686 (0.588–0.741) |
 | [Red blotch, Baco](#red-blotch-baco) | 0.500 · 0.544 |  | 0.548 · 0.547 | 0.559 · 0.548 | 24 | 0.515 (0.471–0.550) |
 | [Red blotch, Chardonnay](#red-blotch-chardonnay) | 0.500 · 0.352 |  | 0.597 · 0.467 | 0.634 · 0.484 | 24 | 0.593 (0.512–0.628) |
 | [Red blotch, Vidal](#red-blotch-vidal) | 0.500 · 0.692 |  | 0.538 · 0.745 | 0.528 · 0.793 | 24 | 0.510 (0.480–0.573) |
@@ -167,7 +167,7 @@ BA · AUPRC for the references; for the methods, the median balanced accuracy an
 | [small ResNet, attention pool](disease_classification/within_variety_disease_cnn/results/vidal_rgb_small_resnet/final_report.md) | RGB | AdamW lr 0.001, weight decay 0.01, dropout 0.5 | 5 seeds × 5 folds | 1.1821 | 0.408 [0.346, 0.466] | 0.084 [0.080, 0.101] | 0.385 [0.342, 0.425] |
 | [small ResNet, mean pool](disease_classification/within_variety_disease_cnn/results/vidal_rgb_small_resnet/final_report.md) | RGB | AdamW lr 0.001, weight decay 0.01, dropout 0.5 | 5 seeds × 5 folds | 1.2023 | 0.450 [0.438, 0.463] | 0.086 [0.084, 0.100] | 0.405 [0.367, 0.442] |
 
-## Leafroll, pooled, Baco + Chardonnay + Vidal (leafroll never uses Cab Franc)
+## Leafroll, pooled
 
 | method | bands | chosen setting | seeds | mean val. loss | bal. acc. [95% CI] | AUPRC [95% CI] | AUC [95% CI] |
 |---|---|---|---|---|---|---|---|
@@ -226,7 +226,7 @@ BA · AUPRC for the references; for the methods, the median balanced accuracy an
 | [six-head small ResNet, SGD, MGDA-GN](moo_single_task_learning/results/small_resnet_sgd_lr0.01_wd5e-05/final_report.md) | 204 bands | SGD lr 0.01, weight decay 5e-05, dropout 0.5, momentum 0.9 | seed 0 on all 5 folds | 0.7820 | 0.618 [0.599, 0.635] | 0.503 [0.482, 0.529] | 0.682 [0.667, 0.695] |
 | [six-head small ResNet, SGD, MGDA-LGN](moo_single_task_learning/results/small_resnet_sgd_lr0.03_wd0.005/final_report.md) | 204 bands | SGD lr 0.03, weight decay 0.005, dropout 0.5, momentum 0.9 | seed 0 on folds 1, 2, 3, 4; seeds 0–4 on fold 5 | 0.7957 | 0.651 [0.637, 0.665] | 0.504 [0.478, 0.530] | 0.666 [0.650, 0.682] |
 | [six-head small ResNet, SGD, MGDA-LN](moo_single_task_learning/results/small_resnet_sgd_lr0.001_wd0.005/final_report.md) | 204 bands | SGD lr 0.001, weight decay 0.005, dropout 0.5, momentum 0.9 | seed 0 on folds 1, 2, 5; seeds 0–4 on folds 3, 4 | 0.7812 | 0.617 [0.601, 0.632] | 0.501 [0.479, 0.529] | 0.674 [0.661, 0.687] |
-| [six-head small ResNet, SGD, OSNMF-PGA](moo_single_task_learning/results/small_resnet_sgd_dropout0.25_lr0.01_wd0.005/final_report.md) | 204 bands | SGD lr 0.01, weight decay 0.005, dropout 0.25, momentum 0.9 | seed 0 on folds 1, 2; seeds 0, 1, 2 on folds 3, 4, 5 | 0.7919 | 0.631 [0.613, 0.649] | 0.522 [0.501, 0.549] | 0.697 [0.684, 0.709] |
+| [six-head small ResNet, SGD, OSNMF-PGA](moo_single_task_learning/results/small_resnet_sgd_dropout0.25_lr0.01_wd0.005/final_report.md) | 204 bands | SGD lr 0.01, weight decay 0.005, dropout 0.25, momentum 0.9 | seed 0 on folds 1, 2; seeds 0, 1, 2, 3 on folds 4, 5; seeds 0–4 on fold 3 | 0.7919 | 0.618 [0.600, 0.634] | 0.519 [0.499, 0.546] | 0.692 [0.681, 0.704] |
 | [six-head small ResNet, SGD, SVD-PGA](moo_single_task_learning/results/small_resnet_sgd_lr0.01/final_report.md) | 204 bands | SGD lr 0.01, weight decay 0.0005, dropout 0.5, momentum 0.9 | seed 0 on folds 1, 3, 4, 5; seeds 0–4 on fold 2 | 0.7807 | 0.613 [0.594, 0.632] | 0.490 [0.469, 0.517] | 0.670 [0.655, 0.685] |
 | [six-head small ResNet, SGD, UPGrad](moo_single_task_learning/results/small_resnet_sgd_dropout0.25_lr0.1_wd5e-05/final_report.md) | 204 bands | SGD lr 0.1, weight decay 5e-05, dropout 0.25, momentum 0.9 | seed 0 on all 5 folds | 0.7728 | 0.607 [0.592, 0.621] | 0.493 [0.469, 0.526] | 0.679 [0.667, 0.691] |
 
@@ -267,7 +267,7 @@ BA · AUPRC for the references; for the methods, the median balanced accuracy an
 | [six-head small ResNet, SGD, MGDA-GN](moo_single_task_learning/results/small_resnet_sgd_lr0.01_wd5e-05/final_report.md) | 204 bands | SGD lr 0.01, weight decay 5e-05, dropout 0.5, momentum 0.9 | seed 0 on all 5 folds | 0.7820 | 0.694 [0.676, 0.711] | 0.494 [0.473, 0.520] | 0.765 [0.753, 0.776] |
 | [six-head small ResNet, SGD, MGDA-LGN](moo_single_task_learning/results/small_resnet_sgd_lr0.03_wd0.005/final_report.md) | 204 bands | SGD lr 0.03, weight decay 0.005, dropout 0.5, momentum 0.9 | seed 0 on folds 1, 2, 3, 4; seeds 0–4 on fold 5 | 0.7957 | 0.658 [0.643, 0.671] | 0.338 [0.325, 0.355] | 0.654 [0.637, 0.668] |
 | [six-head small ResNet, SGD, MGDA-LN](moo_single_task_learning/results/small_resnet_sgd_lr0.001_wd0.005/final_report.md) | 204 bands | SGD lr 0.001, weight decay 0.005, dropout 0.5, momentum 0.9 | seed 0 on folds 1, 2, 5; seeds 0–4 on folds 3, 4 | 0.7812 | 0.676 [0.660, 0.692] | 0.466 [0.441, 0.496] | 0.739 [0.726, 0.751] |
-| [six-head small ResNet, SGD, OSNMF-PGA](moo_single_task_learning/results/small_resnet_sgd_dropout0.25_lr0.01_wd0.005/final_report.md) | 204 bands | SGD lr 0.01, weight decay 0.005, dropout 0.25, momentum 0.9 | seed 0 on folds 1, 2; seeds 0, 1, 2 on folds 3, 4, 5 | 0.7919 | 0.707 [0.691, 0.724] | 0.507 [0.486, 0.533] | 0.760 [0.749, 0.770] |
+| [six-head small ResNet, SGD, OSNMF-PGA](moo_single_task_learning/results/small_resnet_sgd_dropout0.25_lr0.01_wd0.005/final_report.md) | 204 bands | SGD lr 0.01, weight decay 0.005, dropout 0.25, momentum 0.9 | seed 0 on folds 1, 2; seeds 0, 1, 2, 3 on folds 4, 5; seeds 0–4 on fold 3 | 0.7919 | 0.684 [0.668, 0.700] | 0.501 [0.481, 0.528] | 0.754 [0.745, 0.764] |
 | [six-head small ResNet, SGD, SVD-PGA](moo_single_task_learning/results/small_resnet_sgd_lr0.01/final_report.md) | 204 bands | SGD lr 0.01, weight decay 0.0005, dropout 0.5, momentum 0.9 | seed 0 on folds 1, 3, 4, 5; seeds 0–4 on fold 2 | 0.7807 | 0.699 [0.680, 0.716] | 0.478 [0.457, 0.504] | 0.756 [0.744, 0.768] |
 | [six-head small ResNet, SGD, UPGrad](moo_single_task_learning/results/small_resnet_sgd_dropout0.25_lr0.1_wd5e-05/final_report.md) | 204 bands | SGD lr 0.1, weight decay 5e-05, dropout 0.25, momentum 0.9 | seed 0 on all 5 folds | 0.7728 | 0.588 [0.573, 0.603] | 0.317 [0.303, 0.337] | 0.637 [0.621, 0.654] |
 
