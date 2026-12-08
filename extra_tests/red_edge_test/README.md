@@ -5,7 +5,7 @@
 written on 2026-12-07, before any code in this folder was run. Results: [final_report.md](final_report.md)
 (the scores and the decision) and [metrics.md](metrics.md) (every other metric).
 
-Run from the repo root: `.venv/bin/python red_edge_test/red_edge_test.py` (a few minutes; the intervals use the GPU).
+Run from the repo root: `.venv/bin/python extra_tests/red_edge_test/red_edge_test.py` (a few minutes; the intervals use the GPU).
 
 ## Question
 

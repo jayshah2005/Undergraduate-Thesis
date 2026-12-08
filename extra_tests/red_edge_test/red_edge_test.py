@@ -9,7 +9,7 @@ import numpy as np
 import torch
 
 HERE = Path(__file__).resolve().parent
-ROOT = HERE.parent
+ROOT = HERE.parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 import make_results as MR  # noqa: E402  the same panels and resamples as RESULTS.md
@@ -285,7 +285,7 @@ def main() -> None:
     log.info("check: 204-band LR on Chardonnay red blotch BA %.3f AUPRC %.3f (RESULTS.md: 0.597, 0.467)", base.ba, base.ap)
     (HERE / "final_report.md").write_text(final_report(results, np.asarray(w), device))
     (HERE / "metrics.md").write_text(metrics_report(results))
-    log.info("[saved] red_edge_test/final_report.md and metrics.md")
+    log.info("[saved] extra_tests/red_edge_test/final_report.md and metrics.md")
 
 
 if __name__ == "__main__":

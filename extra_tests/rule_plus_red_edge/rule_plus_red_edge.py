@@ -9,8 +9,8 @@ import numpy as np
 import torch
 
 HERE = Path(__file__).resolve().parent
-ROOT = HERE.parent
-for p in (ROOT, ROOT / "red_edge_test"):
+ROOT = HERE.parents[1]
+for p in (ROOT, HERE.parent / "red_edge_test"):
     if str(p) not in sys.path:
         sys.path.insert(0, str(p))
 import make_results as MR  # noqa: E402  the same panels and resamples as RESULTS.md
@@ -179,7 +179,7 @@ def main() -> None:
     log.info("check: rule on all 998 BA %.3f AUPRC %.3f (RESULTS.md: 0.706, 0.853)", r.ba, r.ap)
     (HERE / "final_report.md").write_text(final_report(results))
     (HERE / "metrics.md").write_text(metrics_report(results))
-    log.info("[saved] rule_plus_red_edge/final_report.md and metrics.md")
+    log.info("[saved] extra_tests/rule_plus_red_edge/final_report.md and metrics.md")
 
 
 if __name__ == "__main__":

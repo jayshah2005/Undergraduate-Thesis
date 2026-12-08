@@ -58,6 +58,7 @@ Analyses are grouped by what they ask:
 | [`spectral_analysis/`](spectral_analysis/) | what the spectra look like: PCA by variety and by disease class, plus the poster's normalisation figure |
 | [`disease_classification/`](disease_classification/) | detect a disease (leafroll, red blotch) within one variety and pooled over varieties: logistic regression and whole-leaf CNNs |
 | [`moo_single_task_learning/`](moo_single_task_learning/) | one network with six outputs (4 varieties, red blotch, leafroll), with 8 ways to combine the six gradients |
+| [`extra_tests/`](extra_tests/) | exploratory tests added outside the analysis plan (red-edge features, Sawyer et al.'s bands, the variety rule plus red edge), kept apart from the results pages |
 | [`labelling/`](labelling/) | how `vine_hsi.h5` and its virus labels were built, and `review_labels.py` to check the labels by hand (lab sheets and raw data stay out of git) |
 
 Shared code, in [`helpers/`](helpers/):

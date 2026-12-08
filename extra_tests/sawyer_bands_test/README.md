@@ -5,7 +5,7 @@
 same pipeline. The plan below was written on 2026-12-07 before any code in this folder was run (not committed
 first, at the user's choice). Results: [final_report.md](final_report.md) and [metrics.md](metrics.md).
 
-Run from the repo root: `.venv/bin/python sawyer_bands_test/sawyer_bands_test.py` (a few minutes).
+Run from the repo root: `.venv/bin/python extra_tests/sawyer_bands_test/sawyer_bands_test.py` (a few minutes).
 
 ## Question
 
