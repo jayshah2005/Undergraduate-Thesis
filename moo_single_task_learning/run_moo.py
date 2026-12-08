@@ -198,6 +198,46 @@ def make_optimizer(model: nn.Module, cfg: Config) -> torch.optim.Optimizer:
     return torch.optim.SGD(model.parameters(), lr=cfg.sgd_lr, momentum=SGD_MOMENTUM, weight_decay=cfg.sgd_weight_decay)
 
 
+# grad-log start: added 2026-12-07, recording only (never changes training); code_hashes leaves these blocks out
+GRAD_GROUPS = {"variety": [0, 1, 2, 3], "red_blotch": [4], "leafroll": [5]}
+GRAD_PAIRS = (("variety", "red_blotch"), ("variety", "leafroll"), ("red_blotch", "leafroll"))
+
+
+def group_grads(losses: list[torch.Tensor], shared: list[nn.Parameter]) -> list[torch.Tensor]:
+    """Each task's gradient on the shared layers (backbone + pooling), flat float64; recorded, never applied."""
+    out = []
+    for heads in GRAD_GROUPS.values():
+        g = torch.autograd.grad(sum(losses[k] for k in heads), shared, retain_graph=True, allow_unused=True)
+        out.append(torch.cat([(x if x is not None else torch.zeros_like(p)).flatten().double()
+                              for x, p in zip(g, shared)]))
+    return out
+
+
+def pair_cos(g: list[torch.Tensor]) -> torch.Tensor:
+    """Cosine of each GRAD_PAIRS pair, NaN where a gradient is zero; negative = conflict (Yu et al. 2020, NeurIPS)."""
+    names = list(GRAD_GROUPS)
+    out = []
+    for a, b in GRAD_PAIRS:
+        x, y = g[names.index(a)], g[names.index(b)]
+        n = x.norm() * y.norm()
+        out.append(x @ y / n if n > 0 else torch.tensor(float("nan"), dtype=torch.float64, device=x.device))
+    return torch.stack(out)
+
+
+def without_grad_log(text: bytes) -> bytes:
+    """The file with every grad-log block removed, so adding the logging keeps the code hash of the saved runs."""
+    keep, skip = [], False
+    for line in text.splitlines(keepends=True):
+        if line.lstrip().startswith(b"# grad-log start"):
+            skip = True
+        if not skip:
+            keep.append(line)
+        if line.strip() == b"# grad-log end":
+            skip = False
+    return b"".join(keep)
+
+
+# grad-log end
 def train_fold(d: dict, y: torch.Tensor, valid: torch.Tensor, split, seed: int, method: str, cfg: Config) -> dict:
     """Train one six-head CNN on one fold and keep the test predictions at each checkpoint choice.
 
@@ -217,6 +257,10 @@ def train_fold(d: dict, y: torch.Tensor, valid: torch.Tensor, split, seed: int, 
 
     model = SixHeadLeafCNN(X.shape[1], cfg).to(dev)
     opt = make_optimizer(model, cfg)
+    # grad-log start
+    shared = [p for n, p in model.named_parameters() if not n.startswith("head.")]
+    grad_log: dict = {"step_mean": [], "step_neg": [], "epoch": []}
+    # grad-log end
     # Up-weight each head's positives by #neg / #pos among its counting training leaves.
     n_pos = (y[tr] * valid[tr]).sum(0)
     pos_weight = (valid[tr].sum(0) - n_pos) / n_pos
@@ -228,6 +272,9 @@ def train_fold(d: dict, y: torch.Tensor, valid: torch.Tensor, split, seed: int, 
         model.train()
         order = tr[torch.randperm(len(tr), generator=g, device=dev)]
         step_weights = []
+        # grad-log start
+        step_cos, epoch_sum = [], None
+        # grad-log end
         for s in range(0, len(order), cfg.batch):
             j = order[s:s + cfg.batch]
             x, m = DT.preprocess(X[j], mask[j], norm), mask[j]
@@ -235,10 +282,22 @@ def train_fold(d: dict, y: torch.Tensor, valid: torch.Tensor, split, seed: int, 
                 x, m = augment(x, m, g)
             losses = head_losses(model(x, m), y[j], valid[j], pos_weight)
             present = [k for k in range(len(HEADS)) if valid[j, k].sum() > 0]
+            # grad-log start
+            gg = group_grads(losses, shared)
+            step_cos.append(pair_cos(gg))
+            epoch_sum = gg if epoch_sum is None else [a + b for a, b in zip(epoch_sum, gg)]
+            # grad-log end
             opt.zero_grad(set_to_none=True)
             step_weights.append(update(model, losses, present, method))
             opt.step()
         epoch_weights.append(torch.stack(step_weights).mean(0))
+        # grad-log start: per epoch, the mean minibatch cosine, the share of negative ones, and the cosine of the
+        # epoch's summed gradients (close to the full training-set gradient)
+        sc = torch.stack(step_cos)
+        grad_log["step_mean"].append(torch.nanmean(sc, 0).cpu())
+        grad_log["step_neg"].append((sc < 0).double().mean(0).cpu())
+        grad_log["epoch"].append(pair_cos(epoch_sum).cpu())
+        # grad-log end
 
         # Validation loss per head; keep the test predictions wherever a checkpoint choice improves.
         model.eval()
@@ -263,6 +322,9 @@ def train_fold(d: dict, y: torch.Tensor, valid: torch.Tensor, split, seed: int, 
     out.update({f"best_epoch_{c}": b["epoch"] for c, b in best.items()})
     out.update({f"val_loss_{c}": b["loss"] for c, b in best.items()})
     out.update(epochs_run=epoch, val_losses=torch.stack(val_losses).numpy(), weights=torch.stack(epoch_weights).numpy())
+    # grad-log start: grad_cos_<step_mean|step_neg|epoch>, shape (epochs, 3) in GRAD_PAIRS order
+    out.update({f"grad_cos_{k}": torch.stack(v).numpy() for k, v in grad_log.items()})
+    # grad-log end
     return out
 
 
@@ -287,6 +349,10 @@ def invariance_check(n_bands: int, d: dict, cfg: Config) -> float:
 def code_hashes(method: str) -> dict[str, str]:
     """sha256 of every file the training depends on; the torchjd methods also record torchjd's commit."""
     hashes = {str(p.relative_to(HERE.parent)): hashlib.sha256(p.read_bytes()).hexdigest() for p in CODE_FILES}
+    # grad-log start
+    me = HERE / "run_moo.py"
+    hashes[str(me.relative_to(HERE.parent))] = hashlib.sha256(without_grad_log(me.read_bytes())).hexdigest()
+    # grad-log end
     if method in moo.TORCHJD_AGGREGATORS:
         import torchjd
         repo = Path(torchjd.__file__).resolve().parents[2]
