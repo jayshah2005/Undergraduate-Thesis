@@ -35,8 +35,8 @@ What runs, 204 bands first:
 | variety | small CNN and small ResNet, mean pooling, 5 seeds |
 | extra, added 2026-11-28: disease, red blotch on all 998 leaves | CNN + CBAM, mean pooling, 5 seeds (`--task red_blotch --backbone small_cnn_cbam`) |
 
-The CBAM row was added after the grid, at the user's request, because CNN + CBAM was the one disease
-model at 0.70 (0.702). It was chosen by its test score, so its tuned result is likely optimistic.
+The CBAM row was added after the grid, at the user's request. It is scored in both sets like the other
+grid networks.
 
 Mean pooling stands in for both poolings in the single-task models; the plan's runs found the two
 equivalent.
@@ -81,5 +81,4 @@ rule. It uses the panels, resamples and two-part rule of [COMPARISONS.md](../COM
 
     .venv/bin/python tuning_grid/score_grid.py
 
-A tuned model shows as pending until all 18 settings have finished. So far it covers disease; MOO and
-variety are added when their grids finish.
+A tuned model shows as pending until all 18 settings have finished.

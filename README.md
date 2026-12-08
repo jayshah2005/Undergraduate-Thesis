@@ -46,6 +46,14 @@ Cab Franc has essentially no leafroll positives, so leafroll training and scorin
 
 Results come in two sets. [`RESULTS.md`](RESULTS.md), set 1: balanced accuracy and AUPRC of every method at one setting for all folds (of the plan's and the tuning grid's, the one with the lowest validation loss averaged over the folds), on each task, beside chance, the variety-only rule and logistic regression; no method is picked from the others. [`RESULTS_TUNED.md`](RESULTS_TUNED.md), set 2: every method with a full tuning grid, its learning rate, weight decay and dropout chosen per fold on that fold's own validation row (built by `tuning_grid/score_grid.py`). [`ALL_RUNS.md`](ALL_RUNS.md) ranks every trained model by validation loss, and every run folder has its own `final_report.md` (balanced accuracy and AUPRC, per fold and per variety) and `metrics.md` (every other metric). RESULTS.md, ALL_RUNS.md and the run reports are built from the saved predictions by `report_runs.py` (run from the repo root: `.venv/bin/python report_runs.py`, about 5 min). The planned comparisons, with their ✓/✗ marks, are on [`COMPARISONS.md`](COMPARISONS.md), built by `make_results.py` (models still training are listed as not finished). What is compared, and when a difference counts, was fixed before the runs in [`ANALYSIS_PLAN.md`](ANALYSIS_PLAN.md). Everything tried so far, kept or removed: [`TESTED.md`](TESTED.md).
 
+The results pages show tables only. How their scores are computed:
+
+- Each fold trains on 3 field rows, stops early on the next row (validation) and is tested on the held-out row. The 5 test rows are pooled into one score, with the 5 seeds' probabilities averaged first.
+- **BA** (balanced accuracy): a leaf is called diseased at P ≥ 0.5; chance is 0.5 (variety: 0.25). **AUPRC**: chance is the share of diseased leaves. **AUC**: chance is 0.5.
+- Brackets are 95% intervals from 2000 resamples of leaves within each field row × class.
+- **Mean val. loss**: seed 0's lowest validation loss, averaged over the 5 folds; set 1 picks each method's setting by it.
+- **Variety-only rule**: guesses a leaf's disease from its variety's disease rate alone. A pooled model has to beat it.
+
 ---
 
 ## Layout

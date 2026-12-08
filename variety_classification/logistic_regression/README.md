@@ -5,7 +5,7 @@ Each leaf is its mean spectrum → SNV (removes brightness) → per-band standar
 | file | what it is |
 |---|---|
 | `logistic_regression.py` | features, the row split both models use, fitting, tables and the confusion figure |
-| `scoring.py` | balanced accuracy and its bootstrap interval, recall, ROC AUC, confusion matrix; used here and in `../cnn/report.py` |
+| `scoring.py` | balanced accuracy and its bootstrap interval, recall, ROC AUC, confusion matrix; used here |
 | `plot_architecture.py` | poster schematic of the model → `figures/architecture.png` |
 
 | setting | choices | meaning |
