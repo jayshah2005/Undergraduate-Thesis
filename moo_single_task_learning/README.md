@@ -4,7 +4,7 @@ Being rebuilt (2026-11-25): the six-head runs move onto the shared small CNN and
 AdamW and SGD, 204 bands and RGB, 5 seeds × 5 row folds. The earlier runs (the original network below, and the small
 ResNet without max pooling) were removed; they are in git history at `0538fdd`, with their outcome in `../TESTED.md`.
 
-**Results and configurations:** [RESULTS.md](RESULTS.md) gives, per task, every method of this folder at its one fixed setting (set 1; each method tuned per fold is on [../RESULTS_TUNED.md](../RESULTS_TUNED.md)); [CONFIGURATIONS.md](CONFIGURATIONS.md) lists every model and setting trained. Both are rebuilt by `report_runs.py` at the repo root.
+**Results and configurations:** [RESULTS.md](RESULTS.md) gives, per task, every method of this folder at one setting for all folds, the one with the lowest validation loss averaged over the folds (set 1; each method tuned per fold is on [../RESULTS_TUNED.md](../RESULTS_TUNED.md)); [CONFIGURATIONS.md](CONFIGURATIONS.md) lists every model and setting trained. Both are rebuilt by `report_runs.py` at the repo root.
 
 | file | what it is |
 |---|---|
