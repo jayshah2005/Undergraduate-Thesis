@@ -74,7 +74,8 @@ On RGB, [moo_rgb.py](moo_rgb.py) reruns the best SGD method and LS with the sett
 bands, 5 seeds. The best method is the one with the lowest mean chosen validation loss of all six heads.
 This average over rows only picks which method is rerun; it never picks a row's setting.
 
-[score_grid.py](score_grid.py) scores the tuned models in [RESULTS.md](RESULTS.md). Each tuned model is
+[score_grid.py](score_grid.py) scores the tuned models in [RESULTS.md](RESULTS.md) and writes set 2 of the
+repo's results, [../RESULTS_TUNED.md](../RESULTS_TUNED.md): every method with a full grid, tuned per fold. Each tuned model is
 compared with the plan's setting, with logistic regression and, for pooled sets, with the variety-only
 rule. It uses the panels, resamples and two-part rule of [COMPARISONS.md](../COMPARISONS.md):
 

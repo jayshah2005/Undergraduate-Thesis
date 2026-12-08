@@ -2,7 +2,7 @@
 
 Predicting a leaf's variety (Baco / Cab Franc / Chardonnay / Vidal), and how much of the score needs more than a colour photograph. Results: each model folder's `results/<run>/final_report.md` (built by `report_runs.py` at the repo root for the CNN; it also lists logistic regression), and the best per task on [RESULTS.md](../RESULTS.md).
 
-**Results and configurations:** [RESULTS.md](RESULTS.md) gives, per task, this folder's model with the lowest validation loss and its test score, then the models ranked; [CONFIGURATIONS.md](CONFIGURATIONS.md) lists every model and setting trained. Both are rebuilt by `report_runs.py` at the repo root.
+**Results and configurations:** [RESULTS.md](RESULTS.md) gives, per task, every method of this folder at its one fixed setting (set 1; each method tuned per fold is on [../RESULTS_TUNED.md](../RESULTS_TUNED.md)); [CONFIGURATIONS.md](CONFIGURATIONS.md) lists every model and setting trained. Both are rebuilt by `report_runs.py` at the repo root.
 
 | path | what it is |
 |---|---|
