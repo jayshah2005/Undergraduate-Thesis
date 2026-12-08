@@ -4,3 +4,8 @@
 [2026-11-29 09:06:49] upgrad seed 0 fold 2: best epochs variety 43, red_blotch 31, leafroll 29, all 57 of 72, 1381 s
 [2026-11-29 09:32:23] upgrad seed 0 fold 3: best epochs variety 69, red_blotch 72, leafroll 47, all 69 of 80, 1534 s
 [2026-11-29 09:49:39] upgrad seed 0 fold 4: best epochs variety 39, red_blotch 18, leafroll 6, all 39 of 54, 1036 s
+[2026-12-08 05:41:18] small_resnet_sgd_dropout0.25_lr0.01 upgrad: 998 leaves, 204 bands, canvas 212, padding check 4.4e-16, SGD lr 0.01
+[2026-12-08 05:50:48] upgrad seed 1 fold 3: best epochs variety 56, red_blotch 63, leafroll 55, all 56 of 78, 570 s
+[2026-12-08 05:57:46] upgrad seed 2 fold 3: best epochs variety 25, red_blotch 42, leafroll 33, all 25 of 57, 418 s
+[2026-12-08 06:06:33] upgrad seed 3 fold 3: best epochs variety 57, red_blotch 40, leafroll 46, all 57 of 72, 527 s
+[2026-12-08 06:14:57] upgrad seed 4 fold 3: best epochs variety 54, red_blotch 54, leafroll 46, all 54 of 69, 504 s

@@ -15,3 +15,5 @@
 [2026-12-08 00:26:09] osnmfpga seed 3 fold 3: best epochs variety 50, red_blotch 43, leafroll 48, all 50 of 65, 592 s
 [2026-12-08 00:38:54] osnmfpga seed 3 fold 4: best epochs variety 53, red_blotch 59, leafroll 53, all 53 of 74, 764 s
 [2026-12-08 00:47:58] osnmfpga seed 4 fold 2: best epochs variety 28, red_blotch 32, leafroll 14, all 28 of 47, 545 s
+[2026-12-08 01:01:02] osnmfpga seed 4 fold 3: best epochs variety 61, red_blotch 38, leafroll 54, all 61 of 76, 784 s
+[2026-12-08 01:11:41] osnmfpga seed 4 fold 4: best epochs variety 47, red_blotch 56, leafroll 47, all 47 of 71, 639 s
