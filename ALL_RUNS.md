@@ -3687,7 +3687,8 @@ Chance: BA 0.500 · AUPRC 0.638
 |---|---|---|
 | six-head CNN, SGD, UPGrad · RGB · SGD lr 0.001, weight decay 0.0005, dropout 0.25, momentum 0.9 | `moo_single_task_learning/results/small_cnn_sgd_rgb_dropout0.25_lr0.001/upgrad` | 5 |
 | six-head CNN, SGD, UPGrad · RGB · SGD lr 0.001, weight decay 5e-05, dropout 0.25, momentum 0.9 | `moo_single_task_learning/results/small_cnn_sgd_rgb_dropout0.25_lr0.001_wd5e-05/upgrad` | 10 |
-| six-head CNN, SGD, UPGrad · RGB · SGD lr 0.003, weight decay 0.0005, dropout 0.25, momentum 0.9 | `moo_single_task_learning/results/small_cnn_sgd_rgb_dropout0.25_lr0.003/upgrad` | 2 |
+| six-head CNN, SGD, UPGrad · RGB · SGD lr 0.003, weight decay 0.0005, dropout 0.25, momentum 0.9 | `moo_single_task_learning/results/small_cnn_sgd_rgb_dropout0.25_lr0.003/upgrad` | 5 |
 | six-head CNN, SGD, UPGrad · RGB · SGD lr 0.003, weight decay 5e-05, dropout 0.25, momentum 0.9 | `moo_single_task_learning/results/small_cnn_sgd_rgb_dropout0.25_lr0.003_wd5e-05/upgrad` | 5 |
+| six-head CNN, SGD, UPGrad · RGB · SGD lr 0.01, weight decay 5e-05, dropout 0.25, momentum 0.9 | `moo_single_task_learning/results/small_cnn_sgd_rgb_dropout0.25_lr0.01_wd5e-05/upgrad` | 5 |
 | six-head CNN, SGD, UPGrad · RGB · SGD lr 0.001, weight decay 0.0005, dropout 0.5, momentum 0.9 | `moo_single_task_learning/results/small_cnn_sgd_rgb_lr0.001/upgrad` | 10 |
 | six-head CNN, SGD, UPGrad · RGB · SGD lr 0.003, weight decay 5e-05, dropout 0.5, momentum 0.9 | `moo_single_task_learning/results/small_cnn_sgd_rgb_lr0.003_wd5e-05/upgrad` | 5 |

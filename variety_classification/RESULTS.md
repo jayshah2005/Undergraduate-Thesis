@@ -2,64 +2,66 @@
 
 ## What was tried
 
+### Settings
+
+AdamW:
+
+| setting | learning rate | weight decay | dropout |  |
+|---|---|---|---|---|
+| 1 | 0.001 | 0.01 | 0.5 | plan |
+| 2 | 0.0003 | 0.0001 | 0.25 |  |
+| 3 | 0.0003 | 0.0001 | 0.5 |  |
+| 4 | 0.0003 | 0.01 | 0.25 |  |
+| 5 | 0.0003 | 0.01 | 0.5 |  |
+| 6 | 0.0003 | 0.1 | 0.25 |  |
+| 7 | 0.0003 | 0.1 | 0.5 |  |
+| 8 | 0.001 | 0.0001 | 0.25 |  |
+| 9 | 0.001 | 0.0001 | 0.5 |  |
+| 10 | 0.001 | 0.01 | 0.25 |  |
+| 11 | 0.001 | 0.1 | 0.25 |  |
+| 12 | 0.001 | 0.1 | 0.5 |  |
+| 13 | 0.003 | 0.0001 | 0.25 |  |
+| 14 | 0.003 | 0.0001 | 0.5 |  |
+| 15 | 0.003 | 0.01 | 0.25 |  |
+| 16 | 0.003 | 0.01 | 0.5 |  |
+| 17 | 0.003 | 0.1 | 0.25 |  |
+| 18 | 0.003 | 0.1 | 0.5 |  |
+
 - **Networks:** the small CNN and the small ResNet (`helpers/backbones.py`), each plain, with ECA (channel attention) or with CBAM (channel + spatial attention); 6 backbones.
 - **Pooling over the leaf:** mean pooling or attention pooling; 6 backbones × 2 = 12 CNNs.
 - **Bands:** all 204 bands (each pixel SNV-normalised) or RGB (the bands nearest 640, 550 and 460 nm, each pixel's r, g, b normalised).
-- **Plan setting** (every CNN, both band sets): AdamW, learning rate 0.001, weight decay 0.01, dropout 0.5.
-- **AdamW grid** (CNN and small ResNet with mean pooling, 204 bands; `tuning_grid/`): learning rate 0.0003 / 0.001 / 0.003 × weight decay 0.0001 / 0.01 / 0.1 × dropout 0.25 / 0.5, the 17 settings other than the plan's.
+- **Plan setting** (setting 1; every CNN, both band sets): AdamW, learning rate 0.001, weight decay 0.01, dropout 0.5.
+- **AdamW grid** (CNN and small ResNet with mean pooling, 204 bands; `tuning_grid/`): learning rate 0.0003 / 0.001 / 0.003 × weight decay 0.0001 / 0.01 / 0.1 × dropout 0.25 / 0.5, the 17 settings other than the plan's (settings 2–18).
 - **The same for every CNN:** whole leaf on a 212 × 212 canvas; batch 8; rotations and flips; up to 80 epochs, stopping early on the validation row's loss (patience 15); cross-entropy; 5 seeds (0–4).
 - **Logistic regression:** the leaf's mean spectrum (204 numbers, or 3 on RGB), standardised, L2 with balanced class weights; C from 1e-5 to 1e3, chosen on each fold's validation row.
 - **Six-head models** also have variety heads; their loss is not comparable, so they are on [../moo_single_task_learning/RESULTS.md](../moo_single_task_learning/RESULTS.md), not here.
 
 | CNN | bands | settings trained |
 |---|---|---|
-| CNN + CBAM, attention pool | 204 bands | plan only (1) |
-| CNN + CBAM, mean pool | 204 bands | plan only (1) |
-| CNN + ECA, attention pool | 204 bands | plan only (1) |
-| CNN + ECA, mean pool | 204 bands | plan only (1) |
-| CNN, attention pool | 204 bands | plan only (1) |
-| CNN, mean pool | 204 bands | plan + 17 AdamW grid settings (18) |
-| small ResNet + CBAM, attention pool | 204 bands | plan only (1) |
-| small ResNet + CBAM, mean pool | 204 bands | plan only (1) |
-| small ResNet + ECA, attention pool | 204 bands | plan only (1) |
-| small ResNet + ECA, mean pool | 204 bands | plan only (1) |
-| small ResNet, attention pool | 204 bands | plan only (1) |
-| small ResNet, mean pool | 204 bands | plan + 17 AdamW grid settings (18) |
-| CNN + CBAM, attention pool | RGB | plan only (1) |
-| CNN + CBAM, mean pool | RGB | plan only (1) |
-| CNN + ECA, attention pool | RGB | plan only (1) |
-| CNN + ECA, mean pool | RGB | plan only (1) |
-| CNN, attention pool | RGB | plan only (1) |
-| CNN, mean pool | RGB | plan only (1) |
-| small ResNet + CBAM, attention pool | RGB | plan only (1) |
-| small ResNet + CBAM, mean pool | RGB | plan only (1) |
-| small ResNet + ECA, attention pool | RGB | plan only (1) |
-| small ResNet + ECA, mean pool | RGB | plan only (1) |
-| small ResNet, attention pool | RGB | plan only (1) |
-| small ResNet, mean pool | RGB | plan only (1) |
-
-### The 18 AdamW settings (the plan + 17 grid settings)
-
-| # | learning rate | weight decay | dropout |  |
-|---|---|---|---|---|
-| 1 | 0.0003 | 0.0001 | 0.25 | grid |
-| 2 | 0.0003 | 0.0001 | 0.5 | grid |
-| 3 | 0.0003 | 0.01 | 0.25 | grid |
-| 4 | 0.0003 | 0.01 | 0.5 | grid |
-| 5 | 0.0003 | 0.1 | 0.25 | grid |
-| 6 | 0.0003 | 0.1 | 0.5 | grid |
-| 7 | 0.001 | 0.0001 | 0.25 | grid |
-| 8 | 0.001 | 0.0001 | 0.5 | grid |
-| 9 | 0.001 | 0.01 | 0.25 | grid |
-| 10 | 0.001 | 0.01 | 0.5 | plan |
-| 11 | 0.001 | 0.1 | 0.25 | grid |
-| 12 | 0.001 | 0.1 | 0.5 | grid |
-| 13 | 0.003 | 0.0001 | 0.25 | grid |
-| 14 | 0.003 | 0.0001 | 0.5 | grid |
-| 15 | 0.003 | 0.01 | 0.25 | grid |
-| 16 | 0.003 | 0.01 | 0.5 | grid |
-| 17 | 0.003 | 0.1 | 0.25 | grid |
-| 18 | 0.003 | 0.1 | 0.5 | grid |
+| CNN + CBAM, attention pool | 204 bands | 1 |
+| CNN + CBAM, mean pool | 204 bands | 1 |
+| CNN + ECA, attention pool | 204 bands | 1 |
+| CNN + ECA, mean pool | 204 bands | 1 |
+| CNN, attention pool | 204 bands | 1 |
+| CNN, mean pool | 204 bands | 1–18 |
+| small ResNet + CBAM, attention pool | 204 bands | 1 |
+| small ResNet + CBAM, mean pool | 204 bands | 1 |
+| small ResNet + ECA, attention pool | 204 bands | 1 |
+| small ResNet + ECA, mean pool | 204 bands | 1 |
+| small ResNet, attention pool | 204 bands | 1 |
+| small ResNet, mean pool | 204 bands | 1–18 |
+| CNN + CBAM, attention pool | RGB | 1 |
+| CNN + CBAM, mean pool | RGB | 1 |
+| CNN + ECA, attention pool | RGB | 1 |
+| CNN + ECA, mean pool | RGB | 1 |
+| CNN, attention pool | RGB | 1 |
+| CNN, mean pool | RGB | 1 |
+| small ResNet + CBAM, attention pool | RGB | 1 |
+| small ResNet + CBAM, mean pool | RGB | 1 |
+| small ResNet + ECA, attention pool | RGB | 1 |
+| small ResNet + ECA, mean pool | RGB | 1 |
+| small ResNet, attention pool | RGB | 1 |
+| small ResNet, mean pool | RGB | 1 |
 
 ## Set 1: one setting per method, the same on every fold
 

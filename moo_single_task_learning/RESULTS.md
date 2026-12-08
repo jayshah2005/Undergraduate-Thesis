@@ -2,80 +2,82 @@
 
 ## What was tried
 
+### Settings
+
+AdamW:
+
+| setting | learning rate | weight decay | dropout |  |
+|---|---|---|---|---|
+| 1 | 0.001 | 0.01 | 0.5 | plan |
+| 2 | 0.0003 | 0.0001 | 0.25 |  |
+| 3 | 0.0003 | 0.0001 | 0.5 |  |
+| 4 | 0.0003 | 0.01 | 0.25 |  |
+| 5 | 0.0003 | 0.01 | 0.5 |  |
+| 6 | 0.0003 | 0.1 | 0.25 |  |
+| 7 | 0.0003 | 0.1 | 0.5 |  |
+| 8 | 0.001 | 0.0001 | 0.25 |  |
+| 9 | 0.001 | 0.0001 | 0.5 |  |
+| 10 | 0.001 | 0.01 | 0.25 |  |
+| 11 | 0.001 | 0.1 | 0.25 |  |
+| 12 | 0.001 | 0.1 | 0.5 |  |
+| 13 | 0.003 | 0.0001 | 0.25 |  |
+| 14 | 0.003 | 0.0001 | 0.5 |  |
+| 15 | 0.003 | 0.01 | 0.25 |  |
+| 16 | 0.003 | 0.01 | 0.5 |  |
+| 17 | 0.003 | 0.1 | 0.25 |  |
+| 18 | 0.003 | 0.1 | 0.5 |  |
+
+SGD (momentum 0.9):
+
+| setting | learning rate | weight decay | dropout |  |
+|---|---|---|---|---|
+| S1 | 0.001 | 5e-05 | 0.25 |  |
+| S2 | 0.001 | 5e-05 | 0.5 |  |
+| S3 | 0.001 | 0.0005 | 0.25 |  |
+| S4 | 0.001 | 0.0005 | 0.5 | plan rate |
+| S5 | 0.001 | 0.005 | 0.25 |  |
+| S6 | 0.001 | 0.005 | 0.5 |  |
+| S7 | 0.003 | 5e-05 | 0.25 |  |
+| S8 | 0.003 | 5e-05 | 0.5 |  |
+| S9 | 0.003 | 0.0005 | 0.25 |  |
+| S10 | 0.003 | 0.0005 | 0.5 | plan rate |
+| S11 | 0.003 | 0.005 | 0.25 |  |
+| S12 | 0.003 | 0.005 | 0.5 |  |
+| S13 | 0.01 | 5e-05 | 0.25 |  |
+| S14 | 0.01 | 5e-05 | 0.5 |  |
+| S15 | 0.01 | 0.0005 | 0.25 |  |
+| S16 | 0.01 | 0.0005 | 0.5 | plan rate |
+| S17 | 0.01 | 0.005 | 0.25 |  |
+| S18 | 0.01 | 0.005 | 0.5 |  |
+| S19 | 0.03 | 5e-05 | 0.25 |  |
+| S20 | 0.03 | 5e-05 | 0.5 |  |
+| S21 | 0.03 | 0.0005 | 0.25 |  |
+| S22 | 0.03 | 0.0005 | 0.5 | plan rate |
+| S23 | 0.03 | 0.005 | 0.25 |  |
+| S24 | 0.03 | 0.005 | 0.5 |  |
+| S25 | 0.1 | 5e-05 | 0.25 |  |
+| S26 | 0.1 | 5e-05 | 0.5 |  |
+| S27 | 0.1 | 0.0005 | 0.25 |  |
+| S28 | 0.1 | 0.0005 | 0.5 | plan rate |
+| S29 | 0.1 | 0.005 | 0.25 |  |
+| S30 | 0.1 | 0.005 | 0.5 |  |
+
 - **One network, six outputs:** four variety heads, red blotch and leafroll, on a shared backbone; all 998 leaves (leafroll masks Cab Franc, which has 1 leafroll leaf in 250).
 - **Networks:** the small CNN and the small ResNet, attention pooling.
 - **Methods (how the six gradients are combined):** LS (plain sum), MGDA, MGDA-GN, MGDA-LN, MGDA-LGN, SVD-PGA, OSNMF-PGA, UPGrad.
 - **Bands:** all 204 bands; RGB at the plan's AdamW setting only (listed in the table once finished).
-- **AdamW:** the plan's setting (learning rate 0.001, weight decay 0.01, dropout 0.5) and the grid's other 17: learning rate 0.0003 / 0.001 / 0.003 × weight decay 0.0001 / 0.01 / 0.1 × dropout 0.25 / 0.5.
-- **SGD** (momentum 0.9), the grid: learning rate 0.001 / 0.003 / 0.01 / 0.03 / 0.1 × weight decay 5e-5 / 5e-4 / 5e-3 × dropout 0.25 / 0.5, 30 settings; it includes the plan's five SGD rates (weight decay 5e-4, dropout 0.5).
+- **AdamW:** the plan's setting (setting 1: learning rate 0.001, weight decay 0.01, dropout 0.5) and the grid's other 17 (settings 2–18): learning rate 0.0003 / 0.001 / 0.003 × weight decay 0.0001 / 0.01 / 0.1 × dropout 0.25 / 0.5.
+- **SGD** (momentum 0.9), the grid: learning rate 0.001 / 0.003 / 0.01 / 0.03 / 0.1 × weight decay 5e-5 / 5e-4 / 5e-3 × dropout 0.25 / 0.5, 30 settings (S1–S30); it includes the plan's five SGD rates (weight decay 5e-4, dropout 0.5).
 - **Seeds:** the plan's runs train 5 seeds; a grid setting trains seed 0, then seeds 1–4 only on the folds where it was chosen (`tuning_grid/moo_stage2.py`).
 - **Checkpoints:** each model keeps the epoch with the lowest validation loss on the variety heads, on red blotch, on leafroll and on all six; each head is scored from its own.
 - **The same for every model:** whole leaf on a 212 × 212 canvas; batch 8; rotations and flips; up to 80 epochs, early stopping with patience 15; class-weighted cross-entropy per head.
 
 | network | optimiser | bands | settings trained | methods | models |
 |---|---|---|---|---|---|
-| six-head CNN | AdamW | 204 bands | plan + 17 grid settings (18) | 8 | 144 models; 8 with 5 seeds on every fold |
-| six-head CNN | SGD | 204 bands | 30 grid settings (30) | 8 | 240 models; 0 with 5 seeds on every fold |
-| six-head small ResNet | AdamW | 204 bands | plan + 17 grid settings (18) | 8 | 144 models; 8 with 5 seeds on every fold |
-| six-head small ResNet | SGD | 204 bands | 30 grid settings (30) | 8 | 240 models; 0 with 5 seeds on every fold |
-
-### The 18 AdamW settings (the plan + 17 grid settings)
-
-| # | learning rate | weight decay | dropout |  |
-|---|---|---|---|---|
-| 1 | 0.0003 | 0.0001 | 0.25 | grid |
-| 2 | 0.0003 | 0.0001 | 0.5 | grid |
-| 3 | 0.0003 | 0.01 | 0.25 | grid |
-| 4 | 0.0003 | 0.01 | 0.5 | grid |
-| 5 | 0.0003 | 0.1 | 0.25 | grid |
-| 6 | 0.0003 | 0.1 | 0.5 | grid |
-| 7 | 0.001 | 0.0001 | 0.25 | grid |
-| 8 | 0.001 | 0.0001 | 0.5 | grid |
-| 9 | 0.001 | 0.01 | 0.25 | grid |
-| 10 | 0.001 | 0.01 | 0.5 | plan |
-| 11 | 0.001 | 0.1 | 0.25 | grid |
-| 12 | 0.001 | 0.1 | 0.5 | grid |
-| 13 | 0.003 | 0.0001 | 0.25 | grid |
-| 14 | 0.003 | 0.0001 | 0.5 | grid |
-| 15 | 0.003 | 0.01 | 0.25 | grid |
-| 16 | 0.003 | 0.01 | 0.5 | grid |
-| 17 | 0.003 | 0.1 | 0.25 | grid |
-| 18 | 0.003 | 0.1 | 0.5 | grid |
-
-### The 30 SGD settings (momentum 0.9)
-
-| # | learning rate | weight decay | dropout |  |
-|---|---|---|---|---|
-| 1 | 0.001 | 5e-05 | 0.25 | grid |
-| 2 | 0.001 | 5e-05 | 0.5 | grid |
-| 3 | 0.001 | 0.0005 | 0.25 | grid |
-| 4 | 0.001 | 0.0005 | 0.5 | plan rate |
-| 5 | 0.001 | 0.005 | 0.25 | grid |
-| 6 | 0.001 | 0.005 | 0.5 | grid |
-| 7 | 0.003 | 5e-05 | 0.25 | grid |
-| 8 | 0.003 | 5e-05 | 0.5 | grid |
-| 9 | 0.003 | 0.0005 | 0.25 | grid |
-| 10 | 0.003 | 0.0005 | 0.5 | plan rate |
-| 11 | 0.003 | 0.005 | 0.25 | grid |
-| 12 | 0.003 | 0.005 | 0.5 | grid |
-| 13 | 0.01 | 5e-05 | 0.25 | grid |
-| 14 | 0.01 | 5e-05 | 0.5 | grid |
-| 15 | 0.01 | 0.0005 | 0.25 | grid |
-| 16 | 0.01 | 0.0005 | 0.5 | plan rate |
-| 17 | 0.01 | 0.005 | 0.25 | grid |
-| 18 | 0.01 | 0.005 | 0.5 | grid |
-| 19 | 0.03 | 5e-05 | 0.25 | grid |
-| 20 | 0.03 | 5e-05 | 0.5 | grid |
-| 21 | 0.03 | 0.0005 | 0.25 | grid |
-| 22 | 0.03 | 0.0005 | 0.5 | plan rate |
-| 23 | 0.03 | 0.005 | 0.25 | grid |
-| 24 | 0.03 | 0.005 | 0.5 | grid |
-| 25 | 0.1 | 5e-05 | 0.25 | grid |
-| 26 | 0.1 | 5e-05 | 0.5 | grid |
-| 27 | 0.1 | 0.0005 | 0.25 | grid |
-| 28 | 0.1 | 0.0005 | 0.5 | plan rate |
-| 29 | 0.1 | 0.005 | 0.25 | grid |
-| 30 | 0.1 | 0.005 | 0.5 | grid |
+| six-head CNN | AdamW | 204 bands | 1–18 | 8 | 144 models; 8 with 5 seeds on every fold |
+| six-head CNN | SGD | 204 bands | S1–S30 | 8 | 240 models; 0 with 5 seeds on every fold |
+| six-head small ResNet | AdamW | 204 bands | 1–18 | 8 | 144 models; 8 with 5 seeds on every fold |
+| six-head small ResNet | SGD | 204 bands | S1–S30 | 8 | 240 models; 0 with 5 seeds on every fold |
 
 ## Summary
 
