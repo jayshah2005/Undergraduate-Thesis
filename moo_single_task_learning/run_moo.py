@@ -5,7 +5,7 @@ output, and the six gradients combined by a method from moo.py (LS, MGDA with or
 normalization, or a torchjd aggregator). Everything else is the disease CNN's: the small CNN or small
 ResNet (two max pools, masked batch norm), gated attention pooling, dropout 0.5, the 212 px canvas,
 the pixel normalization of the bands (SNV, or normalized rgb for RGB), rotations and flips, batch 8,
-up to 80 epochs with patience 15, class-weighted binary cross-entropy (leafroll without Cab Franc),
+up to 80 epochs with patience 15, class-weighted binary cross-entropy (every leaf counts for every head),
 the row folds and the seed rule 100 · seed + fold. The data loading, normalization and augmentation
 are the disease code itself.
 
@@ -62,7 +62,7 @@ import run_experiments as DE  # noqa: E402  (disease_classification/cnn; also pu
 import train as DT  # noqa: E402
 from helpers.backbones import BACKBONES, make_backbone, masked_norms  # noqa: E402
 from helpers.cnn_common import LeafPool, augment  # noqa: E402
-from logistic_regression import fold_of, fold_split, task_labels, usable_leaves  # noqa: E402
+from logistic_regression import fold_of, fold_split, task_labels  # noqa: E402
 
 assert Path(DT.__file__).resolve().parent == DISEASE_CNN, f"wrong train module: {DT.__file__}"
 
@@ -130,7 +130,10 @@ class SixHeadLeafCNN(nn.Module):
 
 
 def labels(meta) -> tuple[np.ndarray, np.ndarray]:
-    """Six 0/1 targets per leaf and which of them count (leafroll leaves out Cab Franc, as the disease pool does).
+    """Six 0/1 targets per leaf and which of them count: every leaf counts for every head.
+
+    Since 2026-12-08 pooled means all 998 leaves for every task, so leafroll trains on Cab Franc too (1 leafroll
+    leaf in 250). Runs before then masked Cab Franc for leafroll; they are in folders without LEAVES_TAG.
 
     :return: y (n, 6) float32, valid (n, 6) float32.
     """
@@ -139,9 +142,7 @@ def labels(meta) -> tuple[np.ndarray, np.ndarray]:
     valid = np.ones((n, len(HEADS)), np.float32)
     y[np.arange(n), meta.variety.map(VARIETIES.index).to_numpy()] = 1
     for col, task in ((4, "red_blotch"), (5, "leafroll")):
-        t = task_labels(meta, task)
-        y[:, col] = t
-        valid[:, col] = usable_leaves(meta, t)
+        y[:, col] = task_labels(meta, task)
     return y, valid
 
 
@@ -260,6 +261,7 @@ def train_fold(d: dict, y: torch.Tensor, valid: torch.Tensor, split, seed: int, 
     # grad-log start
     shared = [p for n, p in model.named_parameters() if not n.startswith("head.")]
     grad_log: dict = {"step_mean": [], "step_neg": [], "epoch": []}
+    norm_log: dict = {"step": [], "epoch": []}   # each task's gradient norm (GRAD_GROUPS order)
     # grad-log end
     # Up-weight each head's positives by #neg / #pos among its counting training leaves.
     n_pos = (y[tr] * valid[tr]).sum(0)
@@ -273,7 +275,7 @@ def train_fold(d: dict, y: torch.Tensor, valid: torch.Tensor, split, seed: int, 
         order = tr[torch.randperm(len(tr), generator=g, device=dev)]
         step_weights = []
         # grad-log start
-        step_cos, epoch_sum = [], None
+        step_cos, epoch_sum, step_norm = [], None, []
         # grad-log end
         for s in range(0, len(order), cfg.batch):
             j = order[s:s + cfg.batch]
@@ -285,6 +287,7 @@ def train_fold(d: dict, y: torch.Tensor, valid: torch.Tensor, split, seed: int, 
             # grad-log start
             gg = group_grads(losses, shared)
             step_cos.append(pair_cos(gg))
+            step_norm.append(torch.stack([v.norm() for v in gg]))
             epoch_sum = gg if epoch_sum is None else [a + b for a, b in zip(epoch_sum, gg)]
             # grad-log end
             opt.zero_grad(set_to_none=True)
@@ -297,6 +300,8 @@ def train_fold(d: dict, y: torch.Tensor, valid: torch.Tensor, split, seed: int, 
         grad_log["step_mean"].append(torch.nanmean(sc, 0).cpu())
         grad_log["step_neg"].append((sc < 0).double().mean(0).cpu())
         grad_log["epoch"].append(pair_cos(epoch_sum).cpu())
+        norm_log["step"].append(torch.stack(step_norm).mean(0).cpu())   # mean minibatch norm per task
+        norm_log["epoch"].append(torch.stack([v.norm() for v in epoch_sum]).cpu())   # norm of the epoch's summed gradient
         # grad-log end
 
         # Validation loss per head; keep the test predictions wherever a checkpoint choice improves.
@@ -324,6 +329,8 @@ def train_fold(d: dict, y: torch.Tensor, valid: torch.Tensor, split, seed: int, 
     out.update(epochs_run=epoch, val_losses=torch.stack(val_losses).numpy(), weights=torch.stack(epoch_weights).numpy())
     # grad-log start: grad_cos_<step_mean|step_neg|epoch>, shape (epochs, 3) in GRAD_PAIRS order
     out.update({f"grad_cos_{k}": torch.stack(v).numpy() for k, v in grad_log.items()})
+    # grad_norm_<step|epoch>: shape (epochs, 3), variety / red blotch / leafroll on the shared layers
+    out.update({f"grad_norm_{k}": torch.stack(v).numpy() for k, v in norm_log.items()})
     # grad-log end
     return out
 
@@ -384,9 +391,12 @@ def sgd_grid_suffix(sgd_lr: float | None = None, sgd_weight_decay: float = SGD_W
             + ("" if sgd_weight_decay == SGD_WEIGHT_DECAY else f"_wd{sgd_weight_decay:g}"))
 
 
+LEAVES_TAG = "_all998"   # every head trains on all 998 leaves (see labels); older, masked runs lack it
+
+
 def results_dir(network: str, optimizer: str, bands: str, smoke: bool = False, suffix: str = "") -> Path:
-    """results/<network>_<optimizer>[_rgb][<grid suffix>] (under results/smoke/ for a smoke run)."""
-    name = f"{network}_{optimizer}" + ("_rgb" if bands == "rgb" else "") + suffix
+    """results/<network>_<optimizer>[_rgb][<grid suffix>]_all998 (under results/smoke/ for a smoke run)."""
+    name = f"{network}_{optimizer}" + ("_rgb" if bands == "rgb" else "") + suffix + LEAVES_TAG
     return RESULTS / "smoke" / name if smoke else RESULTS / name
 
 
