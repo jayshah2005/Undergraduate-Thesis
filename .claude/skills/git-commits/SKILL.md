@@ -38,7 +38,7 @@ Nothing else is committed without being asked.
 | `tuning` | `tuning_grid/`: grids, stage 2, `score_grid.py`, its RESULTS.md |
 | `spectral` | `spectral_analysis/`: PCA, normalisation figure |
 | `helpers` | `helpers/`: shared data, scoring, backbones, report tables |
-| `results` | `make_results.py`, `report_runs.py`, the top-level RESULTS.md, COMPARISONS.md, ALL_RUNS.md and the run folders' reports |
+| `results` | `make_results.py`, `report_runs.py`, the top-level RESULTS.md, RESULTS_TUNED.md, ALL_RUNS.md and the run folders' reports |
 | `plan` | ANALYSIS_PLAN.md |
 | `docs` | README, REPORT.md, TESTED.md, `papers/` notes (`chore/docs`) |
 | `labelling` | `labelling/` scripts only (the sheets and data are never committed) |

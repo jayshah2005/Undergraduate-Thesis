@@ -34,9 +34,9 @@ description: >-
 
 ## Result files
 
-Since 2026-12-02 the user wants to see how high balanced accuracy (BA) and AUPRC go, first; the planned comparisons come second.
+Results come in two sets (since 2026-12-07; see ANALYSIS_PLAN.md). Pages show tables only, with balanced accuracy and AUPRC (no AUC, since 2026-12-08); the score definitions live once in README.md.
 
-- `RESULTS.md` (repo root, `report_runs.py`): per task, BA and AUPRC of the one model with the lowest mean validation loss (no per-row mixing of models), beside chance, the variety-only rule, logistic regression and the highest test score (labelled optimistic); then each task's top 10 by validation loss and top 5 by test score. `ALL_RUNS.md`: every model ranked by validation loss. Each category folder (`variety_classification/`, `disease_classification/`, `moo_single_task_learning/`) gets its own `RESULTS.md` (its models only, same rule) and `CONFIGURATIONS.md` (what was trained, read from the run folders), from the same script. `COMPARISONS.md` (`make_results.py`): the planned comparisons with ✓/✗.
+- `RESULTS.md` (repo root, `report_runs.py`), set 1: per task, every method at one setting for all folds (lowest validation loss, mean over seeds then folds), beside chance, the variety-only rule and logistic regression; no model is picked across methods. `RESULTS_TUNED.md` (`tuning_grid/score_grid.py`), set 2: every method tuned per fold on its own validation row. `ALL_RUNS.md`: every model ranked by validation loss. Each category folder has its own `RESULTS.md` (what was tried, settings table, set 1, set 2, all results) and `CONFIGURATIONS.md`. Pooled always means all 998 leaves, trained and scored.
 - Every CNN run folder (variety, disease, within-variety, MOO; plan and tuning grid) gets `final_report.md` and `metrics.md` from `report_runs.py`, never from a per-folder script, so a number is the same on every page. Logistic-regression folders keep their own reports (`report_tables.py`).
 
 CNN `final_report.md` format:
