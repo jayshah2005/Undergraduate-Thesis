@@ -15,6 +15,21 @@ SGD_LRS = (0.001, 0.003, 0.01, 0.03, 0.1)
 SGD_WEIGHT_DECAYS = (5e-5, 5e-4, 5e-3)
 SGD_SETTINGS = [(lr, wd, do) for lr in SGD_LRS for wd in SGD_WEIGHT_DECAYS for do in DROPOUTS]
 assert len(SGD_SETTINGS) == 30
+# Six-head models: weight decay and dropout fixed (chosen 2026-12-08 from the full grid's seed-0 validation losses:
+# dropout 0.25 won with both optimizers, weight decay 0.005 with SGD; AdamW's weight decay was a near-tie, 0.1 had
+# the smallest median excess loss). Only the learning rate is tuned.
+MOO_FIXED = {"adamw": (1e-1, 0.25), "sgd": (5e-3, 0.25)}   # (weight decay, dropout)
+
+
+def moo_sweep(optimizer: str) -> list[tuple[float, float, float]]:
+    """The six-head learning-rate sweep: the grid's settings with MOO_FIXED's weight decay and dropout.
+
+    :param optimizer: "adamw" or "sgd".
+    :type optimizer: str
+    :return: (learning rate, weight decay, dropout), lowest rate first.
+    :rtype: list
+    """
+    return [s for s in (SETTINGS if optimizer == "adamw" else SGD_SETTINGS) if s[1:] == MOO_FIXED[optimizer]]
 
 
 def flags(setting: tuple[float, float, float]) -> str:
