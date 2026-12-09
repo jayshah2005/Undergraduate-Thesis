@@ -4,6 +4,7 @@
 
 **What finished.**
 
+- Leafroll, small ResNet, attention pool: in progress (21 of 25 fold files so far)
 - Leafroll, small ResNet, mean pool: 5 seeds × 5 folds
 - Red blotch, small ResNet, mean pool: 5 seeds × 5 folds
 
@@ -13,6 +14,7 @@
 |---|---|---|---|---|---|---|---|
 | *chance* | 0.500 | 0.488 |  |  |  |  |  |
 | *logistic regression (204 bands)* | 0.533 [0.473, 0.593] | 0.482 [0.443, 0.546] | 0.481 · 0.526 | 0.511 · 0.695 | 0.653 · 0.750 | 0.375 · 0.148 | 0.624 · 0.509 |
+| **small ResNet, attention pool** | in progress (21 fold files, 5 of 5 folds) |  |  |  |  |  |  |
 | **small ResNet, mean pool** | 0.570 [0.546, 0.594] | 0.565 [0.529, 0.614] | 0.503 · 0.655 | 0.500 · 0.670 | 0.471 · 0.577 | 0.500 · 0.174 | 0.526 · 0.528 |
 
 ## Red blotch, Chardonnay (88 + / 162 −)

@@ -6,7 +6,7 @@
 
 - Leafroll, CNN, attention pool: 5 seeds × 5 folds
 - Leafroll, CNN, mean pool: 5 seeds × 5 folds
-- Red blotch, CNN, attention pool: in progress (22 of 25 fold files so far)
+- Red blotch, CNN, attention pool: 5 seeds × 5 folds
 - Red blotch, CNN, mean pool: 5 seeds × 5 folds
 
 ## Leafroll, Baco (107 + / 141 −)
@@ -24,5 +24,5 @@
 |---|---|---|---|---|---|---|---|
 | *chance* | 0.500 | 0.544 |  |  |  |  |  |
 | *logistic regression (204 bands)* | 0.548 [0.489, 0.601] | 0.547 [0.501, 0.613] | 0.521 · 0.756 | 0.490 · 0.611 | 0.523 · 0.524 | 0.620 · 0.705 | 0.524 · 0.464 |
-| **CNN, attention pool** | in progress (22 fold files, 5 of 5 folds) |  |  |  |  |  |  |
+| **CNN, attention pool** | 0.497 [0.458, 0.536] | 0.541 [0.507, 0.601] | 0.497 · 0.628 | 0.433 · 0.581 | 0.470 · 0.507 | 0.500 · 0.683 | 0.441 · 0.465 |
 | **CNN, mean pool** | 0.526 [0.485, 0.564] | 0.532 [0.498, 0.583] | 0.668 · 0.662 | 0.500 · 0.584 | 0.479 · 0.521 | 0.500 · 0.655 | 0.473 · 0.488 |

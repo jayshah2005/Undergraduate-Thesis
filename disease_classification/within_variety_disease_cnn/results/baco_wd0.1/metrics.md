@@ -18,10 +18,12 @@
 
 | model | accuracy [95% CI] | sensitivity [95% CI] | specificity [95% CI] | precision [95% CI] | F1 [95% CI] |
 |---|---|---|---|---|---|
+| CNN, attention pool | 0.496 [0.460, 0.536] | 0.489 [0.437, 0.541] | 0.504 [0.442, 0.558] | 0.541 [0.504, 0.580] | 0.514 [0.471, 0.555] |
 | CNN, mean pool | 0.512 [0.472, 0.548] | 0.370 [0.319, 0.422] | 0.681 [0.619, 0.743] | 0.581 [0.523, 0.639] | 0.452 [0.400, 0.502] |
 
 **Confusion counts** (P ≥ 0.5)
 
 | model | true +, called + | true +, called − | true −, called + | true −, called − |
 |---|---|---|---|---|
+| CNN, attention pool | 66 | 69 | 56 | 57 |
 | CNN, mean pool | 50 | 85 | 36 | 77 |

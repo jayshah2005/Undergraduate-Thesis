@@ -4,7 +4,7 @@
 
 **What finished.**
 
-- CNN, attention pool: in progress (11 of 25 fold files so far)
+- CNN, attention pool: 5 seeds × 5 folds
 
 ## Variety (4 classes), all 998 leaves (998 leaves)
 
@@ -12,4 +12,4 @@
 |---|---|---|---|---|---|---|---|
 | *chance* | 0.250 | 0.250 |  |  |  |  |  |
 | *logistic regression (204 bands)* | 0.885 [0.870, 0.900] | 0.963 [0.954, 0.971] | 0.635 · 0.743 | 0.975 · 0.997 | 0.980 · 0.997 | 0.940 · 0.979 | 0.895 · 0.990 |
-| **CNN, attention pool** | in progress (11 fold files, 5 of 5 folds) |  |  |  |  |  |  |
+| **CNN, attention pool** | 0.884 [0.870, 0.897] | 0.967 [0.961, 0.973] | 0.610 · 0.685 | 0.975 · 1.000 | 0.990 · 1.000 | 0.960 · 0.988 | 0.885 · 1.000 |
