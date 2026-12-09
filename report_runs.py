@@ -10,10 +10,10 @@ from pathlib import Path
 import numpy as np
 import torch
 
-import make_results as MR   # panels, resamples and scores: a number here equals the same number in COMPARISONS.md
+import make_results as MR   # panels, resamples and scores, shared with set 2 (tuning_grid/score_grid.py)
 from helpers.log import get_logger
 from helpers.pca_common import VARIETIES, get_device
-from helpers.report_tables import FOLDS as FOLD_NAMES, cell as fmt, table
+from helpers.report_tables import FOLDS as FOLD_NAMES, cell as fmt, table as _table
 from scoring import all_metrics   # the disease folder's yes/no metrics (imported through make_results' path)
 
 ROOT = MR.ROOT
@@ -24,15 +24,18 @@ FAMILIES = {"variety": ROOT / "variety_classification", "disease": ROOT / "disea
 PLAN_ADAMW = (0.001, 0.01, 0.5)                  # lr, weight decay, dropout of the plan's runs
 GRID_NAME = re.compile(r"_(lr|wd|dropout)\d")    # a tuning-grid folder has one of these in its name
 VARIETY_TASK = "Variety (4 classes), all 998 leaves"
-# Added 2026-12-02 at the user's request: leafroll on all 998 leaves, Cab Franc included (1 leafroll leaf in 250).
-# Not in the plan. Only the six-head models predicted Cab Franc leaves for leafroll (their leafroll head scores every
-# leaf, though Cab Franc was masked in its loss); the single-task leafroll CNNs never saw or scored Cab Franc.
-# Logistic regression and the rule are refitted with Cab Franc in. Cab Franc is almost all negative, so telling the
-# variety apart raises every score here.
-LEAFROLL_ALL = MR.Setting("leafroll", "pooled, all 998 leaves, Cab Franc included",
-                          "all_with_cab_franc", tuple(VARIETIES))
-ALL_SETTINGS = [*MR.SETTINGS[:MR.SETTINGS.index(MR.LEAFROLL_POOLED) + 1], LEAFROLL_ALL,
-                *MR.SETTINGS[MR.SETTINGS.index(MR.LEAFROLL_POOLED) + 1:]]
+# Pooled = all 998 leaves, trained and scored, for every model (since 2026-12-08). Pooled leafroll (source
+# "all998") keeps Cab Franc (1 leafroll leaf in 250): single-task runs from run_pooled_998.py, six-head runs from
+# the *_all998 folders; logistic regression and the rule are refitted on all 998 leaves. Cab Franc is almost all
+# negative, so telling the variety apart raises every pooled leafroll score: read it against the rule.
+ALL_SETTINGS = MR.SETTINGS
+
+
+def table(header: list[str], rows: list[list[str]]) -> list[str]:
+    """helpers.report_tables.table, refusing a row whose cell count differs from the header's."""
+    bad = [r for r in rows if len(r) != len(header)]
+    assert not bad, f"{len(bad)} rows do not match the header {header}: {bad[0]}"
+    return _table(header, rows)
 
 
 # --------------------------------------------------------------------------
@@ -89,7 +92,8 @@ class Scored:
     name: str
     score: MR.Score
     P: np.ndarray                    # ensemble on the panel's leaves, (n,) or (n, K)
-    val: np.ndarray | None = None    # (5 folds,) seed 0's validation loss, the one selection uses; None if not comparable
+    val: np.ndarray | None = None    # (5 folds,) mean over seeds of each seed's lowest validation loss; None if not comparable
+    own_val: np.ndarray | None = None   # the same loss even when not comparable across kinds (six-head variety heads)
 
 
 def seeds_text(seeds: dict) -> str:
@@ -108,7 +112,7 @@ def seeds_text(seeds: dict) -> str:
     return "; ".join(parts)
 
 
-def with_cab_franc_baseline(meta998, y: np.ndarray, device: torch.device, bands: str) -> np.ndarray:
+def pooled998_baseline(meta998, y: np.ndarray, device: torch.device, bands: str) -> np.ndarray:
     """Logistic regression (the shared recipe) fitted and scored on all 998 leaves, out of fold, (998,)."""
     fold = MR.disease_lr.fold_of(meta998)
     feats = MR.disease_lr.load_features("all", device, bands)
@@ -119,7 +123,7 @@ def with_cab_franc_baseline(meta998, y: np.ndarray, device: torch.device, bands:
     return p
 
 
-def with_cab_franc_rule(meta998, y: np.ndarray) -> np.ndarray:
+def pooled998_rule(meta998, y: np.ndarray) -> np.ndarray:
     """The variety-only rule (make_results.variety_rule) with every variety in, Cab Franc too, out of fold, (998,)."""
     fold, variety = MR.disease_lr.fold_of(meta998), meta998.variety.to_numpy()
     p = np.full(len(y), np.nan)
@@ -154,15 +158,15 @@ def build_tasks(meta998, device: torch.device) -> list[Task]:
             panels[(s.task, s.scored)] = MR.panel_of(idx, y, group, 2, device)
         panel = panels[(s.task, s.scored)]
         t = Task(f"{MR.TASK_NAME[s.task]}, {s.title}", panel, s, 0.5, float(panel.y.double().mean()))
-        if s is LEAFROLL_ALL:
+        if s.source == "all998":   # the standard recipes leave Cab Franc out of leafroll: refit on all 998
             for b in MR.BANDS:
-                P = with_cab_franc_baseline(meta998, y, device, b)
+                P = pooled998_baseline(meta998, y, device, b)
                 t.refs[(MR.BASELINE, b)] = Scored(None, MR.BASELINE, MR.score_model(panel, P[None]), P)
-            P = with_cab_franc_rule(meta998, y)
+            P = pooled998_rule(meta998, y)
             t.refs[(MR.RULE, "all")] = Scored(None, MR.RULE, MR.score_model(panel, P[None]), P)
             tasks.append(t)
             continue
-        meta = MR.disease_lr.load_meta(s.source)
+        meta = MR.leaf_table(s.source)
         to998 = MR.positions(meta998, meta)
         for b in MR.BANDS:
             if (s.source, s.task, b) not in base:
@@ -198,6 +202,12 @@ def adamw_setting(c: dict) -> tuple[str, bool]:
     return f"AdamW lr {s[0]:g}, weight decay {s[1]:g}, dropout {s[2]:g}", s == PLAN_ADAMW
 
 
+def complete(m) -> bool:
+    """Every seed on every fold (5 x 5 fold files): only then is a model scored and on the pages (since 2026-12-08,
+    when 5 seeds became the rule everywhere); before that it is in progress."""
+    return len(m.seeds) == 5 and all(sorted(v) == list(MR.SEEDS) for v in m.seeds.values())
+
+
 def seed_map(path: Path) -> dict:
     """{fold: [seeds with a file]} for one model folder."""
     out: dict = {}
@@ -220,13 +230,17 @@ def find_models() -> list[Model]:
             text, _plan = adamw_setting(c)
             for run in sorted((folder / "runs").glob("*/*")):
                 if run.parent.name in MR.TASK_NAME:
+                    source = "all998" if folder.name.startswith("all998") else c["variety"]
                     models.append(Model("disease", folder, run, MR.cnn_name(c["backbone"], run.name), c["bands"], text,
-                                        not GRID_NAME.search(folder.name), source=c["variety"], task=run.parent.name))
+                                        not GRID_NAME.search(folder.name), source=source, task=run.parent.name))
     for folder in sorted(p for p in MR.MOO.iterdir() if (p / "config.json").exists()):
         c = flat_config(folder)
         cfg = json.loads((folder / "config.json").read_text())
         opt, net = c["optimizer"], c["backbone"]
         bands = "rgb" if folder.name.startswith(f"{net}_{opt}_rgb") else "all"
+        wd = c["weight_decay"] if opt == "adamw" else c["sgd_weight_decay"]
+        if not folder.name.endswith("_all998") or (wd, c["dropout"]) != _grid().MOO_FIXED[opt]:
+            continue   # six-head pages: all 998 leaves (unmasked), fixed weight decay and dropout (2026-12-08)
         for method in MR.METHODS:
             if not (folder / method).is_dir():
                 continue
@@ -249,13 +263,14 @@ def find_models() -> list[Model]:
 def read_model(m: Model, to998: np.ndarray, paths: np.ndarray) -> dict:
     """A model's predictions over the 998 leaves, as the mean over the seeds that finished each fold.
 
-    :return: {key: (998, *shape) ensemble, NaN where untested}, {key: (5,) seed 0's validation loss per fold}.
+    :return: {key: (998, *shape) ensemble, NaN where untested}, {key: (5,) validation loss per fold: the mean over
+        that fold's finished seeds of each seed's lowest loss (all 5 seeds once the sweep is done; set 2 uses the same)}.
     """
     keys = {"variety": [("prob", "val_loss")], "disease": [("prob", "val_loss")],
             "moo": [(f"prob_{c}", f"val_loss_{c}") for c in MR.MOO_CHECKPOINTS]}[m.kind]
     shape = {"variety": (4,), "disease": (), "moo": (6,)}[m.kind]
     stack = {k: np.full((len(MR.SEEDS), MR.N_LEAVES, *shape), np.nan) for k, _ in keys}
-    val = {k: np.full(5, np.nan) for k, _ in keys}
+    per_seed = {k: [[] for _ in range(5)] for k, _ in keys}
     for k, seeds in m.seeds.items():
         for s in seeds:
             try:
@@ -267,9 +282,9 @@ def read_model(m: Model, to998: np.ndarray, paths: np.ndarray) -> dict:
                 assert list(d["paths"]) == list(paths[leaves]), f"{m.path}: leaf order differs"
             for pk, vk in keys:
                 stack[pk][s, leaves] = d[pk]
-                if s == 0:
-                    v = np.asarray(d[vk], dtype=float)
-                    val[pk][k] = np.nanmin(v) if np.isfinite(v).any() else np.inf   # a diverged run is the worst
+                v = np.asarray(d[vk], dtype=float)
+                per_seed[pk][k].append(np.nanmin(v) if np.isfinite(v).any() else np.inf)   # diverged: the worst
+    val = {pk: np.array([np.mean(x) if x else np.nan for x in folds]) for pk, folds in per_seed.items()}
     with warnings.catch_warnings():
         warnings.simplefilter("ignore", RuntimeWarning)   # leaves no seed tested: NaN, as wanted
         return {k: np.nanmean(v, 0) for k, v in stack.items()}, val
@@ -288,15 +303,14 @@ def model_tasks(m: Model, tasks: list[Task]) -> list[tuple[Task, str, list[int] 
         return [(tasks[0], "prob", None, True)]
     if m.kind == "disease":
         out = [(t, "prob", None, True) for s, t in by_setting.items() if s.source == m.source and s.task == m.task]
-        if m.source == "baco_chardonnay_vidal" and m.task == "leafroll":   # leafroll never uses Cab Franc anyway
-            out.append((by_setting[MR.LEAFROLL_POOLED], "prob", None, True))
         return out
+    # Six heads: one checkpoint for every task, the epoch with the lowest summed validation loss of all six heads
+    # (the user's choice, 2026-12-08: one network for all tasks). The per-task checkpoints stay in the fold files.
+    # That summed loss compares only among six-head models, so it never ranks them against single-task CNNs.
     out = []
     for task, _title, setting in MR.MOO_TASKS:
         t = tasks[0] if setting is None else by_setting[setting]
-        out.append((t, f"prob_{task}", MR.MOO_CHECKPOINTS[task], setting is not None))
-        if setting is MR.LEAFROLL_POOLED:   # the same head on all 998 leaves; selection among six-head models only
-            out.append((by_setting[LEAFROLL_ALL], f"prob_{task}", MR.MOO_CHECKPOINTS[task], True))
+        out.append((t, "prob_all", MR.MOO_CHECKPOINTS[task], False))
     return out
 
 
@@ -311,11 +325,11 @@ def score_all(models: list[Model], tasks: list[Task], meta998) -> dict:
             continue
         if m.kind == "disease":
             if m.source not in to998:
-                to998[m.source] = MR.positions(meta998, MR.disease_lr.load_meta(m.source))
+                to998[m.source] = MR.positions(meta998, MR.leaf_table(m.source))
             idx = to998[m.source]
         else:
             idx = np.arange(MR.N_LEAVES)
-        done = len(m.seeds) == 5
+        done = complete(m)
         pred, val = read_model(m, idx, paths) if done else (None, None)
         for t, key, heads, comparable in model_tasks(m, tasks):
             if not done:
@@ -329,7 +343,8 @@ def score_all(models: list[Model], tasks: list[Task], meta998) -> dict:
             if not np.isfinite(P).all():
                 out[m.path].append((t, "diverged (no prediction for some leaves)"))
                 continue
-            sc = Scored(m, m.name, MR.score_model(t.panel, P[None]), P, val[key] if comparable else None)
+            sc = Scored(m, m.name, MR.score_model(t.panel, P[None]), P, val[key] if comparable else None,
+                        val[key])
             t.entries.append(sc)
             out[m.path].append((t, sc))
     return out
@@ -355,8 +370,8 @@ def counts(t: Task) -> str:
 
 
 def score_cells(sc: MR.Score) -> list[str]:
-    """Balanced accuracy, AUPRC and AUC with intervals."""
-    return [fmt(sc.ba, sc.ba_ci), fmt(sc.ap, sc.ap_ci), fmt(sc.auc, sc.auc_ci)]
+    """Balanced accuracy and AUPRC with intervals (the only metrics shown, since 2026-12-08)."""
+    return [fmt(sc.ba, sc.ba_ci), fmt(sc.ap, sc.ap_ci)]
 
 
 def fold_cells(t: Task, s: Scored, fold: np.ndarray) -> list[str]:
@@ -370,9 +385,9 @@ def fold_cells(t: Task, s: Scored, fold: np.ndarray) -> list[str]:
 
 def task_section(t: Task, rows: list, bands: str, fold: np.ndarray, varieties: np.ndarray) -> list[str]:
     """One task in a run folder's final_report.md: references, then this folder's models, then per variety."""
-    head = ["model", "bal. acc. [95% CI]", "AUPRC [95% CI]", "AUC [95% CI]",
+    head = ["model", "bal. acc. [95% CI]", "AUPRC [95% CI]",
             *[f"{f}: BA · AUPRC" for f in FOLD_NAMES]]
-    body = [["*chance*", f"{t.chance_ba:.3f}", f"{t.chance_ap:.3f}", "0.500", *[""] * 5]]
+    body = [["*chance*", f"{t.chance_ba:.3f}", f"{t.chance_ap:.3f}", *[""] * 5]]
     refs = [t.refs[k] for k in ((MR.RULE, "all"), (MR.BASELINE, bands)) if k in t.refs]
     for r in refs:
         body.append([f"*{r.name}" + (f" ({MR.BANDS_NAME[bands]})*" if r.name == MR.BASELINE else "*"),
@@ -381,7 +396,7 @@ def task_section(t: Task, rows: list, bands: str, fold: np.ndarray, varieties: n
         if isinstance(s, Scored):
             body.append([f"**{name}**", *score_cells(s.score), *fold_cells(t, s, fold)])
         else:
-            body.append([f"**{name}**", s, *[""] * 7])
+            body.append([f"**{name}**", s, *[""] * 6])
     lines = [f"## {t.title} {counts(t)}", "", *table(head, body)]
     scored = [(n, s) for n, s in rows if isinstance(s, Scored)]
     vs = sorted(set(varieties))
@@ -438,7 +453,8 @@ def folder_title(ms: list[Model]) -> str:
     m = ms[0]
     what = {"variety": "Variety CNN", "disease": "Disease CNN", "moo": "Six-head CNN (MOO)"}[m.kind]
     if m.kind == "disease":
-        src = {"all": "all 998 leaves", "baco_chardonnay_vidal": "Baco + Chardonnay + Vidal"}.get(m.source, m.source)
+        src = {"all": "all 998 leaves", "all998": "all 998 leaves", "baco_chardonnay_vidal": "Baco + Chardonnay + Vidal"
+               }.get(m.source, m.source)
         return f"{what}: {MR.LABEL[flat_config(m.folder)['backbone']]}, {src}, {MR.BANDS_NAME[m.bands]}"
     if m.kind == "moo":
         net, opt = m.name.split(", ")[:2]   # "six-head CNN", "AdamW"
@@ -469,8 +485,9 @@ def folder_reports(models: list[Model], scored: dict, meta998) -> int:
                     "dropout 0.5")
         what = [f"{MR.TASK_NAME[m.task] + ', ' if m.task else ''}{m.name}"
                 + ("" if same else f" ({m.setting})") + ": "
-                + (seeds_text(m.seeds) if len(m.seeds) == 5 else f"in progress ({len(m.seeds)} of 5 folds so far)")
-                for m in ms if m.seeds]
+                + (seeds_text(m.seeds) if complete(m)
+                   else f"in progress ({sum(map(len, m.seeds.values()))} of 25 fold files so far)")
+                for m in ms if m.seeds and (not complete(m) or scored.get(m.path))]
         lines = [f"# {folder_title(ms)}", "",
                  f"**Training.** {m0.setting if same else 'see each model below'} ({plan}). "
                  f"Folder `{folder.relative_to(ROOT)}`.", "",
@@ -480,6 +497,8 @@ def folder_reports(models: list[Model], scored: dict, meta998) -> int:
         for m in ms:
             for t, s in scored.get(m.path, []):
                 tasks_here.setdefault(t.title, (t, []))[1].append((m.name, s))
+        if not tasks_here:   # no model here is on a page any more (748-leaf leafroll, masked six-head): keep its old report
+            continue
         for title, (t, rows) in tasks_here.items():
             fold, varieties = fold998[t.panel.idx], var998[t.panel.idx]
             lines += task_section(t, rows, m0.bands, fold, varieties)
@@ -505,8 +524,14 @@ def ref_cell(t: Task, key: tuple) -> str:
     return "" if r is None else f"{r.score.ba:.3f} · {r.score.ap:.3f}"
 
 
+def mean_own(e: Scored) -> float:
+    """mean_val on own_val: comparable only among models of the same kind (e.g. six-head variety heads)."""
+    v = np.where(np.isfinite(e.own_val), e.own_val, np.inf)
+    return float(v.mean())
+
+
 def mean_val(e: Scored) -> float:
-    """Mean over the 5 folds of seed 0's lowest validation loss; inf when a fold diverged or has no seed-0 file.
+    """Mean over the 5 folds of the per-fold validation loss (mean over seeds); inf when a fold diverged or has none.
 
     Every model of a task shares the same validation rows, so the means compare. A missing fold counts as
     worst rather than being skipped, so no model is ranked on four folds against others' five.
@@ -524,20 +549,19 @@ def by_validation(t: Task) -> tuple[list[Scored], list[Scored]]:
 
 def val_cell(e: Scored) -> str:
     """Mean validation loss, or why there is none."""
-    if e.val is None:
-        return "not comparable"
+    if e.val is None:   # the six-head variety heads: comparable among six-head models only
+        return "not comparable" if e.own_val is None else f"{mean_own(e):.4f} (six-head only)"
     v = mean_val(e)
     return f"{v:.4f}" if np.isfinite(v) else "diverged"
 
 
 def rank_rows(es: list[Scored], up: str = "", start: int = 0) -> list[list[str]]:
-    """Ranking rows: place, linked model, seeds, mean validation loss, BA, AUPRC, AUC."""
-    return [[str(start + i + 1), link(e, up), seeds_text(e.model.seeds), val_cell(e), fmt(e.score.ba, e.score.ba_ci),
-             fmt(e.score.ap, e.score.ap_ci), fmt(e.score.auc, e.score.auc_ci)] for i, e in enumerate(es)]
+    """Ranking rows: place, linked model, seeds, mean validation loss, BA, AUPRC."""
+    return [[str(start + i + 1), link(e, up), seeds_text(e.model.seeds), val_cell(e), *score_cells(e.score)]
+            for i, e in enumerate(es)]
 
 
-RANK_HEAD = ["#", "model · bands · setting", "seeds", "mean val. loss", "bal. acc. [95% CI]", "AUPRC [95% CI]",
-             "AUC [95% CI]"]
+RANK_HEAD = ["#", "model · bands · setting", "seeds", "mean val. loss", "bal. acc. [95% CI]", "AUPRC [95% CI]"]
 
 
 def method_key(e: Scored) -> tuple:
@@ -551,11 +575,15 @@ def chosen_setting(es: list[Scored]) -> Scored | None:
 
     The professor's rule: a method (network + its settings) is the same on all folds. Ties go to the plan's
     setting, then to the label, never to a test score. A method with no comparable validation loss on this task
-    (the six-head variety heads) keeps the plan's setting.
+    (the six-head variety heads, against the variety CNNs) is chosen on its own loss, which compares among the
+    method's own settings.
     """
     comp = [e for e in es if e.val is not None and np.isfinite(mean_val(e))]
     if comp:
         return min(comp, key=lambda e: (mean_val(e), not e.model.plan, e.model.label))
+    own = [e for e in es if e.own_val is not None and np.isfinite(mean_own(e))]
+    if own:
+        return min(own, key=lambda e: (mean_own(e), not e.model.plan, e.model.label))
     plan = sorted((e for e in es if e.model.plan), key=lambda e: e.model.label)
     return plan[0] if plan else None
 
@@ -584,14 +612,14 @@ def fixed_entries(t: Task, kind: str | None = None) -> list[Scored]:
 
 
 def fixed_table(t: Task, entries: list[Scored], up: str = "") -> list[str]:
-    """One task: chance, the references, then every method at its chosen setting, with BA, AUPRC and AUC."""
-    rows = [["*chance*", "", "", "", "", f"{t.chance_ba:.3f}", f"{t.chance_ap:.3f}", "0.500"]]
+    """One task: chance, the references, then every method at its chosen setting, with BA and AUPRC."""
+    rows = [["*chance*", "", "", "", "", f"{t.chance_ba:.3f}", f"{t.chance_ap:.3f}"]]
     rows += [[f"*{r.name}*", "" if k[0] == MR.RULE else MR.BANDS_NAME[k[1]], "", "", "", *score_cells(r.score)]
              for k, r in t.refs.items()]
     rows += [[method_name(t, e, up), MR.BANDS_NAME[e.model.bands], e.model.setting, seeds_text(e.model.seeds),
               val_cell(e), *score_cells(e.score)] for e in entries]
     return table(["method", "bands", "chosen setting", "seeds", "mean val. loss", "bal. acc. [95% CI]",
-                  "AUPRC [95% CI]", "AUC [95% CI]"], rows)
+                  "AUPRC [95% CI]"], rows)
 
 
 def spread_cell(entries: list[Scored]) -> str:
@@ -646,99 +674,50 @@ def all_runs_markdown(tasks: list[Task], pending: list[Model]) -> str:
 # --------------------------------------------------------------------------
 FAMILY_TITLE = {"variety": "Variety", "disease": "Disease", "moo": "MOO (six-head models)"}
 SETTINGS_TEXT = [
-    "**Training settings.** *Plan*: AdamW, learning rate 0.001, weight decay 0.01, dropout 0.5. *AdamW grid*: "
-    "learning rate 0.0003 / 0.001 / 0.003 × weight decay 1e-4 / 0.01 / 0.1 × dropout 0.25 / 0.5, the 17 "
-    "combinations other than the plan's. *SGD grid* (six-head models only): momentum 0.9, learning rate 0.001 / "
-    "0.003 / 0.01 / 0.03 / 0.1 × weight decay 5e-5 / 5e-4 / 5e-3 × dropout 0.25 / 0.5, 30 combinations.", "",
-    "**Fixed for every CNN.** Whole leaf on a 212 × 212 canvas, pixels SNV-normalised (RGB: normalised r, g, b per "
-    "pixel); batch 8; up to 80 epochs, early stopping with patience 15 on validation loss; augmentation; 5 folds, "
-    "each holding out one field row, with the next row for validation. Plan models train 5 seeds; a grid setting "
-    "trains seed 0, then seeds 1–4 on the folds where it had the lowest validation loss (tuning_grid/README.md).", ""]
-LEAF_SET = {"all": "all 998", "baco_chardonnay_vidal": "Baco + Chardonnay + Vidal", "Baco": "Baco only",
+    "Setting numbers as on the category's `RESULTS.md` settings table (1 = the plan's; 2–18 the AdamW grid; six heads: "
+    "the learning-rate sweep, AdamW 6 / 11 / 17 and SGD S5 / S11 / S17 / S23 / S29). A cell lists the settings "
+    "finished with 5 seeds on all 5 folds; \"–\" means none yet.", ""]
+LEAF_SET = {"all": "all 998", "all998": "all 998", "baco_chardonnay_vidal": "Baco + Chardonnay + Vidal", "Baco": "Baco only",
             "Chardonnay": "Chardonnay only", "Vidal": "Vidal only"}   # config "variety" -> words
 
 
-def coverage_cell(ms: list[Model], per_setting: int = 1) -> str:
-    """How many settings of a cell finished, and how many are still training ("–" if none started)."""
-    done = len({m.folder for m in ms if len(m.seeds) == 5}) if per_setting == 1 else sum(len(m.seeds) == 5 for m in ms)
-    running = sum(0 < len(m.seeds) < 5 for m in ms)
-    if not ms or (done == 0 and running == 0):
-        return "–"
-    return f"✓ {done}" + (f" (+{running} training)" if running else "")
-
-
 def family_config_markdown(kind: str, models: list[Model]) -> str:
-    """<category>/CONFIGURATIONS.md: which models were trained at which settings, built from the run folders."""
-    ms = [m for m in models if m.kind == kind and m.seeds]
-    title = f"# {FAMILY_TITLE[kind]}: configurations tested"
-    intro = ("Built by `report_runs.py` from the run folders on disk, so it lists what was actually trained. A cell "
-             "gives the number of finished settings (folders), or of models for the six-head grid (settings × methods); "
-             "\"–\" means not trained.")
-    lines = [title, "", intro, "", *SETTINGS_TEXT]
-    if kind in ("variety", "disease"):
-        names = list(dict.fromkeys(m.name for m in sorted(ms, key=lambda m: (not m.plan, m.name))))
-        cols = [("plan", "all"), ("plan", "rgb"), ("grid", "all"), ("grid", "rgb")]
-        head = ["model", "plan, 204 bands", "plan, RGB", "AdamW grid, 204 bands", "AdamW grid, RGB"]
-        if kind == "variety":
-            body = [[n, *(coverage_cell([m for m in ms if m.name == n and m.bands == b and m.plan == (g == "plan")])
-                          for g, b in cols)] for n in names]
-            lines += ["## CNNs", "", "One model per cell and setting, scored on the four varieties.", "",
-                      *table(head, body), ""]
-        else:
-            sets = [s for s in LEAF_SET if any(m.source == s for m in ms)]
-            lines += ["## CNNs", "", "Leafroll and red blotch are trained and scored separately. Each cell gives the "
-                      "number of finished settings and the leaf sets (listed below) they were trained on.", ""]
-            body = []
-            for n in names:
-                row = [n]
-                for g, b in cols:
-                    cells = {s: coverage_cell([m for m in ms if m.name == n and m.bands == b
-                                               and m.plan == (g == "plan") and m.source == s]) for s in sets}
-                    have = {s: c for s, c in cells.items() if c != "–"}
-                    if not have:
-                        row.append("–")
-                    elif len(set(have.values())) == 1:   # the same count wherever trained
-                        missing = [LEAF_SET[s] for s in sets if s not in have]
-                        row.append(f"{next(iter(have.values()))} on all {len(sets)} leaf sets" if not missing else
-                                   f"{next(iter(have.values()))} on {len(have)} leaf sets, not " + " or ".join(missing)
-                                   if len(have) > len(missing) else
-                                   f"{next(iter(have.values()))} on " + ", ".join(LEAF_SET[s] for s in have))
-                    else:
-                        row.append("; ".join(f"{LEAF_SET[s]} {c}" for s, c in have.items()))
-                body.append(row)
-            lines += [*table(head, body), "", "Leaf sets and tasks:", "",
-                      *table(["leaf set", "leafroll", "red blotch"],
-                             [[LEAF_SET[s], *("✓" if any(m.source == s and m.task == k for m in ms) else "–"
-                                              for k in ("leafroll", "red_blotch"))] for s in sets]),
-                      "", "Pooled leafroll trains on Baco + Chardonnay + Vidal only (Cab Franc has 1 leafroll leaf in "
-                      "250), also inside the \"all 998\" folders.", ""]
-        lr = sorted(p.name for p in (FAMILIES[kind] / "logistic_regression" / "results").iterdir() if p.is_dir())
-        lines += ["## Logistic regression", "", "Per-pixel SNV, the leaf's mean spectrum (204 numbers, or 3 on RGB), "
-                  "standardised, L2 logistic regression with balanced class weights; C from 1e-5 to 1e3 chosen by "
-                  "validation log-loss.", "",
-                  *table(["run folder", "bands"], [[f"`{n}`", "RGB" if n.endswith("rgb") else "204 bands"]
-                                                   for n in lr]), ""]
+    """<category>/CONFIGURATIONS.md: which settings are finished for every model on the pages, from the run folders."""
+    done = complete
+    on_pages = {(s.source, s.task) for s in MR.SETTINGS}
+    ms = [m for m in models if m.kind == kind and (kind != "disease" or (m.source, m.task) in on_pages)]
+    nums = lambda sel: number_list({setting_number(m) for m in sel if done(m)}) or "–"   # noqa: E731
+    lines = [f"# {FAMILY_TITLE[kind]}: configurations tested", "", *SETTINGS_TEXT]
+    if kind == "variety":
+        names = list(dict.fromkeys(m.name for m in sorted(ms, key=lambda m: m.name)))
+        lines += ["## CNNs", "", *table(["model", "204 bands", "RGB"],
+                                        [[n, *(nums([m for m in ms if m.name == n and m.bands == b]) for b in MR.BANDS)]
+                                         for n in names]), ""]
+    elif kind == "disease":
+        names = list(dict.fromkeys(m.name for m in sorted(ms, key=lambda m: m.name)))
+        labels = list(dict.fromkeys(LEAF_SET[s.source] for s in MR.SETTINGS))   # Baco, Chardonnay, Vidal, all 998
+        for task in ("leafroll", "red_blotch"):
+            lines += [f"## {MR.TASK_NAME[task]}", "",
+                      *table(["model", *(f"{lb}, {MR.BANDS_NAME[b]}" for b in MR.BANDS for lb in labels)],
+                             [[n, *(nums([m for m in ms if m.name == n and m.task == task and m.bands == b
+                                          and LEAF_SET[m.source] == lb]) for b in MR.BANDS for lb in labels)]
+                              for n in names]), ""]
     else:
-        nets = list(dict.fromkeys(m.name.split(",")[0] for m in ms))
-        cols = [("AdamW", True, "all"), ("AdamW", True, "rgb"), ("AdamW", False, "all"), ("SGD", False, "all")]
-        head = ["network", "plan, 204 bands", "plan, RGB", "AdamW grid, 204 bands", "SGD grid, 204 bands"]
+        keys = [tuple(MR.moo_name(nw, opt, "ls").split(", ")[:2]) for nw in MR.NETWORKS for opt in MR.OPTIMIZERS]
         body = []
-        for n in nets:
-            row = [n]
-            for opt, plan, b in cols:
-                sel = [m for m in ms if m.name.split(",")[0] == n and f", {opt}," in m.name and m.plan == plan
-                       and m.bands == b]
-                c = coverage_cell(sel, per_setting=0)
-                row.append(c if c == "–" else f"{c} models ({len({m.folder for m in sel})} × {len({m.path.name for m in sel})} "
-                                              "methods)")
+        for net, opt in keys:
+            row = [net, opt]
+            for b in MR.BANDS:
+                sel = [m for m in ms if m.name.startswith(f"{net}, {opt},") and m.bands == b]
+                n_done = sum(map(done, sel))
+                row.append(f"{nums(sel)} ({n_done} of {len(MR.METHODS) * len(_grid().moo_sweep(opt.lower()))} models)")
             body.append(row)
-        lines += ["## Six-head models", "", "Attention pooling. Each network is trained with each of the eight methods "
-                  "(LS, MGDA, MGDA-GN, MGDA-LN, MGDA-LGN, SVD-PGA, OSNMF-PGA, UPGrad) at each setting, with AdamW and "
-                  "with SGD. Each model keeps four checkpoints, the epoch with the lowest validation loss on the "
-                  "variety heads, on red blotch, on leafroll, or on all six; each head is scored from its own.", "",
-                  *table(head, body), ""]
+        lines += ["## Six-head models", "", *table(["network", "optimiser", "204 bands", "RGB"], body), ""]
+    if kind in ("variety", "disease"):
+        lr = sorted(p.name for p in (FAMILIES[kind] / "logistic_regression" / "results").iterdir() if p.is_dir())
+        lines += ["## Logistic regression", "",
+                  *table(["run folder", "bands"], [[f"`{n}`", "RGB" if n.endswith("rgb") else "204 bands"] for n in lr]), ""]
     return "\n".join(lines)
-
 
 def _grid():
     """tuning_grid/grid.py, imported here because tuning_grid/ is not on the path at the top."""
@@ -782,17 +761,20 @@ def number_list(nums: set) -> str:
     return ", ".join(out)
 
 
-def grid_settings_section(sgd: bool = False) -> list[str]:
-    """The numbered settings tables: AdamW 1-18 (1 = the plan's), and on request SGD S1-S30."""
+def grid_settings_section(moo: bool = False) -> list[str]:
+    """The numbered settings tables: AdamW 1-18 (1 = the plan's); for the six-head page only the learning-rate
+    sweep (grid.moo_sweep), AdamW and SGD (S1-S30 numbering)."""
     adamw, sgd_list = numbered_settings()
-    rows = [[str(k + 1), f"{lr:g}", f"{wd:g}", f"{do:g}", "plan" if k == 0 else ""]
-            for k, (lr, wd, do) in enumerate(adamw)]
-    out = ["### Settings", "", "AdamW:", "",
-           *table(["setting", "learning rate", "weight decay", "dropout", ""], rows), ""]
-    if sgd:   # the plan's SGD runs: weight decay 5e-4, dropout 0.5, one of the 5 rates per method
-        rows = [[f"S{k + 1}", f"{lr:g}", f"{wd:g}", f"{do:g}", "plan rate" if (wd, do) == (5e-4, 0.5) else ""]
-                for k, (lr, wd, do) in enumerate(sgd_list)]
-        out += ["SGD (momentum 0.9):", "", *table(["setting", "learning rate", "weight decay", "dropout", ""], rows), ""]
+    head = ["setting", "learning rate", "weight decay", "dropout", ""]
+    if not moo:
+        rows = [[str(k + 1), f"{lr:g}", f"{wd:g}", f"{do:g}", "plan" if k == 0 else ""]
+                for k, (lr, wd, do) in enumerate(adamw)]
+        return ["### Settings", "", "AdamW:", "", *table(head, rows), ""]
+    G = _grid()
+    out = ["### Settings", ""]
+    for opt, label, look, pre in (("adamw", "AdamW", adamw, ""), ("sgd", "SGD (momentum 0.9)", sgd_list, "S")):
+        rows = [[f"{pre}{look.index(st) + 1}", f"{st[0]:g}", f"{st[1]:g}", f"{st[2]:g}"] for st in G.moo_sweep(opt)]
+        out += [f"{label}:", "", *table(head[:4], rows), ""]
     return out
 
 
@@ -805,41 +787,45 @@ def variety_tried_rows(ms: list[Model]) -> list[list[str]]:
     return rows
 
 
-def variety_set2_rows(t: Task) -> list[list[str]]:
-    """Set 2 on the variety task: each CNN with the full AdamW grid, each fold on its own validation row's choice.
-
-    Read through tuning_grid/score_grid.py, so the numbers equal RESULTS_TUNED.md's. Imported here, not at the top,
-    because score_grid imports this module.
-    """
+def _score_grid():
+    """tuning_grid/score_grid.py, imported here (not at the top) because it imports this module."""
     import sys
     if str(ROOT / "tuning_grid") not in sys.path:
         sys.path.insert(0, str(ROOT / "tuning_grid"))
     import score_grid as SG
-    rows = []
-    for nw in MR.NETWORKS:
-        tu = SG.variety_tuned(nw)
-        if isinstance(tu, str):
-            rows.append([MR.cnn_name(nw, "mean"), "204 bands", tu, "", "", ""])
-            continue
-        sc = MR.score_model(t.panel, tu.prob[:, t.panel.idx])
-        picks = "; ".join(f"F{k + 1} {SG.short(SG.SETTINGS[c])}" for k, c in enumerate(tu.chosen))
-        rows.append([MR.cnn_name(nw, "mean"), "204 bands", picks, *score_cells(sc)])
-    return rows
+    return SG
 
 
-def variety_results_markdown(t: Task, models: list[Model]) -> str:
+def set2_table(t: Task, meta998, kind: str, with_task: bool = False) -> tuple[list[list[str]], str]:
+    """Set 2 on one task for one kind (variety, disease or moo), the same rows as RESULTS_TUNED.md.
+
+    :return: rows ([task,] method, bands, setting chosen per fold or why not ready, BA, AUPRC) and a summary
+        "median BA (range), n of N ready".
+    """
+    rows, ba = [], []
+    for _k, name, b, picks, sc in _score_grid().set2_rows(t, meta998, kinds=(kind,)):
+        ready = not isinstance(sc, str)
+        rows.append(([t.title] if with_task else []) + [name, MR.BANDS_NAME[b], picks if ready else sc,
+                                                        *(score_cells(sc) if ready else ["", ""])])
+        if ready:
+            ba.append(sc.ba)
+    summary = (f"{np.median(ba):.3f} ({min(ba):.3f}–{max(ba):.3f}), {len(ba)} of {len(rows)} ready" if ba
+               else f"0 of {len(rows)} ready")
+    return rows, summary
+
+
+def variety_results_markdown(t: Task, models: list[Model], meta998) -> str:
     """variety_classification/RESULTS.md: what was tried, set 1 (one setting per method, ranked by validation
     loss, 204 bands and RGB), set 2 (the grid tuned per fold), then every model at every setting."""
-    ms = [m for m in models if m.kind == "variety" and len(m.seeds) == 5]
+    ms = [m for m in models if m.kind == "variety" and complete(m)]
     es = [e for e in t.entries if e.model.kind == "variety"]
     refs = {k: r for k, r in t.refs.items()}
-    head = ["model", "bands", "setting", "seeds", "mean val. loss", "bal. acc. [95% CI]", "AUPRC [95% CI]",
-            "AUC [95% CI]"]
-    chance = ["*chance*", "", "", "", "", f"{t.chance_ba:.3f}", f"{t.chance_ap:.3f}", "0.500"]
+    head = ["model", "bands", "setting", "seeds", "mean val. loss", "bal. acc. [95% CI]", "AUPRC [95% CI]"]
+    chance = ["*chance*", "", "", "", "", f"{t.chance_ba:.3f}", f"{t.chance_ap:.3f}"]
 
     def ref_row(bands: str, width: int) -> list[str]:
         r = refs[(MR.BASELINE, bands)]
-        return [f"*{r.name}*", MR.BANDS_NAME[bands], *[""] * (width - 5), *score_cells(r.score)]
+        return [f"*{r.name}*", MR.BANDS_NAME[bands], *[""] * (width - 4), *score_cells(r.score)]
 
     def row(e: Scored) -> list[str]:
         return [f"[{e.name}](../{e.model.report})", MR.BANDS_NAME[e.model.bands], e.model.setting,
@@ -855,7 +841,7 @@ def variety_results_markdown(t: Task, models: list[Model]) -> str:
         "- **Bands:** all 204 bands (each pixel SNV-normalised) or RGB (the bands nearest 640, 550 and 460 nm, each "
         "pixel's r, g, b normalised).",
         "- **Plan setting** (setting 1; every CNN, both band sets): AdamW, learning rate 0.001, weight decay 0.01, dropout 0.5.",
-        "- **AdamW grid** (CNN and small ResNet with mean pooling, 204 bands; `tuning_grid/`): learning rate 0.0003 / "
+        "- **AdamW grid** (every CNN, both poolings, 204 bands and RGB; `tuning_grid/`): learning rate 0.0003 / "
         "0.001 / 0.003 × weight decay 0.0001 / 0.01 / 0.1 × dropout 0.25 / 0.5, the 17 settings other than the plan's (settings 2–18).",
         "- **The same for every CNN:** whole leaf on a 212 × 212 canvas; batch 8; rotations and flips; up to 80 "
         "epochs, stopping early on the validation row's loss (patience 15); cross-entropy; 5 seeds (0–4).",
@@ -873,42 +859,16 @@ def variety_results_markdown(t: Task, models: list[Model]) -> str:
                          + [[str(i + 1), *row(e)] for i, e in enumerate(ranked)]), ""]
     lines += [
         "## Set 2: the grid, tuned per fold", "",
-        *table(["model", "bands", "setting chosen per fold (F = fold)", "bal. acc. [95% CI]", "AUPRC [95% CI]",
-                "AUC [95% CI]"],
-               [["*chance*", "", "", f"{t.chance_ba:.3f}", f"{t.chance_ap:.3f}", "0.500"],
-                ref_row("all", 6)] + variety_set2_rows(t)), "",
+        *table(["model", "bands", "setting chosen per fold (F = fold)", "bal. acc. [95% CI]", "AUPRC [95% CI]"],
+               [["*chance*", "", "", f"{t.chance_ba:.3f}", f"{t.chance_ap:.3f}"],
+                ref_row("all", 5), ref_row("rgb", 5)] + set2_table(t, meta998, "variety")[0]), "",
         "## All results", "",
         *table(head, [chance, ref_row("all", len(head)), ref_row("rgb", len(head))]
                + [row(e) for e in sorted(es, key=lambda e: (e.model.bands != "all", e.name, mean_val(e)))]), ""]
     return "\n".join(lines)
 
 
-def disease_set2(t: Task, meta998, cache: dict) -> list[list[str]]:
-    """Set 2 on one disease task: CNN and small ResNet (mean pooling, 204 bands) tuned per fold on the AdamW grid.
 
-    Read through tuning_grid/score_grid.py, so the numbers equal RESULTS_TUNED.md's (CNN + CBAM is added on
-    pooled red blotch, the one task where it has the grid). Empty for tasks set 2 does not score.
-    """
-    import sys
-    if str(ROOT / "tuning_grid") not in sys.path:
-        sys.path.insert(0, str(ROOT / "tuning_grid"))
-    import score_grid as SG
-    s = t.setting
-    if not any(s is x for x in MR.SETTINGS):
-        return []
-    rows = []
-    for nw in MR.NETWORKS + SG.EXTRA.get((s.source, s.task), ()):
-        key = (s.source, s.task, nw)
-        if key not in cache:   # red blotch on all 998 is scored twice (with and without Cab Franc)
-            cache[key] = SG.disease_tuned(s.source, s.task, nw, MR.positions(meta998, MR.disease_lr.load_meta(s.source)))
-        tu = cache[key]
-        if isinstance(tu, str):
-            rows.append([t.title, MR.cnn_name(nw, "mean"), tu, "", "", ""])
-            continue
-        sc = MR.score_model(t.panel, tu.prob[:, t.panel.idx])
-        picks = "; ".join(f"F{k + 1} {SG.short(SG.SETTINGS[c])}" for k, c in enumerate(tu.chosen))
-        rows.append([t.title, MR.cnn_name(nw, "mean"), picks, *score_cells(sc)])
-    return rows
 
 
 def disease_tried_rows(ms: list[Model]) -> list[list[str]]:
@@ -916,12 +876,13 @@ def disease_tried_rows(ms: list[Model]) -> list[list[str]]:
     rows = []
     for (name, bands) in dict.fromkeys((m.name, m.bands) for m in sorted(ms, key=lambda m: (m.bands != "all", m.name))):
         mine = [m for m in ms if m.name == name and m.bands == bands]
-        sets = [s for s in LEAF_SET if any(m.source == s for m in mine)]
-        nums = {s: number_list({setting_number(m) for m in mine if m.source == s}) for s in sets}
+        # "all" (pooled red blotch) and "all998" (pooled leafroll) are both the 998 pooled leaves
+        labels = list(dict.fromkeys(LEAF_SET[s] for s in LEAF_SET if any(m.source == s for m in mine)))
+        nums = {lb: number_list({setting_number(m) for m in mine if LEAF_SET[m.source] == lb}) for lb in labels}
         by = {}   # leaf sets that share the same settings
-        for s in sets:
-            by.setdefault(nums[s], []).append(LEAF_SET[s])
-        rows.append([name, MR.BANDS_NAME[bands], ", ".join(LEAF_SET[s] for s in sets),
+        for lb in labels:
+            by.setdefault(nums[lb], []).append(lb)
+        rows.append([name, MR.BANDS_NAME[bands], ", ".join(labels),
                      next(iter(by)) if len(by) == 1 else "; ".join(f"{n} on {', '.join(v)}" for n, v in by.items())])
     return rows
 
@@ -929,14 +890,13 @@ def disease_tried_rows(ms: list[Model]) -> list[list[str]]:
 def disease_results_markdown(tasks: list[Task], models: list[Model], meta998) -> str:
     """disease_classification/RESULTS.md: what was tried, a summary, set 1 per task (one setting per method,
     ranked by validation loss within each band set), set 2 (the grid tuned per fold), then every model."""
-    ms = [m for m in models if m.kind == "disease" and len(m.seeds) == 5
-          and not (m.source == "baco_chardonnay_vidal" and m.task == "red_blotch")]   # no longer on the pages
-    ts = [t for t in tasks if t.setting is not None and any(e.model.kind == "disease" for e in t.entries)]
-    head = ["#", "method", "bands", "setting", "seeds", "mean val. loss", "bal. acc. [95% CI]", "AUPRC [95% CI]",
-            "AUC [95% CI]"]
+    on_pages = {(s.source, s.task) for s in MR.SETTINGS}   # not the 748-leaf or Baco + Chardonnay + Vidal runs
+    ms = [m for m in models if m.kind == "disease" and complete(m) and (m.source, m.task) in on_pages]
+    ts = [t for t in tasks if t.setting is not None]   # every disease task, with its references, even before models finish
+    head = ["#", "method", "bands", "setting", "seeds", "mean val. loss", "bal. acc. [95% CI]", "AUPRC [95% CI]"]
 
     def refs(t: Task) -> list[list[str]]:
-        out = [["", "*chance*", "", "", "", "", f"{t.chance_ba:.3f}", f"{t.chance_ap:.3f}", "0.500"]]
+        out = [["", "*chance*", "", "", "", "", f"{t.chance_ba:.3f}", f"{t.chance_ap:.3f}"]]
         return out + [["", f"*{r.name}*", "" if k[0] == MR.RULE else MR.BANDS_NAME[k[1]], "", "", "",
                        *score_cells(r.score)] for k, r in t.refs.items()]
 
@@ -953,19 +913,15 @@ def disease_results_markdown(tasks: list[Task], models: list[Model], meta998) ->
         e = ranked(es)[0]
         return f"{e.name}: {e.score.ba:.3f} · {e.score.ap:.3f}"
 
-    cache: dict = {}
-    set2 = {t.title: disease_set2(t, meta998, cache) for t in ts}
+    set2 = {t.title: set2_table(t, meta998, "disease", with_task=True) for t in ts}
     summary = []
     for t in ts:
         s1 = [e for e in fixed_entries(t, "disease")]
-        two = {r[1]: (f"{float(r[3].split()[0]):.3f} · {float(r[4].split()[0]):.3f}" if r[3] else r[2])
-               for r in set2[t.title]}
         summary.append([t.title, f"{t.chance_ba:.3f} · {t.chance_ap:.3f}", ref_cell(t, (MR.RULE, "all")),
                         ref_cell(t, (MR.BASELINE, "all")),
                         top_cell(t, [e for e in s1 if e.model.bands == "all"]),
                         top_cell(t, [e for e in s1 if e.model.bands == "rgb"]),
-                        two.get(MR.cnn_name("small_cnn", "mean"), "–"),
-                        two.get(MR.cnn_name("small_resnet", "mean"), "–")])
+                        set2[t.title][1]])
     lines = [
         "# Disease: results", "",
         "## What was tried", "",
@@ -976,12 +932,13 @@ def disease_results_markdown(tasks: list[Task], models: list[Model], meta998) ->
         "- **Bands:** all 204 bands (each pixel SNV-normalised) or RGB (the bands nearest 640, 550 and 460 nm, each "
         "pixel's r, g, b normalised).",
         "- **Leaves trained on:** one variety at a time (Baco, Chardonnay, Vidal; Cab Franc has too few positives), "
-        "or all 998 leaves. Pooled leafroll always leaves Cab Franc out (1 leafroll leaf in 250).",
-        "- **Plan setting** (setting 1; every CNN, every leaf set; RGB on most): AdamW, learning rate 0.001, weight decay 0.01, "
-        "dropout 0.5.",
-        "- **AdamW grid** (`tuning_grid/`, 204 bands): learning rate 0.0003 / 0.001 / 0.003 × weight decay 0.0001 / "
-        "0.01 / 0.1 × dropout 0.25 / 0.5, the 17 settings other than the plan's (settings 2–18). CNN and small ResNet with mean "
-        "pooling on every leaf set; CNN + CBAM with mean pooling on red blotch, all 998 leaves.",
+        "or pooled: all 998 leaves, trained and scored, for both diseases (pooled leafroll keeps Cab Franc, which has "
+        "1 leafroll leaf in 250).",
+        "- **Plan setting** (setting 1; every CNN, every leaf set, 204 bands and RGB): AdamW, learning rate 0.001, "
+        "weight decay 0.01, dropout 0.5.",
+        "- **AdamW grid** (`tuning_grid/`; every CNN, both poolings, every leaf set, 204 bands and RGB): learning "
+        "rate 0.0003 / 0.001 / 0.003 × weight decay 0.0001 / 0.01 / 0.1 × dropout 0.25 / 0.5, the 17 settings other "
+        "than the plan's (settings 2–18).",
         "- **The same for every CNN:** whole leaf on a 212 × 212 canvas; batch 8; rotations and flips; up to 80 "
         "epochs, stopping early on the validation row's loss (patience 15); class-weighted cross-entropy; 5 seeds.",
         "- **Logistic regression:** the leaf's mean spectrum (204 numbers, or 3 on RGB), standardised, L2 with "
@@ -989,7 +946,7 @@ def disease_results_markdown(tasks: list[Task], models: list[Model], meta998) ->
         *table(["CNN", "bands", "leaves trained on", "settings trained"], disease_tried_rows(ms)), "",
         "## Summary", "",
         *table(["task", "chance", "variety-only rule", "logistic regression (204 bands)", "set 1, top (204 bands)",
-                "set 1, top (RGB)", "set 2, CNN, mean pool", "set 2, small ResNet, mean pool"], summary), "",
+                "set 1, top (RGB)", "set 2, BA median (range)"], summary), "",
         "## Set 1: one setting per method, the same on every fold", ""]
     for t in ts:
         es = fixed_entries(t, "disease")
@@ -999,8 +956,8 @@ def disease_results_markdown(tasks: list[Task], models: list[Model], meta998) ->
         lines += [f"### {t.title}", "", *table(head, body), ""]
     lines += [
         "## Set 2: the grid, tuned per fold", "",
-        *table(["task", "method", "setting chosen per fold (F = fold)", "bal. acc. [95% CI]", "AUPRC [95% CI]",
-                "AUC [95% CI]"], [r for t in ts for r in set2[t.title]]), "",
+        *table(["task", "method", "bands", "setting chosen per fold (F = fold)", "bal. acc. [95% CI]", "AUPRC [95% CI]"],
+               [r for t in ts for r in set2[t.title][0]]), "",
         "## All results", ""]
     for t in ts:
         es = sorted((e for e in t.entries if e.model.kind == "disease"),
@@ -1023,54 +980,21 @@ def moo_tried_rows(ms: list[Model]) -> list[list[str]]:
     return rows
 
 
-def moo_set2(t: Task, meta998) -> list[list[str]]:
-    """Set 2 on one task: each six-head method (204 bands) tuned per fold, as on RESULTS_TUNED.md.
 
-    Each test fold takes the setting with the lowest seed-0 validation loss on its own validation row, recorded by
-    tuning_grid/moo_stage2.py; read through score_grid.moo_tuned, so the numbers equal RESULTS_TUNED.md's.
-    """
-    import sys
-    if str(ROOT / "tuning_grid") not in sys.path:
-        sys.path.insert(0, str(ROOT / "tuning_grid"))
-    import score_grid as SG
-    heads_on = [(ck, st) for ck, _title, st in MR.MOO_TASKS] + [("leafroll", LEAFROLL_ALL)]
-    cks = [ck for ck, st in heads_on if (st is None and t.setting is None) or (st is not None and st is t.setting)]
-    if not cks:
-        return []
-    ck = cks[0]
-    paths = meta998.path.to_numpy()
-    rows = []
-    for opt in MR.OPTIMIZERS:
-        settings = SG.SETTINGS if opt == "adamw" else SG.SGD_SETTINGS
-        for nw in MR.NETWORKS:
-            for method in MR.METHODS:
-                name = MR.moo_name(nw, opt, method)
-                P = SG.moo_tuned(nw, opt, method, ck, paths)
-                if isinstance(P, str):
-                    rows.append([name, P, "", "", ""])
-                    continue
-                heads = MR.MOO_CHECKPOINTS[ck]
-                P = P[:, :, heads]
-                P = P[:, :, 0] if len(heads) == 1 else P
-                rec = json.loads((SG.HERE / "results" / f"moo_{opt}_{nw}_{method}.json").read_text())
-                j = rec["checkpoints"].index(ck)
-                picks = "; ".join(f"F{k + 1} {SG.short(settings[rec['chosen_index'][k][j]])}" for k in MR.FOLDS)
-                rows.append([name, picks, *score_cells(MR.score_model(t.panel, P[:, t.panel.idx]))])
-    return rows
 
 
 def moo_results_markdown(tasks: list[Task], models: list[Model], meta998) -> str:
     """moo_single_task_learning/RESULTS.md: what was tried, a summary, set 1 per task (one setting per method,
     ranked by validation loss within each band set), set 2 (each method tuned per fold), then every model."""
-    ms = [m for m in models if m.kind == "moo" and len(m.seeds) == 5]
+    ms = [m for m in models if m.kind == "moo" and complete(m)]
     # Leafroll here is the six-head head on all 998 leaves, Cab Franc included (the user's choice, 2026-12-08);
     # the 748-leaf pooled leafroll (Cab Franc left out) stays on the other pages.
-    ts = [t for t in tasks if any(e.model.kind == "moo" for e in t.entries) and t.setting is not MR.LEAFROLL_POOLED]
-    head = ["#", "method", "bands", "setting", "seeds", "mean val. loss", "bal. acc. [95% CI]", "AUPRC [95% CI]",
-            "AUC [95% CI]"]
+    moo_settings = [st for _ck, _title, st in MR.MOO_TASKS]
+    ts = [t for t in tasks if any(t.setting is st for st in moo_settings)]   # the six-head tasks, even before models finish
+    head = ["#", "method", "bands", "setting", "seeds", "mean val. loss", "bal. acc. [95% CI]", "AUPRC [95% CI]"]
 
     def refs(t: Task) -> list[list[str]]:
-        out = [["", "*chance*", "", "", "", "", f"{t.chance_ba:.3f}", f"{t.chance_ap:.3f}", "0.500"]]
+        out = [["", "*chance*", "", "", "", "", f"{t.chance_ba:.3f}", f"{t.chance_ap:.3f}"]]
         return out + [["", f"*{r.name}*", "" if k[0] == MR.RULE else MR.BANDS_NAME[k[1]], "", "", "",
                        *score_cells(r.score)] for k, r in t.refs.items()]
 
@@ -1079,52 +1003,50 @@ def moo_results_markdown(tasks: list[Task], models: list[Model], meta998) -> str
                 seeds_text(e.model.seeds), val_cell(e), *score_cells(e.score)]
 
     def ranked(es: list[Scored]) -> list[Scored]:
-        return sorted(es, key=lambda e: (mean_val(e) if e.val is not None else np.inf, e.model.label))
+        # six-head models only here, so the variety heads' own loss ranks them among themselves
+        return sorted(es, key=lambda e: (mean_val(e) if e.val is not None else mean_own(e), e.model.label))
 
     def top_cell(es: list[Scored]) -> str:
         if not es:
             return "–"
         e = ranked(es)[0]
-        if e.val is None:   # the six-head variety heads: no comparable loss to rank on
-            return "not ranked (no comparable validation loss)"
         return f"{e.name}: {e.score.ba:.3f} · {e.score.ap:.3f}"
 
-    set2 = {t.title: moo_set2(t, meta998) for t in ts}
+    set2 = {t.title: set2_table(t, meta998, "moo") for t in ts}
     summary = []
     for t in ts:
         s1 = fixed_entries(t, "moo")
-        ba2 = [float(r[2].split()[0]) for r in set2[t.title] if r[2]]
         summary.append([t.title, f"{t.chance_ba:.3f} · {t.chance_ap:.3f}", ref_cell(t, (MR.RULE, "all")),
                         ref_cell(t, (MR.BASELINE, "all")),
                         top_cell([e for e in s1 if e.model.bands == "all"]),
                         top_cell([e for e in s1 if e.model.bands == "rgb"]),
-                        f"{np.median(ba2):.3f} ({min(ba2):.3f}–{max(ba2):.3f}), {len(ba2)} of {len(set2[t.title])} "
-                        "ready" if ba2 else "–"])
+                        set2[t.title][1]])
     lines = [
         "# MOO (six-head models): results", "",
         "## What was tried", "",
-        *grid_settings_section(sgd=True),
-        "- **One network, six outputs:** four variety heads, red blotch and leafroll, on a shared backbone; all 998 "
-        "leaves (leafroll masks Cab Franc, which has 1 leafroll leaf in 250).",
+        *grid_settings_section(moo=True),
+        "- **One network, six outputs:** four variety heads, red blotch and leafroll, on a shared backbone; every "
+        "head trains and is scored on all 998 leaves (leafroll keeps Cab Franc, which has 1 leafroll leaf in 250).",
         "- **Networks:** the small CNN and the small ResNet, attention pooling.",
         "- **Methods (how the six gradients are combined):** LS (plain sum), MGDA, MGDA-GN, MGDA-LN, MGDA-LGN, "
         "SVD-PGA, OSNMF-PGA, UPGrad.",
-        "- **Bands:** all 204 bands; RGB at the plan's AdamW setting only (listed in the table once finished).",
-        "- **AdamW:** the plan's setting (setting 1: learning rate 0.001, weight decay 0.01, dropout 0.5) and the "
-        "grid's other 17 (settings 2–18): learning rate 0.0003 / 0.001 / 0.003 × weight decay 0.0001 / 0.01 / 0.1 × dropout 0.25 / 0.5.",
-        "- **SGD** (momentum 0.9), the grid: learning rate 0.001 / 0.003 / 0.01 / 0.03 / 0.1 × weight decay 5e-5 / "
-        "5e-4 / 5e-3 × dropout 0.25 / 0.5, 30 settings (S1–S30); it includes the plan's five SGD rates (weight decay 5e-4, "
-        "dropout 0.5).",
-        "- **Seeds:** the plan's runs train 5 seeds; a grid setting trains seed 0, then seeds 1–4 only on the folds "
-        "where it was chosen (`tuning_grid/moo_stage2.py`).",
-        "- **Checkpoints:** each model keeps the epoch with the lowest validation loss on the variety heads, on red "
-        "blotch, on leafroll and on all six; each head is scored from its own.",
+        "- **Bands:** all 204 bands and RGB.",
+        "- **AdamW:** weight decay 0.1 and dropout 0.25 fixed; learning rate 0.0003 / 0.001 / 0.003 (settings 6, 11, 17).",
+        "- **SGD** (momentum 0.9): weight decay 0.005 and dropout 0.25 fixed; learning rate 0.001 / 0.003 / 0.01 / "
+        "0.03 / 0.1 (settings S5, S11, S17, S23, S29).",
+        "- **Why these are fixed:** across the full grid (AdamW settings 1–18, SGD S1–S30, seed 0), dropout 0.25 had "
+        "the lowest validation loss most often with both optimisers, and weight decay 0.005 with SGD; AdamW's weight "
+        "decay was a near-tie (0.1 had the smallest median excess loss). The other settings' runs stay on disk.",
+        "- **Seeds:** 5 per setting.",
+        "- **Checkpoint:** one for every task: the epoch with the lowest summed validation loss of all six heads, so "
+        "each model is one network for all tasks. (Training also saves each task's own best epoch; not used here.)",
         "- **The same for every model:** whole leaf on a 212 × 212 canvas; batch 8; rotations and flips; up to 80 "
         "epochs, early stopping with patience 15; class-weighted cross-entropy per head.", "",
         *table(["network", "optimiser", "bands", "settings trained", "methods", "models"], moo_tried_rows(ms)), "",
         "## Summary", "",
         *table(["task", "chance", "variety-only rule", "logistic regression (204 bands)", "set 1, top (204 bands)",
-                "set 1, top (RGB)", "set 2, BA median (range)"], summary), "",
+                "set 1, top (RGB)",
+                "set 2, BA median (range)"], summary), "",
         "## Set 1: one setting per method, the same on every fold", ""]
     for t in ts:
         es = fixed_entries(t, "moo")
@@ -1135,10 +1057,9 @@ def moo_results_markdown(tasks: list[Task], models: list[Model], meta998) -> str
     lines += [
         "## Set 2: each method tuned per fold", ""]
     for t in ts:
-        if set2[t.title]:
-            lines += [f"### {t.title}", "",
-                      *table(["method", "setting chosen per fold (F = fold)", "bal. acc. [95% CI]", "AUPRC [95% CI]",
-                              "AUC [95% CI]"], set2[t.title]), ""]
+        lines += [f"### {t.title}", "",
+                  *table(["method", "bands", "setting chosen per fold (F = fold)", "bal. acc. [95% CI]",
+                          "AUPRC [95% CI]"], set2[t.title][0]), ""]
     lines += ["## All results", ""]
     for t in ts:
         es = sorted((e for e in t.entries if e.model.kind == "moo"),
@@ -1157,11 +1078,11 @@ def main() -> None:
     models = find_models()
     scored = score_all(models, tasks, meta998)
     n_folders = folder_reports(models, scored, meta998)
-    finished = [m for m in models if len(m.seeds) == 5]
+    finished = [m for m in models if complete(m)]
     OUT.write_text(results_markdown(tasks, len(finished)))
-    ALL_OUT.write_text(all_runs_markdown(tasks, [m for m in models if m.seeds and len(m.seeds) < 5]))
+    ALL_OUT.write_text(all_runs_markdown(tasks, [m for m in models if m.seeds and not complete(m)]))
     for kind, folder in FAMILIES.items():
-        page = (variety_results_markdown(next(t for t in tasks if t.setting is None), models) if kind == "variety"
+        page = (variety_results_markdown(next(t for t in tasks if t.setting is None), models, meta998) if kind == "variety"
                 else disease_results_markdown(tasks, models, meta998) if kind == "disease"
                 else moo_results_markdown(tasks, models, meta998))
         (folder / "RESULTS.md").write_text(page)
