@@ -1,0 +1,7 @@
+vidal_wd0.1: 250 leaves, 204 bands, canvas 212
+Balanced accuracy of the 5-seed ensemble (mean P >= 0.5) over the held-out rows (0.5 = chance). CNN and baseline train on the same 3 rows; checkpoints are chosen on a fourth, and test scores choose nothing.
+leafroll (26 + / 224 −): baseline bal. acc. 0.457; R1 0.41 R2 0.53 R3 0.26 R4 0.59 R5 0.46
+leafroll | attention pooling: bal. acc. 0.383 (-0.074 vs baseline); seeds 0.44 0.41 0.48 0.54 0.41; R1 0.52 R2 0.36 R3 0.47 R4 0.50 R5 0.52; median best epoch 8; 276 s
+red_blotch (173 + / 77 −): baseline bal. acc. 0.538; R1 0.58 R2 0.62 R3 0.59 R4 0.49 R5 0.51
+red_blotch | attention pooling: bal. acc. 0.495 (-0.043 vs baseline); seeds 0.53 0.47 0.51 0.55 0.49; R1 0.62 R2 0.52 R3 0.47 R4 0.52 R5 0.54; median best epoch 9; 282 s
+[done] results/vidal_wd0.1. Reports: report_runs.py (repo root)

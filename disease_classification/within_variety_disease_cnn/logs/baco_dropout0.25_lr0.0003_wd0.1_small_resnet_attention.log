@@ -1,0 +1,3 @@
+baco_dropout0.25_lr0.0003_wd0.1_small_resnet: 248 leaves, 204 bands, canvas 212
+Balanced accuracy of the 5-seed ensemble (mean P >= 0.5) over the held-out rows (0.5 = chance). CNN and baseline train on the same 3 rows; checkpoints are chosen on a fourth, and test scores choose nothing.
+leafroll (107 + / 141 −): baseline bal. acc. 0.438; R1 0.46 R2 0.49 R3 0.43 R4 0.38 R5 0.54

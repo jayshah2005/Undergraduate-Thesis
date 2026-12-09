@@ -1,17 +1,5 @@
 # Disease CNN: CNN, all 998 leaves, 204 bands: every metric
 
-## Leafroll, pooled (255 + / 493 −)
-
-| model | accuracy [95% CI] | sensitivity [95% CI] | specificity [95% CI] | precision [95% CI] | F1 [95% CI] |
-|---|---|---|---|---|---|
-| CNN, mean pool | 0.578 [0.557, 0.596] | 0.671 [0.639, 0.702] | 0.529 [0.505, 0.554] | 0.424 [0.407, 0.441] | 0.520 [0.500, 0.540] |
-
-**Confusion counts** (P ≥ 0.5)
-
-| model | true +, called + | true +, called − | true −, called + | true −, called − |
-|---|---|---|---|---|
-| CNN, mean pool | 171 | 84 | 232 | 261 |
-
 ## Red blotch, pooled, all 998 leaves (637 + / 361 −)
 
 | model | accuracy [95% CI] | sensitivity [95% CI] | specificity [95% CI] | precision [95% CI] | F1 [95% CI] |

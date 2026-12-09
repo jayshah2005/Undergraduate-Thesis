@@ -1,19 +1,5 @@
 # Disease CNN: CNN + CBAM, all 998 leaves, RGB: every metric
 
-## Leafroll, pooled (255 + / 493 −)
-
-| model | accuracy [95% CI] | sensitivity [95% CI] | specificity [95% CI] | precision [95% CI] | F1 [95% CI] |
-|---|---|---|---|---|---|
-| CNN + CBAM, attention pool | 0.566 [0.541, 0.588] | 0.671 [0.624, 0.714] | 0.511 [0.485, 0.538] | 0.415 [0.393, 0.435] | 0.513 [0.484, 0.540] |
-| CNN + CBAM, mean pool | 0.561 [0.540, 0.582] | 0.722 [0.675, 0.765] | 0.479 [0.456, 0.501] | 0.417 [0.399, 0.435] | 0.529 [0.501, 0.553] |
-
-**Confusion counts** (P ≥ 0.5)
-
-| model | true +, called + | true +, called − | true −, called + | true −, called − |
-|---|---|---|---|---|
-| CNN + CBAM, attention pool | 171 | 84 | 241 | 252 |
-| CNN + CBAM, mean pool | 184 | 71 | 257 | 236 |
-
 ## Red blotch, pooled, all 998 leaves (637 + / 361 −)
 
 | model | accuracy [95% CI] | sensitivity [95% CI] | specificity [95% CI] | precision [95% CI] | F1 [95% CI] |

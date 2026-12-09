@@ -1,0 +1,21 @@
+{
+  "batch": 8,
+  "lr": 0.003,
+  "weight_decay": 0.1,
+  "max_epochs": 80,
+  "patience": 15,
+  "dropout": 0.5,
+  "augment": true,
+  "backbone": "small_resnet_eca",
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "variety": "Vidal",
+  "bands": "all",
+  "canvas": 212,
+  "pixel_norm": "snv"
+}

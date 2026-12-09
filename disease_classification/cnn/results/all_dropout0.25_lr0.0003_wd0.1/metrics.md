@@ -1,25 +1,15 @@
 # Disease CNN: CNN, all 998 leaves, 204 bands: every metric
 
-## Leafroll, pooled (255 + / 493 −)
-
-| model | accuracy [95% CI] | sensitivity [95% CI] | specificity [95% CI] | precision [95% CI] | F1 [95% CI] |
-|---|---|---|---|---|---|
-| CNN, mean pool | 0.598 [0.579, 0.616] | 0.627 [0.596, 0.659] | 0.582 [0.558, 0.606] | 0.437 [0.419, 0.456] | 0.515 [0.494, 0.536] |
-
-**Confusion counts** (P ≥ 0.5)
-
-| model | true +, called + | true +, called − | true −, called + | true −, called − |
-|---|---|---|---|---|
-| CNN, mean pool | 160 | 95 | 206 | 287 |
-
 ## Red blotch, pooled, all 998 leaves (637 + / 361 −)
 
 | model | accuracy [95% CI] | sensitivity [95% CI] | specificity [95% CI] | precision [95% CI] | F1 [95% CI] |
 |---|---|---|---|---|---|
+| CNN, attention pool | 0.677 [0.661, 0.693] | 0.626 [0.606, 0.645] | 0.767 [0.742, 0.795] | 0.826 [0.810, 0.844] | 0.713 [0.696, 0.728] |
 | CNN, mean pool | 0.673 [0.656, 0.690] | 0.619 [0.595, 0.642] | 0.770 [0.742, 0.798] | 0.826 [0.808, 0.844] | 0.707 [0.688, 0.725] |
 
 **Confusion counts** (P ≥ 0.5)
 
 | model | true +, called + | true +, called − | true −, called + | true −, called − |
 |---|---|---|---|---|
+| CNN, attention pool | 399 | 238 | 84 | 277 |
 | CNN, mean pool | 394 | 243 | 83 | 278 |

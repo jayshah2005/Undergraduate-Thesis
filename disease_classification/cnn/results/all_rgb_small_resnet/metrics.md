@@ -1,19 +1,5 @@
 # Disease CNN: small ResNet, all 998 leaves, RGB: every metric
 
-## Leafroll, pooled (255 + / 493 −)
-
-| model | accuracy [95% CI] | sensitivity [95% CI] | specificity [95% CI] | precision [95% CI] | F1 [95% CI] |
-|---|---|---|---|---|---|
-| small ResNet, attention pool | 0.583 [0.563, 0.603] | 0.776 [0.733, 0.816] | 0.483 [0.460, 0.505] | 0.437 [0.420, 0.454] | 0.559 [0.536, 0.581] |
-| small ResNet, mean pool | 0.563 [0.540, 0.584] | 0.702 [0.659, 0.745] | 0.491 [0.467, 0.515] | 0.416 [0.397, 0.435] | 0.523 [0.497, 0.547] |
-
-**Confusion counts** (P ≥ 0.5)
-
-| model | true +, called + | true +, called − | true −, called + | true −, called − |
-|---|---|---|---|---|
-| small ResNet, attention pool | 198 | 57 | 255 | 238 |
-| small ResNet, mean pool | 179 | 76 | 251 | 242 |
-
 ## Red blotch, pooled, all 998 leaves (637 + / 361 −)
 
 | model | accuracy [95% CI] | sensitivity [95% CI] | specificity [95% CI] | precision [95% CI] | F1 [95% CI] |
