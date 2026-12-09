@@ -12,7 +12,7 @@ What is trained now, and its scores, is on pages rebuilt from the run folders by
 | Disease | [disease_classification/RESULTS.md](disease_classification/RESULTS.md) | [disease_classification/CONFIGURATIONS.md](disease_classification/CONFIGURATIONS.md) |
 | MOO (six-head) | [moo_single_task_learning/RESULTS.md](moo_single_task_learning/RESULTS.md) | [moo_single_task_learning/CONFIGURATIONS.md](moo_single_task_learning/CONFIGURATIONS.md) |
 
-All categories together: [RESULTS.md](RESULTS.md) (every method at one fixed setting) and [RESULTS_TUNED.md](RESULTS_TUNED.md) (tuned per fold); the planned comparisons: [COMPARISONS.md](COMPARISONS.md).
+All categories together: [RESULTS.md](RESULTS.md) (every method at one fixed setting) and [RESULTS_TUNED.md](RESULTS_TUNED.md) (tuned per fold). What is run and how it is scored: [ANALYSIS_PLAN.md](ANALYSIS_PLAN.md).
 
 ### Spectral analysis
 
@@ -20,6 +20,18 @@ All categories together: [RESULTS.md](RESULTS.md) (every method at one fixed set
 |---|---|
 | PCA of SNV leaf means by variety | variety dominates the spectra |
 | PCA by disease class within variety (R² test) | only Chardonnay red blotch differs (R² 0.069, p 0.001, largest at 703 nm) |
+
+## Dropped from the pages on 2026-12-08 (runs kept on disk)
+
+Pooled now means all 998 leaves, trained and scored, for every model; six heads use fixed weight decay and dropout
+with a learning-rate sweep (ANALYSIS_PLAN.md). These were on the pages before; their run folders are unchanged.
+
+| Test | Outcome when dropped |
+|---|---|
+| Pooled leafroll on 748 leaves (Cab Franc left out of training and scoring; `results/all…/runs/leafroll`) | variety-only rule 0.676, logistic regression 0.587; CNNs about 0.59–0.63 (median about 0.61), none above the rule |
+| Red blotch trained without Cab Franc (Baco + Chardonnay + Vidal) and the all-998 model scored without Cab Franc | rule 0.619 and 0.609; best CNNs 0.615 and about 0.60, at the rule |
+| Six heads with Cab Franc masked for leafroll: plan setting (AdamW), plan SGD rates, full AdamW (18) and SGD (30) grids with seed 0 (folders without `_all998`) | tuned per fold, median BA: leafroll 0.62 (748 leaves) or 0.69 (998), red blotch 0.69, variety 0.89; no aggregator consistently ahead of LS; used to fix the new sweep's weight decay and dropout |
+| ✓/✗ paired comparisons (`COMPARISONS.md`, `tuning_grid/RESULTS.md`, removed) | tuning won no comparison against the plan's setting; ECA, CBAM and attention pooling no consistent gain; no pooled model above the variety-only rule |
 
 ## Removed from the repo (commit `0538fdd`)
 
