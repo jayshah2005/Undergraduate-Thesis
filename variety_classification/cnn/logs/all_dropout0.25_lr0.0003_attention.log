@@ -1,0 +1,7 @@
+all_dropout0.25_lr0.0003_attention: 998 leaves, 204 bands, canvas 212
+seed 0: 5 folds, median best epoch 26, 167 s
+seed 1: 5 folds, median best epoch 25, 316 s
+seed 2: 5 folds, median best epoch 17, 316 s
+seed 3: 5 folds, median best epoch 38, 442 s
+seed 4: 5 folds, median best epoch 21, 316 s
+[done] results/all_dropout0.25_lr0.0003_attention
