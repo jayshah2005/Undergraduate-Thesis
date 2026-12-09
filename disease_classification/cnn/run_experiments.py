@@ -268,6 +268,21 @@ def format_scores(s: dict) -> str:
     return "; ".join(parts)
 
 
+def report_command(args: argparse.Namespace) -> str:
+    """The report.py command that gives this run's intervals, tables and figures.
+
+    Every other backbone's rows appear in the default run's report, so there is no --backbone flag.
+    Runs of the tuning grid (another learning rate or weight decay) are scored by tuning_grid/score_grid.py.
+    """
+    if args.lr != TrainConfig.lr or args.weight_decay != TrainConfig.weight_decay:
+        return "tuning_grid/score_grid.py (repo root)"
+    flags = f"--variety {args.variety}"
+    flags += " --bands rgb" if args.bands == "rgb" else ""
+    flags += f" --dropout {args.dropout:g}" if args.dropout != TrainConfig.dropout else ""
+    flags += " --no-augmentation" if args.no_augmentation else ""
+    return f"report.py {flags}"
+
+
 def run(variety: str, bands: str, tasks: list[str], root: Path, log, cfg: TrainConfig,
         seeds: tuple = SEEDS, folds=range(5), poolings=DEFAULT_POOLINGS) -> None:
     """Check, then train every (task, pooling, seed, fold) of one variety choice not already on disk.
@@ -426,7 +441,7 @@ def main() -> None:
                      log_file=None if args.smoke else LOGS / f"{log_name(root, args.pooling)}.log")
     cfg, seeds, folds = run_settings(args)
     run(args.variety, args.bands, args.task, root, log, cfg, seeds, folds, args.pooling)
-    log.info("[done] %s. Reports: report_runs.py (repo root)", root.relative_to(HERE))
+    log.info("[done] %s. For intervals, tables and figures: %s", root.relative_to(HERE), report_command(args))
 
 
 if __name__ == "__main__":
