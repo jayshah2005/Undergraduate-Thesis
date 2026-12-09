@@ -10,12 +10,15 @@ training code here are also used by `../within_variety_disease_cnn/`.
 | `train.py` | SNV per pixel, rotations and flips, training one fold (early stopping on the validation row); `CANVAS = 212` |
 | `run_experiments.py` | trains every task × pooling × seed × fold of one pool; skips folds already saved; writes `logs/<run>.log` |
 | `plot_architecture.py` | poster schematics of the network → `figures/architecture.png` (small CNN) and `figures/architecture_<backbone>.png` for each other backbone, drawn at the same scale |
+| `run_pooled_998.py` | pooled leafroll on all 998 leaves: `run_experiments.py` with Cab Franc kept, into `results/all998[...]`; it edits no other file, because the six-head runner checks their hashes |
 | `results/<run>/` | `final_report.md` and `metrics.md` (written by `report_runs.py` at the repo root), `config.json`, saved test and validation predictions per fold |
 
-**Pools.** `all` (998 leaves) or `baco_chardonnay_vidal` (748). A variety with fewer than 5 positive or negative
-leaves sits out a task, so Cab Franc drops out of leafroll and both pools train leafroll on the same 748 leaves.
-Their leafroll runs were bit-identical, so the ECA and CBAM runs on `baco_chardonnay_vidal` are red blotch
-only (`--task red_blotch`); their leafroll scores are in `all`.
+**Pooled = all 998 leaves, trained and scored, for both diseases** (since 2026-12-08). `run_experiments.py` drops a
+variety with fewer than 5 positive or negative leaves from a task, so on its own it trains pooled leafroll on 748
+leaves (Cab Franc has 1 leafroll leaf in 250). Pooled leafroll therefore runs through `run_pooled_998.py`, which
+keeps every leaf and writes to `results/all998[...]`; pooled red blotch keeps using `run_experiments.py --task
+red_blotch` (it already uses all 998). The older 748-leaf leafroll runs (`results/all[...]/runs/leafroll`) and the
+`baco_chardonnay_vidal` runs stay on disk but are no longer on the pages.
 
 **Models.** Each pixel's spectrum is SNV-normalised, as in the variety CNN, on a 212 × 212 canvas. Two models per task:
 mean pooling or gated attention pooling (Ilse et al. 2018, "Attention-based Deep Multiple Instance
