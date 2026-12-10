@@ -1,0 +1,9 @@
+vidal_dropout0.25_wd0.0001_small_cnn_cbam: 250 leaves, 204 bands, canvas 212
+Balanced accuracy of the 5-seed ensemble (mean P >= 0.5) over the held-out rows (0.5 = chance). CNN and baseline train on the same 3 rows; checkpoints are chosen on a fourth, and test scores choose nothing.
+leafroll (26 + / 224 −): baseline bal. acc. 0.457; R1 0.41 R2 0.53 R3 0.26 R4 0.59 R5 0.46
+leafroll | mean pooling: bal. acc. 0.400 (-0.057 vs baseline); seeds 0.44 0.48 0.41 0.43 0.42; R1 0.40 R2 0.50 R3 0.53 R4 0.50 R5 0.50; median best epoch 6; 343 s
+leafroll | attention pooling: bal. acc. 0.387 (-0.070 vs baseline); seeds 0.40 0.41 0.43 0.56 0.45; R1 0.37 R2 0.39 R3 0.50 R4 0.49 R5 0.65; median best epoch 6; 345 s
+red_blotch (173 + / 77 −): baseline bal. acc. 0.538; R1 0.58 R2 0.62 R3 0.59 R4 0.49 R5 0.51
+red_blotch | mean pooling: bal. acc. 0.504 (-0.034 vs baseline); seeds 0.46 0.53 0.48 0.50 0.48; R1 0.66 R2 0.54 R3 0.47 R4 0.46 R5 0.57; median best epoch 9; 354 s
+red_blotch | attention pooling: bal. acc. 0.487 (-0.051 vs baseline); seeds 0.47 0.52 0.48 0.50 0.51; R1 0.60 R2 0.50 R3 0.47 R4 0.50 R5 0.54; median best epoch 6; 343 s
+[done] results/vidal_dropout0.25_wd0.0001_small_cnn_cbam. Reports: report_runs.py (repo root)

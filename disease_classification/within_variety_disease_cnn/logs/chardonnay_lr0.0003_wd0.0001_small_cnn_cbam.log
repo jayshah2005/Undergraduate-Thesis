@@ -1,0 +1,9 @@
+chardonnay_lr0.0003_wd0.0001_small_cnn_cbam: 250 leaves, 204 bands, canvas 212
+Balanced accuracy of the 5-seed ensemble (mean P >= 0.5) over the held-out rows (0.5 = chance). CNN and baseline train on the same 3 rows; checkpoints are chosen on a fourth, and test scores choose nothing.
+leafroll (122 + / 128 −): baseline bal. acc. 0.533; R1 0.48 R2 0.51 R3 0.65 R4 0.38 R5 0.62
+leafroll | mean pooling: bal. acc. 0.533 (-0.000 vs baseline); seeds 0.49 0.46 0.53 0.51 0.55; R1 0.50 R2 0.49 R3 0.47 R4 0.41 R5 0.55; median best epoch 6; 325 s
+leafroll | attention pooling: bal. acc. 0.571 (+0.038 vs baseline); seeds 0.53 0.58 0.54 0.59 0.57; R1 0.47 R2 0.53 R3 0.47 R4 0.49 R5 0.62; median best epoch 9; 348 s
+red_blotch (88 + / 162 −): baseline bal. acc. 0.597; R1 0.49 R2 0.45 R3 0.79 R4 0.51 R5 0.70
+red_blotch | mean pooling: bal. acc. 0.575 (-0.022 vs baseline); seeds 0.54 0.53 0.60 0.57 0.49; R1 0.51 R2 0.55 R3 0.71 R4 0.48 R5 0.54; median best epoch 10; 358 s
+red_blotch | attention pooling: bal. acc. 0.569 (-0.028 vs baseline); seeds 0.53 0.57 0.61 0.51 0.51; R1 0.53 R2 0.55 R3 0.68 R4 0.54 R5 0.56; median best epoch 8; 362 s
+[done] results/chardonnay_lr0.0003_wd0.0001_small_cnn_cbam. Reports: report_runs.py (repo root)
