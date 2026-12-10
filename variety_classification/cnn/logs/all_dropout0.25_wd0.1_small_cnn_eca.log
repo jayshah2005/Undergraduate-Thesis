@@ -1,0 +1,7 @@
+all_dropout0.25_wd0.1_small_cnn_eca: 998 leaves, 204 bands, canvas 212
+seed 0: 5 folds, median best epoch 19, 545 s
+seed 1: 5 folds, median best epoch 18, 580 s
+seed 2: 5 folds, median best epoch 21, 577 s
+seed 3: 5 folds, median best epoch 30, 674 s
+seed 4: 5 folds, median best epoch 31, 627 s
+[done] results/all_dropout0.25_wd0.1_small_cnn_eca
