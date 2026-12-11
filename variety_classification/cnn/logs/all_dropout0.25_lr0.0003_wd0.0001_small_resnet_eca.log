@@ -1,0 +1,7 @@
+all_dropout0.25_lr0.0003_wd0.0001_small_resnet_eca: 998 leaves, 204 bands, canvas 212
+seed 0: 5 folds, median best epoch 7, 494 s
+seed 1: 5 folds, median best epoch 45, 897 s
+seed 2: 5 folds, median best epoch 30, 753 s
+seed 3: 5 folds, median best epoch 38, 799 s
+seed 4: 5 folds, median best epoch 18, 697 s
+[done] results/all_dropout0.25_lr0.0003_wd0.0001_small_resnet_eca
