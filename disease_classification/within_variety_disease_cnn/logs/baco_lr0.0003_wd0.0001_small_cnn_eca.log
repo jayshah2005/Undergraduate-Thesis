@@ -1,0 +1,9 @@
+baco_lr0.0003_wd0.0001_small_cnn_eca: 248 leaves, 204 bands, canvas 212
+Balanced accuracy of the 5-seed ensemble (mean P >= 0.5) over the held-out rows (0.5 = chance). CNN and baseline train on the same 3 rows; checkpoints are chosen on a fourth, and test scores choose nothing.
+leafroll (107 + / 141 −): baseline bal. acc. 0.438; R1 0.46 R2 0.49 R3 0.43 R4 0.38 R5 0.54
+leafroll | mean pooling: bal. acc. 0.557 (+0.120 vs baseline); seeds 0.61 0.59 0.57 0.56 0.56; R1 0.50 R2 0.50 R3 0.53 R4 0.49 R5 0.50; median best epoch 10; 361 s
+leafroll | attention pooling: bal. acc. 0.589 (+0.152 vs baseline); seeds 0.60 0.45 0.57 0.57 0.49; R1 0.52 R2 0.45 R3 0.53 R4 0.53 R5 0.50; median best epoch 10; 344 s
+red_blotch (135 + / 113 −): baseline bal. acc. 0.548; R1 0.52 R2 0.49 R3 0.52 R4 0.62 R5 0.52
+red_blotch | mean pooling: bal. acc. 0.498 (-0.049 vs baseline); seeds 0.51 0.54 0.51 0.53 0.54; R1 0.55 R2 0.52 R3 0.39 R4 0.50 R5 0.45; median best epoch 10; 324 s
+red_blotch | attention pooling: bal. acc. 0.489 (-0.059 vs baseline); seeds 0.51 0.52 0.50 0.50 0.44; R1 0.53 R2 0.60 R3 0.45 R4 0.44 R5 0.40; median best epoch 10; 267 s
+[done] results/baco_lr0.0003_wd0.0001_small_cnn_eca. Reports: report_runs.py (repo root)

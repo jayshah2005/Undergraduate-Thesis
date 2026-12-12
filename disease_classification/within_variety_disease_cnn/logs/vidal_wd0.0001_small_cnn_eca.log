@@ -1,0 +1,9 @@
+vidal_wd0.0001_small_cnn_eca: 250 leaves, 204 bands, canvas 212
+Balanced accuracy of the 5-seed ensemble (mean P >= 0.5) over the held-out rows (0.5 = chance). CNN and baseline train on the same 3 rows; checkpoints are chosen on a fourth, and test scores choose nothing.
+leafroll (26 + / 224 −): baseline bal. acc. 0.457; R1 0.41 R2 0.53 R3 0.26 R4 0.59 R5 0.46
+leafroll | mean pooling: bal. acc. 0.363 (-0.094 vs baseline); seeds 0.42 0.47 0.41 0.38 0.41; R1 0.44 R2 0.34 R3 0.59 R4 0.50 R5 0.50; median best epoch 12; 318 s
+leafroll | attention pooling: bal. acc. 0.391 (-0.066 vs baseline); seeds 0.49 0.41 0.43 0.46 0.47; R1 0.48 R2 0.35 R3 0.50 R4 0.50 R5 0.51; median best epoch 3; 304 s
+red_blotch (173 + / 77 −): baseline bal. acc. 0.538; R1 0.58 R2 0.62 R3 0.59 R4 0.49 R5 0.51
+red_blotch | mean pooling: bal. acc. 0.534 (-0.004 vs baseline); seeds 0.49 0.52 0.61 0.57 0.52; R1 0.70 R2 0.52 R3 0.58 R4 0.46 R5 0.50; median best epoch 8; 305 s
+red_blotch | attention pooling: bal. acc. 0.496 (-0.042 vs baseline); seeds 0.48 0.48 0.55 0.53 0.52; R1 0.68 R2 0.51 R3 0.48 R4 0.46 R5 0.50; median best epoch 5; 326 s
+[done] results/vidal_wd0.0001_small_cnn_eca. Reports: report_runs.py (repo root)
