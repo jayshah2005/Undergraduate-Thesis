@@ -1,0 +1,7 @@
+all_lr0.0003_small_resnet_cbam: 998 leaves, 204 bands, canvas 212
+seed 0: 5 folds, median best epoch 36, 797 s
+seed 1: 5 folds, median best epoch 31, 830 s
+seed 2: 5 folds, median best epoch 28, 777 s
+seed 3: 5 folds, median best epoch 29, 881 s
+seed 4: 5 folds, median best epoch 28, 797 s
+[done] results/all_lr0.0003_small_resnet_cbam
