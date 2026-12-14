@@ -4,7 +4,7 @@
 
 **What finished.**
 
-- small ResNet, attention pool: in progress (2 of 25 fold files so far)
+- small ResNet, attention pool: 5 seeds × 5 folds
 
 ## Variety (4 classes), all 998 leaves (998 leaves)
 
@@ -12,4 +12,4 @@
 |---|---|---|---|---|---|---|---|
 | *chance* | 0.250 | 0.250 |  |  |  |  |  |
 | *logistic regression (204 bands)* | 0.885 [0.870, 0.900] | 0.963 [0.954, 0.971] | 0.635 · 0.743 | 0.975 · 0.997 | 0.980 · 0.997 | 0.940 · 0.979 | 0.895 · 0.990 |
-| **small ResNet, attention pool** | in progress (2 fold files, 2 of 5 folds) |  |  |  |  |  |  |
+| **small ResNet, attention pool** | 0.911 [0.901, 0.921] | 0.972 [0.966, 0.977] | 0.635 · 0.743 | 0.980 · 0.999 | 0.995 · 1.000 | 0.970 · 0.991 | 0.975 · 1.000 |
