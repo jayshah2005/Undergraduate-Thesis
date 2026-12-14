@@ -1,0 +1,9 @@
+vidal_rgb_wd0.0001_small_cnn_cbam: 250 leaves, 3 bands, canvas 212
+Balanced accuracy of the 5-seed ensemble (mean P >= 0.5) over the held-out rows (0.5 = chance). CNN and baseline train on the same 3 rows; checkpoints are chosen on a fourth, and test scores choose nothing.
+leafroll (26 + / 224 −): baseline bal. acc. 0.422; R1 0.42 R2 0.48 R3 0.22 R4 0.43 R5 0.69
+leafroll | mean pooling: bal. acc. 0.437 (+0.015 vs baseline); seeds 0.42 0.53 0.50 0.47 0.44; R1 0.32 R2 0.53 R3 0.50 R4 0.50 R5 0.50; median best epoch 3; 209 s
+leafroll | attention pooling: bal. acc. 0.436 (+0.013 vs baseline); seeds 0.51 0.55 0.44 0.43 0.43; R1 0.52 R2 0.43 R3 0.50 R4 0.51 R5 0.26; median best epoch 3; 257 s
+red_blotch (173 + / 77 −): baseline bal. acc. 0.528; R1 0.52 R2 0.59 R3 0.58 R4 0.49 R5 0.48
+red_blotch | mean pooling: bal. acc. 0.560 (+0.032 vs baseline); seeds 0.57 0.59 0.51 0.53 0.49; R1 0.60 R2 0.62 R3 0.66 R4 0.50 R5 0.54; median best epoch 9; 291 s
+red_blotch | attention pooling: bal. acc. 0.529 (+0.001 vs baseline); seeds 0.50 0.54 0.56 0.54 0.51; R1 0.60 R2 0.58 R3 0.51 R4 0.55 R5 0.57; median best epoch 6; 294 s
+[done] results/vidal_rgb_wd0.0001_small_cnn_cbam. Reports: report_runs.py (repo root)

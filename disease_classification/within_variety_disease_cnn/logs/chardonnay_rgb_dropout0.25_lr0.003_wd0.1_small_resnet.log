@@ -1,0 +1,9 @@
+chardonnay_rgb_dropout0.25_lr0.003_wd0.1_small_resnet: 250 leaves, 3 bands, canvas 212
+Balanced accuracy of the 5-seed ensemble (mean P >= 0.5) over the held-out rows (0.5 = chance). CNN and baseline train on the same 3 rows; checkpoints are chosen on a fourth, and test scores choose nothing.
+leafroll (122 + / 128 −): baseline bal. acc. 0.491; R1 0.37 R2 0.55 R3 0.64 R4 0.40 R5 0.50
+leafroll | mean pooling: bal. acc. 0.547 (+0.056 vs baseline); seeds 0.56 0.59 0.56 0.56 0.57; R1 0.49 R2 0.50 R3 0.50 R4 0.50 R5 0.51; median best epoch 5; 334 s
+leafroll | attention pooling: bal. acc. 0.563 (+0.072 vs baseline); seeds 0.51 0.58 0.51 0.56 0.57; R1 0.47 R2 0.50 R3 0.50 R4 0.49 R5 0.56; median best epoch 4; 367 s
+red_blotch (88 + / 162 −): baseline bal. acc. 0.634; R1 0.58 R2 0.54 R3 0.79 R4 0.60 R5 0.59
+red_blotch | mean pooling: bal. acc. 0.590 (-0.044 vs baseline); seeds 0.61 0.56 0.57 0.55 0.58; R1 0.54 R2 0.53 R3 0.73 R4 0.50 R5 0.57; median best epoch 8; 240 s
+red_blotch | attention pooling: bal. acc. 0.626 (-0.008 vs baseline); seeds 0.60 0.57 0.59 0.57 0.61; R1 0.58 R2 0.53 R3 0.84 R4 0.59 R5 0.57; median best epoch 9; 353 s
+[done] results/chardonnay_rgb_dropout0.25_lr0.003_wd0.1_small_resnet. Reports: report_runs.py (repo root)
