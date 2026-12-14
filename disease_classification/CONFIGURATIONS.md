@@ -6,35 +6,35 @@ Setting numbers as on the category's `RESULTS.md` settings table (1 = the plan's
 
 | model | Baco only, 204 bands | Chardonnay only, 204 bands | Vidal only, 204 bands | all 998, 204 bands | Baco only, RGB | Chardonnay only, RGB | Vidal only, RGB | all 998, RGB |
 |---|---|---|---|---|---|---|---|---|
-| CNN + CBAM, attention pool | 1 | 1 | 1 | – | 1 | 1 | 1 | – |
-| CNN + CBAM, mean pool | 1 | 1 | 1 | – | 1 | 1 | 1 | – |
-| CNN + ECA, attention pool | 1 | 1 | 1 | – | 1 | 1 | 1 | – |
-| CNN + ECA, mean pool | 1 | 1 | 1 | – | 1 | 1 | 1 | – |
-| CNN, attention pool | 1–18 | 1–18 | 1–18 | – | 1 | 1 | 1 | – |
-| CNN, mean pool | 1–18 | 1–18 | 1–18 | – | 1 | 1 | 1 | – |
-| small ResNet + CBAM, attention pool | 1, 18 | 1, 18 | 1, 18 | – | 1 | 1 | 1 | – |
-| small ResNet + CBAM, mean pool | 1, 18 | 1, 18 | 1, 18 | – | 1 | 1 | 1 | – |
-| small ResNet + ECA, attention pool | 1, 18 | 1, 18 | 1, 18 | – | 1 | 1 | 1 | – |
-| small ResNet + ECA, mean pool | 1, 18 | 1, 18 | 1, 18 | – | 1 | 1 | 1 | – |
-| small ResNet, attention pool | 1–6 | 1–5 | 1–5 | – | 1 | 1 | 1 | – |
-| small ResNet, mean pool | 1–18 | 1–18 | 1–18 | – | 1 | 1 | 1 | – |
+| CNN + CBAM, attention pool | 1–18 | 1–18 | 1–18 | 1 | 1 | 1 | 1 | – |
+| CNN + CBAM, mean pool | 1–18 | 1–18 | 1–18 | 1 | 1 | 1 | 1 | – |
+| CNN + ECA, attention pool | 1–18 | 1–18 | 1–18 | 1 | 1 | 1 | 1 | – |
+| CNN + ECA, mean pool | 1–18 | 1–18 | 1–18 | 1 | 1 | 1 | 1 | – |
+| CNN, attention pool | 1–18 | 1–18 | 1–18 | 1 | 1–18 | 1–18 | 1–18 | – |
+| CNN, mean pool | 1–18 | 1–18 | 1–18 | 1 | 1–18 | 1–18 | 1–18 | – |
+| small ResNet + CBAM, attention pool | 1–18 | 1–18 | 1–18 | – | 1 | 1 | 1 | – |
+| small ResNet + CBAM, mean pool | 1–18 | 1–18 | 1–18 | – | 1 | 1 | 1 | – |
+| small ResNet + ECA, attention pool | 1–18 | 1–18 | 1–18 | 1 | 1 | 1 | 1 | – |
+| small ResNet + ECA, mean pool | 1–18 | 1–18 | 1–18 | 1 | 1 | 1 | 1 | – |
+| small ResNet, attention pool | 1–18 | 1–18 | 1–18 | 1 | 1–13 | 1–13 | 1–13 | – |
+| small ResNet, mean pool | 1–18 | 1–18 | 1–18 | 1 | 1–13 | 1–13 | 1–13 | – |
 
 ## Red blotch
 
 | model | Baco only, 204 bands | Chardonnay only, 204 bands | Vidal only, 204 bands | all 998, 204 bands | Baco only, RGB | Chardonnay only, RGB | Vidal only, RGB | all 998, RGB |
 |---|---|---|---|---|---|---|---|---|
-| CNN + CBAM, attention pool | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 |
-| CNN + CBAM, mean pool | 1 | 1 | 1 | 1–18 | 1 | 1 | 1 | 1 |
-| CNN + ECA, attention pool | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 |
-| CNN + ECA, mean pool | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 |
-| CNN, attention pool | 1–18 | 1–18 | 1–18 | 1–8 | 1 | 1 | 1 | 1 |
-| CNN, mean pool | 1–18 | 1–18 | 1–18 | 1–18 | 1 | 1 | 1 | 1 |
-| small ResNet + CBAM, attention pool | 1, 18 | 1, 18 | 1, 18 | 1 | 1 | 1 | 1 | 1 |
-| small ResNet + CBAM, mean pool | 1, 18 | 1, 18 | 1, 18 | 1 | 1 | 1 | 1 | 1 |
-| small ResNet + ECA, attention pool | 1, 18 | 1, 18 | 1, 18 | 1 | 1 | 1 | 1 | 1 |
-| small ResNet + ECA, mean pool | 1, 18 | 1, 18 | 1, 18 | 1 | 1 | 1 | 1 | 1 |
-| small ResNet, attention pool | 1–6 | 1–5 | 1–5 | 1 | 1 | 1 | 1 | 1 |
-| small ResNet, mean pool | 1–18 | 1–18 | 1–18 | 1–18 | 1 | 1 | 1 | 1 |
+| CNN + CBAM, attention pool | 1–18 | 1–18 | 1–18 | 1 | 1 | 1 | 1 | 1 |
+| CNN + CBAM, mean pool | 1–18 | 1–18 | 1–18 | 1–18 | 1 | 1 | 1 | 1 |
+| CNN + ECA, attention pool | 1–18 | 1–18 | 1–18 | 1 | 1 | 1 | 1 | 1 |
+| CNN + ECA, mean pool | 1–18 | 1–18 | 1–18 | 1 | 1 | 1 | 1 | 1 |
+| CNN, attention pool | 1–18 | 1–18 | 1–18 | 1–8 | 1–18 | 1–18 | 1–18 | 1 |
+| CNN, mean pool | 1–18 | 1–18 | 1–18 | 1–18 | 1–18 | 1–18 | 1–18 | 1 |
+| small ResNet + CBAM, attention pool | 1–18 | 1–18 | 1–18 | 1 | 1 | 1 | 1 | 1 |
+| small ResNet + CBAM, mean pool | 1–18 | 1–18 | 1–18 | 1 | 1 | 1 | 1 | 1 |
+| small ResNet + ECA, attention pool | 1–18 | 1–18 | 1–18 | 1 | 1 | 1 | 1 | 1 |
+| small ResNet + ECA, mean pool | 1–18 | 1–18 | 1–18 | 1 | 1 | 1 | 1 | 1 |
+| small ResNet, attention pool | 1–18 | 1–18 | 1–18 | 1 | 1–13 | 1–13 | 1–12 | 1 |
+| small ResNet, mean pool | 1–18 | 1–18 | 1–18 | 1–18 | 1–13 | 1–13 | 1–13 | 1 |
 
 ## Logistic regression
 

@@ -6,7 +6,7 @@ Setting numbers as on the category's `RESULTS.md` settings table (1 = the plan's
 
 | network | optimiser | 204 bands | RGB |
 |---|---|---|---|
-| six-head CNN | AdamW | – (0 of 24 models) | – (0 of 24 models) |
+| six-head CNN | AdamW | 6, 11 (15 of 24 models) | – (0 of 24 models) |
 | six-head CNN | SGD | – (0 of 40 models) | – (0 of 40 models) |
 | six-head small ResNet | AdamW | – (0 of 24 models) | – (0 of 24 models) |
 | six-head small ResNet | SGD | – (0 of 40 models) | – (0 of 40 models) |
