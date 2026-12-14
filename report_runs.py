@@ -571,7 +571,7 @@ def method_key(e: Scored) -> tuple:
 
 
 def chosen_setting(es: list[Scored]) -> Scored | None:
-    """One method's setting for every fold: the lowest mean validation loss over the 5 folds (seed 0).
+    """One method's setting for every fold: the lowest mean validation loss (mean over seeds, then over the 5 folds).
 
     The professor's rule: a method (network + its settings) is the same on all folds. Ties go to the plan's
     setting, then to the label, never to a test score. A method with no comparable validation loss on this task
@@ -601,14 +601,47 @@ def method_name(t: Task, e: Scored, up: str = "") -> str:
     return f"[{e.name}{src}]({up}{e.model.report})"
 
 
-def fixed_entries(t: Task, kind: str | None = None) -> list[Scored]:
-    """A task's methods (of one category, or all), each at its chosen setting, in display order."""
+def settings_expected(m: Model) -> int:
+    """How many settings a method chooses from: 18 for a single-task CNN, the learning-rate sweep for six heads."""
+    if m.kind == "moo":
+        return len(_grid().moo_sweep("sgd" if m.setting.startswith("SGD") else "adamw"))
+    return len(numbered_settings()[0])
+
+
+def n_settings(es: list[Scored]) -> int:
+    """How many different settings a method's finished models cover (two folders of one setting count once)."""
+    return len({e.model.setting for e in es})
+
+
+def set1_groups(t: Task, kind: str | None = None) -> dict:
+    """A task's finished models grouped by method (of one category, or all)."""
     groups: dict = {}
     for e in t.entries:
         if kind is None or e.model.kind == kind:
             groups.setdefault(method_key(e), []).append(e)
-    chosen = (chosen_setting(es) for es in groups.values())
+    return groups
+
+
+def fixed_entries(t: Task, kind: str | None = None) -> list[Scored]:
+    """A task's methods (of one category, or all), each at its chosen setting, in display order.
+
+    Like set 2, a method shows only when every setting it chooses from has finished, so no page shows a choice
+    made among part of the settings (set1_pending_line lists the rest)."""
+    groups = set1_groups(t, kind)
+    chosen = (chosen_setting(es) for es in groups.values() if n_settings(es) >= settings_expected(es[0].model))
     return sorted((e for e in chosen if e is not None), key=method_order)
+
+
+def set1_pending_line(t: Task, kind: str | None = None) -> list[str]:
+    """One line under a set-1 table: the methods not shown yet, with how many of their settings finished."""
+    groups = set1_groups(t, kind)
+    waiting = [(n_settings(es), settings_expected(es[0].model)) for es in groups.values()
+               if n_settings(es) < settings_expected(es[0].model)]
+    if not waiting:
+        return []
+    done, total = sum(w[0] for w in waiting), sum(w[1] for w in waiting)
+    return [f"*Not shown yet: {len(waiting)} more methods, waiting for their settings to finish ({done} of {total} "
+            f"settings done). Methods with no finished setting are not counted.*", ""]
 
 
 def fixed_table(t: Task, entries: list[Scored], up: str = "") -> list[str]:
@@ -645,7 +678,7 @@ def results_markdown(tasks: list[Task], n_models: int) -> str:
                 "logistic regression (RGB)", "methods", "BA: median (range)"], rows), "",
     ]
     for t in tasks:
-        lines += [f"## {t.title}", "", *fixed_table(t, fixed_entries(t)), ""]
+        lines += [f"## {t.title}", "", *fixed_table(t, fixed_entries(t)), "", *set1_pending_line(t)]
     return "\n".join(lines)
 
 
@@ -857,6 +890,7 @@ def variety_results_markdown(t: Task, models: list[Model], meta998) -> str:
         lines += [f"### {MR.BANDS_NAME[bands]}", "",
                   *table(["#", *head], [["", *chance], ["", *ref_row(bands, len(head))]]
                          + [[str(i + 1), *row(e)] for i, e in enumerate(ranked)]), ""]
+    lines += set1_pending_line(t, "variety")
     lines += [
         "## Set 2: the grid, tuned per fold", "",
         *table(["model", "bands", "setting chosen per fold (F = fold)", "bal. acc. [95% CI]", "AUPRC [95% CI]"],
@@ -953,7 +987,7 @@ def disease_results_markdown(tasks: list[Task], models: list[Model], meta998) ->
         body = refs(t)
         for bands in ("all", "rgb"):
             body += [row(t, e, str(i + 1)) for i, e in enumerate(ranked([e for e in es if e.model.bands == bands]))]
-        lines += [f"### {t.title}", "", *table(head, body), ""]
+        lines += [f"### {t.title}", "", *table(head, body), "", *set1_pending_line(t, "disease")]
     lines += [
         "## Set 2: the grid, tuned per fold", "",
         *table(["task", "method", "bands", "setting chosen per fold (F = fold)", "bal. acc. [95% CI]", "AUPRC [95% CI]"],
@@ -1053,7 +1087,7 @@ def moo_results_markdown(tasks: list[Task], models: list[Model], meta998) -> str
         body = refs(t)
         for bands in ("all", "rgb"):
             body += [row(t, e, str(i + 1)) for i, e in enumerate(ranked([e for e in es if e.model.bands == bands]))]
-        lines += [f"### {t.title}", "", *table(head, body), ""]
+        lines += [f"### {t.title}", "", *table(head, body), "", *set1_pending_line(t, "moo")]
     lines += [
         "## Set 2: each method tuned per fold", ""]
     for t in ts:
