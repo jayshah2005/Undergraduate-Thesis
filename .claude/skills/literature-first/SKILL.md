@@ -19,7 +19,7 @@ Test things that already work. Before inventing anything, find what published wo
    - small datasets;
    - Specim IQ or 400–1000 nm data.
 
-   Then widen to general hyperspectral or vision work if nothing close exists. Use WebSearch, and read the abstract or method section, not just the title. The literature takeaways memory and `papers/` are a starting point, not the whole search.
+   Then widen to general hyperspectral or vision work if nothing close exists. Use WebSearch, and read the abstract or method section, not just the title. The literature takeaways memory and `references/` are a starting point, not the whole search.
 2. **Prefer the published version.** Use the paper's architecture, layer sizes, loss and settings where they fit. Only invent a method when no paper covers the need, and say so ("no paper found; this repo's own design").
 3. **Adapt openly.** Changes are fine when the data or this repo's rules force them, e.g. whole leaves instead of patches, masked batch norm, stride 4 for padding invariance, row-held-out folds. List each change and why next to the citation.
 4. **Cite where it is used:**

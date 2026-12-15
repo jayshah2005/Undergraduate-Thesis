@@ -40,7 +40,7 @@ Nothing else is committed without being asked.
 | `helpers` | `helpers/`: shared data, scoring, backbones, report tables |
 | `results` | `make_results.py`, `report_runs.py`, the top-level RESULTS.md, RESULTS_TUNED.md, ALL_RUNS.md and the run folders' reports |
 | `plan` | ANALYSIS_PLAN.md |
-| `docs` | README, REPORT.md, TESTED.md, `papers/` notes (`chore/docs`) |
+| `docs` | README, REPORT.md, TESTED.md, `references/` notes (`chore/docs`) |
 | `labelling` | `labelling/` scripts only (the sheets and data are never committed) |
 | `runs` | subscope for run outputs (configs, logs, final reports, tsv/json records): `chore/moo/runs` |
 | `agents` | `.claude/skills`, `.claude/agents`, `.cursor/` |
