@@ -2,14 +2,14 @@
 
 ## Red blotch, pooled, all 998 leaves (637 + / 361 −)
 
-| model | accuracy [95% CI] | sensitivity [95% CI] | specificity [95% CI] | precision [95% CI] | F1 [95% CI] |
+| model | accuracy (mean ± SD) | sensitivity (mean ± SD) | specificity (mean ± SD) | precision (mean ± SD) | F1 (mean ± SD) |
 |---|---|---|---|---|---|
-| CNN + ECA, attention pool | 0.671 [0.653, 0.688] | 0.641 [0.619, 0.661] | 0.726 [0.698, 0.753] | 0.805 [0.788, 0.822] | 0.713 [0.696, 0.729] |
-| CNN + ECA, mean pool | 0.675 [0.660, 0.690] | 0.650 [0.630, 0.669] | 0.720 [0.695, 0.745] | 0.804 [0.789, 0.819] | 0.719 [0.704, 0.733] |
+| CNN + ECA, attention pool | 0.646 ± 0.017 | 0.599 ± 0.035 | 0.729 ± 0.030 | 0.796 ± 0.013 | 0.683 ± 0.023 |
+| CNN + ECA, mean pool | 0.652 ± 0.024 | 0.623 ± 0.092 | 0.702 ± 0.111 | 0.792 ± 0.036 | 0.693 ± 0.043 |
 
-**Confusion counts** (P ≥ 0.5)
+**Confusion counts** (P ≥ 0.5, mean over seeds)
 
 | model | true +, called + | true +, called − | true −, called + | true −, called − |
 |---|---|---|---|---|
-| CNN + ECA, attention pool | 408 | 229 | 99 | 262 |
-| CNN + ECA, mean pool | 414 | 223 | 101 | 260 |
+| CNN + ECA, attention pool | 381.8 | 255.2 | 98.0 | 263.0 |
+| CNN + ECA, mean pool | 396.8 | 240.2 | 107.4 | 253.6 |

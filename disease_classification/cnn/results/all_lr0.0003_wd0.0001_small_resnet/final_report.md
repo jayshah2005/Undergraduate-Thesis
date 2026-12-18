@@ -4,16 +4,18 @@
 
 **What finished.**
 
+- Red blotch, small ResNet, attention pool: 5 seeds × 5 folds
 - Red blotch, small ResNet, mean pool: 5 seeds × 5 folds
 
 ## Red blotch, pooled, all 998 leaves (637 + / 361 −)
 
-| model | bal. acc. [95% CI] | AUPRC [95% CI] | Fold 1 (R1): BA · AUPRC | Fold 2 (R2): BA · AUPRC | Fold 3 (R3): BA · AUPRC | Fold 4 (R4): BA · AUPRC | Fold 5 (R5): BA · AUPRC |
+| model | bal. acc. (mean ± SD) | AUPRC (mean ± SD) | Fold 1 (R1): BA · AUPRC | Fold 2 (R2): BA · AUPRC | Fold 3 (R3): BA · AUPRC | Fold 4 (R4): BA · AUPRC | Fold 5 (R5): BA · AUPRC |
 |---|---|---|---|---|---|---|---|
 | *chance* | 0.500 | 0.638 |  |  |  |  |  |
-| *variety-only rule* | 0.706 [0.706, 0.706] | 0.853 [0.853, 0.853] | 0.674 · 0.852 | 0.680 · 0.831 | 0.769 · 0.869 | 0.667 · 0.787 | 0.746 · 0.843 |
-| *logistic regression (204 bands)* | 0.663 [0.643, 0.684] | 0.808 [0.792, 0.825] | 0.681 · 0.878 | 0.657 · 0.827 | 0.672 · 0.856 | 0.635 · 0.744 | 0.679 · 0.815 |
-| **small ResNet, mean pool** | 0.683 [0.664, 0.700] | 0.843 [0.833, 0.852] | 0.641 · 0.858 | 0.657 · 0.839 | 0.723 · 0.901 | 0.673 · 0.787 | 0.711 · 0.876 |
+| *variety-only rule* | 0.706 | 0.853 | 0.674 · 0.852 | 0.680 · 0.831 | 0.769 · 0.869 | 0.667 · 0.787 | 0.746 · 0.843 |
+| *logistic regression (204 bands)* | 0.663 | 0.808 | 0.681 · 0.878 | 0.657 · 0.827 | 0.672 · 0.856 | 0.635 · 0.744 | 0.679 · 0.815 |
+| **small ResNet, attention pool** | 0.674 ± 0.012 | 0.827 ± 0.005 | 0.664 · 0.842 | 0.655 · 0.835 | 0.695 · 0.885 | 0.657 · 0.773 | 0.706 · 0.863 |
+| **small ResNet, mean pool** | 0.673 ± 0.012 | 0.829 ± 0.008 | 0.614 · 0.841 | 0.655 · 0.833 | 0.702 · 0.895 | 0.672 · 0.774 | 0.702 · 0.863 |
 
 **Per variety** (BA · AUPRC)
 
@@ -21,4 +23,5 @@
 |---|---|---|---|---|
 | *variety-only rule* | 0.500 · 0.533 | 0.500 · 0.960 | 0.500 · 0.354 | 0.500 · 0.701 |
 | *logistic regression* | 0.467 · 0.516 | 0.668 · 0.952 | 0.536 · 0.484 | 0.495 · 0.704 |
-| **small ResNet, mean pool** | 0.487 · 0.544 | 0.537 · 0.943 | 0.541 · 0.466 | 0.490 · 0.711 |
+| **small ResNet, attention pool** | 0.487 · 0.544 | 0.595 · 0.947 | 0.516 · 0.431 | 0.516 · 0.719 |
+| **small ResNet, mean pool** | 0.495 · 0.550 | 0.525 · 0.943 | 0.541 · 0.434 | 0.509 · 0.710 |

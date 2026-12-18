@@ -86,7 +86,7 @@ def run_task(task: str, title: str, role: str, meta998, w: np.ndarray, R998: np.
              BASE: disease_lr.run_baselines(meta, disease_lr.load_features(VARIETY, device, "all"), [task])[task]}
     panel = MR.panel_of(np.flatnonzero(keep), disease_lr.task_labels(meta998, task),
                         disease_lr.row_groups(meta998), 2, device)
-    scores = {n: MR.score_model(panel, p[None]) for n, p in preds.items()}
+    scores = {n: MR.score_with_interval(panel, p[None]) for n, p in preds.items()}
     train_d = np.array([[std_diff(S[disease_lr.fold_split(fold, k)[0], c], y[disease_lr.fold_split(fold, k)[0]])
                          for c in cols] for k in range(5)])
     test_d = np.array([[std_diff(S[fold == k, c], y[fold == k]) for c in cols] for k in range(5)])

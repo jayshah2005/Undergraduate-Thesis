@@ -2,22 +2,22 @@
 
 ## Variety (4 classes), all 998 leaves (998 leaves)
 
-| model | accuracy [95% CI] |
+| model | accuracy (mean ± SD) |
 |---|---|
-| small ResNet, mean pool | 0.899 [0.888, 0.910] |
+| small ResNet, mean pool | 0.883 ± 0.012 |
 
-| model | variety | recall | precision |
+| model | variety | recall (mean ± SD) | precision (mean ± SD) |
 |---|---|---|---|
-| small ResNet, mean pool | Baco | 0.960 | 0.971 |
-| small ResNet, mean pool | Cab Franc | 0.848 | 0.838 |
-| small ResNet, mean pool | Chardonnay | 0.980 | 0.976 |
-| small ResNet, mean pool | Vidal | 0.808 | 0.811 |
+| small ResNet, mean pool | Baco | 0.944 ± 0.032 | 0.936 ± 0.067 |
+| small ResNet, mean pool | Cab Franc | 0.839 ± 0.021 | 0.849 ± 0.043 |
+| small ResNet, mean pool | Chardonnay | 0.965 ± 0.021 | 0.959 ± 0.015 |
+| small ResNet, mean pool | Vidal | 0.786 ± 0.019 | 0.794 ± 0.039 |
 
-**Confusion counts**
+**Confusion counts** (mean over seeds)
 
 | model | true \ predicted | Baco | Cab Franc | Chardonnay | Vidal |
 |---|---|---|---|---|---|
-| small ResNet, mean pool | Baco | 238 | 0 | 4 | 6 |
-| small ResNet, mean pool | Cab Franc | 0 | 212 | 2 | 36 |
-| small ResNet, mean pool | Chardonnay | 0 | 0 | 245 | 5 |
-| small ResNet, mean pool | Vidal | 7 | 41 | 0 | 202 |
+| small ResNet, mean pool | Baco | 234.2 | 0.0 | 5.2 | 8.6 |
+| small ResNet, mean pool | Cab Franc | 2.2 | 209.8 | 3.8 | 34.2 |
+| small ResNet, mean pool | Chardonnay | 0.2 | 0.0 | 241.2 | 8.6 |
+| small ResNet, mean pool | Vidal | 14.4 | 37.8 | 1.4 | 196.4 |

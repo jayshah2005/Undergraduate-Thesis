@@ -11,18 +11,18 @@
 
 ## Leafroll, Vidal (26 + / 224 −)
 
-| model | bal. acc. [95% CI] | AUPRC [95% CI] | Fold 1 (R1): BA · AUPRC | Fold 2 (R2): BA · AUPRC | Fold 3 (R3): BA · AUPRC | Fold 4 (R4): BA · AUPRC | Fold 5 (R5): BA · AUPRC |
+| model | bal. acc. (mean ± SD) | AUPRC (mean ± SD) | Fold 1 (R1): BA · AUPRC | Fold 2 (R2): BA · AUPRC | Fold 3 (R3): BA · AUPRC | Fold 4 (R4): BA · AUPRC | Fold 5 (R5): BA · AUPRC |
 |---|---|---|---|---|---|---|---|
 | *chance* | 0.500 | 0.104 |  |  |  |  |  |
-| *logistic regression (204 bands)* | 0.457 [0.370, 0.543] | 0.115 [0.079, 0.223] | 0.412 · 0.120 | 0.530 · 0.272 | 0.255 · 0.054 | 0.589 · 0.279 | 0.458 · 0.046 |
-| **small ResNet + CBAM, attention pool** | 0.416 [0.343, 0.498] | 0.088 [0.081, 0.113] | 0.575 · 0.375 | 0.383 · 0.103 | 0.440 · 0.071 | 0.488 · 0.310 | 0.583 · 0.087 |
-| **small ResNet + CBAM, mean pool** | 0.429 [0.366, 0.490] | 0.094 [0.085, 0.124] | 0.487 · 0.260 | 0.383 · 0.124 | 0.638 · 0.108 | 0.500 · 0.252 | 0.510 · 0.136 |
+| *logistic regression (204 bands)* | 0.457 | 0.115 | 0.412 · 0.120 | 0.530 · 0.272 | 0.255 · 0.054 | 0.589 · 0.279 | 0.458 · 0.046 |
+| **small ResNet + CBAM, attention pool** | 0.453 ± 0.029 | 0.111 ± 0.036 | 0.512 · 0.232 | 0.465 · 0.115 | 0.482 · 0.104 | 0.532 · 0.311 | 0.494 · 0.090 |
+| **small ResNet + CBAM, mean pool** | 0.446 ± 0.038 | 0.107 ± 0.020 | 0.500 · 0.252 | 0.407 · 0.117 | 0.596 · 0.117 | 0.505 · 0.250 | 0.581 · 0.107 |
 
 ## Red blotch, Vidal (173 + / 77 −)
 
-| model | bal. acc. [95% CI] | AUPRC [95% CI] | Fold 1 (R1): BA · AUPRC | Fold 2 (R2): BA · AUPRC | Fold 3 (R3): BA · AUPRC | Fold 4 (R4): BA · AUPRC | Fold 5 (R5): BA · AUPRC |
+| model | bal. acc. (mean ± SD) | AUPRC (mean ± SD) | Fold 1 (R1): BA · AUPRC | Fold 2 (R2): BA · AUPRC | Fold 3 (R3): BA · AUPRC | Fold 4 (R4): BA · AUPRC | Fold 5 (R5): BA · AUPRC |
 |---|---|---|---|---|---|---|---|
 | *chance* | 0.500 | 0.692 |  |  |  |  |  |
-| *logistic regression (204 bands)* | 0.538 [0.476, 0.601] | 0.745 [0.702, 0.790] | 0.581 · 0.869 | 0.616 · 0.825 | 0.589 · 0.855 | 0.494 · 0.704 | 0.506 · 0.761 |
-| **small ResNet + CBAM, attention pool** | 0.521 [0.475, 0.564] | 0.713 [0.680, 0.761] | 0.658 · 0.866 | 0.500 · 0.740 | 0.493 · 0.867 | 0.560 · 0.622 | 0.586 · 0.773 |
-| **small ResNet + CBAM, mean pool** | 0.531 [0.481, 0.575] | 0.741 [0.706, 0.788] | 0.658 · 0.891 | 0.540 · 0.751 | 0.542 · 0.853 | 0.508 · 0.677 | 0.572 · 0.782 |
+| *logistic regression (204 bands)* | 0.538 | 0.745 | 0.581 · 0.869 | 0.616 · 0.825 | 0.589 · 0.855 | 0.494 · 0.704 | 0.506 · 0.761 |
+| **small ResNet + CBAM, attention pool** | 0.507 ± 0.031 | 0.716 ± 0.015 | 0.614 · 0.862 | 0.521 · 0.743 | 0.510 · 0.860 | 0.543 · 0.630 | 0.529 · 0.766 |
+| **small ResNet + CBAM, mean pool** | 0.533 ± 0.029 | 0.739 ± 0.011 | 0.632 · 0.875 | 0.578 · 0.755 | 0.512 · 0.849 | 0.519 · 0.634 | 0.541 · 0.770 |

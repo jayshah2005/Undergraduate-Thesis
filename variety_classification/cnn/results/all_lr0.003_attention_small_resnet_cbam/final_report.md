@@ -8,8 +8,8 @@
 
 ## Variety (4 classes), all 998 leaves (998 leaves)
 
-| model | bal. acc. [95% CI] | AUPRC [95% CI] | Fold 1 (R1): BA · AUPRC | Fold 2 (R2): BA · AUPRC | Fold 3 (R3): BA · AUPRC | Fold 4 (R4): BA · AUPRC | Fold 5 (R5): BA · AUPRC |
+| model | bal. acc. (mean ± SD) | AUPRC (mean ± SD) | Fold 1 (R1): BA · AUPRC | Fold 2 (R2): BA · AUPRC | Fold 3 (R3): BA · AUPRC | Fold 4 (R4): BA · AUPRC | Fold 5 (R5): BA · AUPRC |
 |---|---|---|---|---|---|---|---|
 | *chance* | 0.250 | 0.250 |  |  |  |  |  |
-| *logistic regression (204 bands)* | 0.885 [0.870, 0.900] | 0.963 [0.954, 0.971] | 0.635 · 0.743 | 0.975 · 0.997 | 0.980 · 0.997 | 0.940 · 0.979 | 0.895 · 0.990 |
-| **small ResNet + CBAM, attention pool** | 0.903 [0.892, 0.915] | 0.959 [0.954, 0.964] | 0.670 · 0.676 | 0.985 · 0.998 | 0.980 · 0.999 | 0.990 · 0.994 | 0.890 · 0.996 |
+| *logistic regression (204 bands)* | 0.885 | 0.963 | 0.635 · 0.743 | 0.975 · 0.997 | 0.980 · 0.997 | 0.940 · 0.979 | 0.895 · 0.990 |
+| **small ResNet + CBAM, attention pool** | 0.872 ± 0.022 | 0.941 ± 0.015 | 0.584 · 0.698 | 0.968 · 0.995 | 0.974 · 0.997 | 0.957 · 0.987 | 0.879 · 0.979 |

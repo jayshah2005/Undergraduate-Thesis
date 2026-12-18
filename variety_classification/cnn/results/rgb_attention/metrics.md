@@ -2,22 +2,22 @@
 
 ## Variety (4 classes), all 998 leaves (998 leaves)
 
-| model | accuracy [95% CI] |
+| model | accuracy (mean ± SD) |
 |---|---|
-| CNN, attention pool | 0.903 [0.886, 0.919] |
+| CNN, attention pool | 0.874 ± 0.015 |
 
-| model | variety | recall | precision |
+| model | variety | recall (mean ± SD) | precision (mean ± SD) |
 |---|---|---|---|
-| CNN, attention pool | Baco | 0.927 | 0.943 |
-| CNN, attention pool | Cab Franc | 0.896 | 0.885 |
-| CNN, attention pool | Chardonnay | 0.960 | 0.920 |
-| CNN, attention pool | Vidal | 0.828 | 0.863 |
+| CNN, attention pool | Baco | 0.874 ± 0.054 | 0.898 ± 0.044 |
+| CNN, attention pool | Cab Franc | 0.872 ± 0.024 | 0.885 ± 0.023 |
+| CNN, attention pool | Chardonnay | 0.928 ± 0.029 | 0.868 ± 0.036 |
+| CNN, attention pool | Vidal | 0.820 ± 0.014 | 0.846 ± 0.028 |
 
-**Confusion counts**
+**Confusion counts** (mean over seeds)
 
 | model | true \ predicted | Baco | Cab Franc | Chardonnay | Vidal |
 |---|---|---|---|---|---|
-| CNN, attention pool | Baco | 230 | 0 | 9 | 9 |
-| CNN, attention pool | Cab Franc | 1 | 224 | 8 | 17 |
-| CNN, attention pool | Chardonnay | 3 | 0 | 240 | 7 |
-| CNN, attention pool | Vidal | 10 | 29 | 4 | 207 |
+| CNN, attention pool | Baco | 216.8 | 2.0 | 18.0 | 11.2 |
+| CNN, attention pool | Cab Franc | 4.0 | 218.0 | 11.0 | 17.0 |
+| CNN, attention pool | Chardonnay | 8.2 | 0.4 | 232.0 | 9.4 |
+| CNN, attention pool | Vidal | 12.4 | 26.0 | 6.6 | 205.0 |

@@ -2,14 +2,14 @@
 
 ## Leafroll, pooled, all 998 leaves (256 + / 742 −)
 
-| model | accuracy [95% CI] | sensitivity [95% CI] | specificity [95% CI] | precision [95% CI] | F1 [95% CI] |
+| model | accuracy (mean ± SD) | sensitivity (mean ± SD) | specificity (mean ± SD) | precision (mean ± SD) | F1 (mean ± SD) |
 |---|---|---|---|---|---|
-| CNN, attention pool | 0.666 [0.653, 0.679] | 0.832 [0.801, 0.859] | 0.609 [0.593, 0.623] | 0.423 [0.411, 0.436] | 0.561 [0.544, 0.577] |
-| CNN, mean pool | 0.667 [0.652, 0.682] | 0.844 [0.812, 0.871] | 0.606 [0.590, 0.623] | 0.425 [0.412, 0.439] | 0.565 [0.548, 0.582] |
+| CNN, attention pool | 0.645 ± 0.012 | 0.817 ± 0.075 | 0.585 ± 0.023 | 0.404 ± 0.015 | 0.541 ± 0.028 |
+| CNN, mean pool | 0.653 ± 0.032 | 0.816 ± 0.046 | 0.597 ± 0.049 | 0.413 ± 0.025 | 0.548 ± 0.023 |
 
-**Confusion counts** (P ≥ 0.5)
+**Confusion counts** (P ≥ 0.5, mean over seeds)
 
 | model | true +, called + | true +, called − | true −, called + | true −, called − |
 |---|---|---|---|---|
-| CNN, attention pool | 213 | 43 | 290 | 452 |
-| CNN, mean pool | 216 | 40 | 292 | 450 |
+| CNN, attention pool | 209.2 | 46.8 | 307.6 | 434.4 |
+| CNN, mean pool | 209.0 | 47.0 | 299.0 | 443.0 |

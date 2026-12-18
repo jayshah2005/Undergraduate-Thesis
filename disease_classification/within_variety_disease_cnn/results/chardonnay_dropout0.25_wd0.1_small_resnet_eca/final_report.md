@@ -11,18 +11,18 @@
 
 ## Leafroll, Chardonnay (122 + / 128 −)
 
-| model | bal. acc. [95% CI] | AUPRC [95% CI] | Fold 1 (R1): BA · AUPRC | Fold 2 (R2): BA · AUPRC | Fold 3 (R3): BA · AUPRC | Fold 4 (R4): BA · AUPRC | Fold 5 (R5): BA · AUPRC |
+| model | bal. acc. (mean ± SD) | AUPRC (mean ± SD) | Fold 1 (R1): BA · AUPRC | Fold 2 (R2): BA · AUPRC | Fold 3 (R3): BA · AUPRC | Fold 4 (R4): BA · AUPRC | Fold 5 (R5): BA · AUPRC |
 |---|---|---|---|---|---|---|---|
 | *chance* | 0.500 | 0.488 |  |  |  |  |  |
-| *logistic regression (204 bands)* | 0.533 [0.473, 0.593] | 0.482 [0.443, 0.546] | 0.481 · 0.526 | 0.511 · 0.695 | 0.653 · 0.750 | 0.375 · 0.148 | 0.624 · 0.509 |
-| **small ResNet + ECA, attention pool** | 0.561 [0.529, 0.592] | 0.576 [0.546, 0.611] | 0.463 · 0.553 | 0.500 · 0.728 | 0.471 · 0.694 | 0.475 · 0.167 | 0.616 · 0.546 |
-| **small ResNet + ECA, mean pool** | 0.561 [0.529, 0.589] | 0.578 [0.548, 0.617] | 0.500 · 0.661 | 0.500 · 0.668 | 0.471 · 0.638 | 0.450 · 0.192 | 0.616 · 0.558 |
+| *logistic regression (204 bands)* | 0.533 | 0.482 | 0.481 · 0.526 | 0.511 · 0.695 | 0.653 · 0.750 | 0.375 · 0.148 | 0.624 · 0.509 |
+| **small ResNet + ECA, attention pool** | 0.558 ± 0.031 | 0.561 ± 0.017 | 0.505 · 0.549 | 0.499 · 0.685 | 0.507 · 0.677 | 0.465 · 0.212 | 0.529 · 0.509 |
+| **small ResNet + ECA, mean pool** | 0.546 ± 0.030 | 0.558 ± 0.025 | 0.496 · 0.610 | 0.506 · 0.667 | 0.483 · 0.675 | 0.460 · 0.220 | 0.539 · 0.518 |
 
 ## Red blotch, Chardonnay (88 + / 162 −)
 
-| model | bal. acc. [95% CI] | AUPRC [95% CI] | Fold 1 (R1): BA · AUPRC | Fold 2 (R2): BA · AUPRC | Fold 3 (R3): BA · AUPRC | Fold 4 (R4): BA · AUPRC | Fold 5 (R5): BA · AUPRC |
+| model | bal. acc. (mean ± SD) | AUPRC (mean ± SD) | Fold 1 (R1): BA · AUPRC | Fold 2 (R2): BA · AUPRC | Fold 3 (R3): BA · AUPRC | Fold 4 (R4): BA · AUPRC | Fold 5 (R5): BA · AUPRC |
 |---|---|---|---|---|---|---|---|
 | *chance* | 0.500 | 0.352 |  |  |  |  |  |
-| *logistic regression (204 bands)* | 0.597 [0.537, 0.656] | 0.467 [0.396, 0.550] | 0.494 · 0.677 | 0.450 · 0.512 | 0.790 · 0.831 | 0.507 · 0.435 | 0.700 · 0.303 |
-| **small ResNet + ECA, attention pool** | 0.573 [0.520, 0.626] | 0.478 [0.411, 0.554] | 0.510 · 0.678 | 0.533 · 0.567 | 0.717 · 0.756 | 0.510 · 0.386 | 0.500 · 0.245 |
-| **small ResNet + ECA, mean pool** | 0.500 [0.450, 0.546] | 0.480 [0.408, 0.559] | 0.473 · 0.684 | 0.575 · 0.553 | 0.516 · 0.617 | 0.526 · 0.379 | 0.537 · 0.265 |
+| *logistic regression (204 bands)* | 0.597 | 0.467 | 0.494 · 0.677 | 0.450 · 0.512 | 0.790 · 0.831 | 0.507 · 0.435 | 0.700 · 0.303 |
+| **small ResNet + ECA, attention pool** | 0.553 ± 0.021 | 0.457 ± 0.039 | 0.534 · 0.665 | 0.540 · 0.558 | 0.570 · 0.644 | 0.508 · 0.402 | 0.528 · 0.233 |
+| **small ResNet + ECA, mean pool** | 0.520 ± 0.035 | 0.462 ± 0.032 | 0.534 · 0.686 | 0.562 · 0.559 | 0.540 · 0.664 | 0.502 · 0.387 | 0.543 · 0.248 |

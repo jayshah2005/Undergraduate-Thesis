@@ -1,0 +1,28 @@
+# Disease CNN: CNN + ECA, Baco, RGB
+
+**Training.** AdamW lr 0.0003, weight decay 0.1, dropout 0.5 (a tuning-grid setting ([tuning_grid/README.md](../../../../tuning_grid/README.md)); the plan's AdamW setting is lr 0.001, weight decay 0.01, dropout 0.5). Folder `disease_classification/within_variety_disease_cnn/results/baco_rgb_lr0.0003_wd0.1_small_cnn_eca`.
+
+**What finished.**
+
+- Leafroll, CNN + ECA, attention pool: 5 seeds × 5 folds
+- Leafroll, CNN + ECA, mean pool: 5 seeds × 5 folds
+- Red blotch, CNN + ECA, attention pool: 5 seeds × 5 folds
+- Red blotch, CNN + ECA, mean pool: 5 seeds × 5 folds
+
+## Leafroll, Baco (107 + / 141 −)
+
+| model | bal. acc. (mean ± SD) | AUPRC (mean ± SD) | Fold 1 (R1): BA · AUPRC | Fold 2 (R2): BA · AUPRC | Fold 3 (R3): BA · AUPRC | Fold 4 (R4): BA · AUPRC | Fold 5 (R5): BA · AUPRC |
+|---|---|---|---|---|---|---|---|
+| *chance* | 0.500 | 0.431 |  |  |  |  |  |
+| *logistic regression (RGB)* | 0.427 | 0.406 | 0.517 · 0.644 | 0.479 · 0.553 | 0.375 · 0.389 | 0.363 · 0.184 | 0.511 · 0.506 |
+| **CNN + ECA, attention pool** | 0.460 ± 0.062 | 0.412 ± 0.066 | 0.497 · 0.594 | 0.500 · 0.582 | 0.491 · 0.378 | 0.500 · 0.158 | 0.493 · 0.393 |
+| **CNN + ECA, mean pool** | 0.442 ± 0.032 | 0.371 ± 0.019 | 0.500 · 0.642 | 0.479 · 0.551 | 0.424 · 0.362 | 0.500 · 0.213 | 0.507 · 0.498 |
+
+## Red blotch, Baco (135 + / 113 −)
+
+| model | bal. acc. (mean ± SD) | AUPRC (mean ± SD) | Fold 1 (R1): BA · AUPRC | Fold 2 (R2): BA · AUPRC | Fold 3 (R3): BA · AUPRC | Fold 4 (R4): BA · AUPRC | Fold 5 (R5): BA · AUPRC |
+|---|---|---|---|---|---|---|---|
+| *chance* | 0.500 | 0.544 |  |  |  |  |  |
+| *logistic regression (RGB)* | 0.559 | 0.548 | 0.484 · 0.751 | 0.448 · 0.621 | 0.542 · 0.580 | 0.700 · 0.785 | 0.495 · 0.428 |
+| **CNN + ECA, attention pool** | 0.502 ± 0.019 | 0.576 ± 0.020 | 0.582 · 0.796 | 0.492 · 0.669 | 0.402 · 0.498 | 0.500 · 0.555 | 0.452 · 0.439 |
+| **CNN + ECA, mean pool** | 0.512 ± 0.012 | 0.592 ± 0.027 | 0.581 · 0.775 | 0.494 · 0.623 | 0.413 · 0.500 | 0.560 · 0.712 | 0.452 · 0.447 |

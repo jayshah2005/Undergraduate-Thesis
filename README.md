@@ -48,9 +48,9 @@ Results come in two sets. [`RESULTS.md`](RESULTS.md), set 1: balanced accuracy a
 
 The results pages show tables only. How their scores are computed:
 
-- Each fold trains on 3 field rows, stops early on the next row (validation) and is tested on the held-out row. The 5 test rows are pooled into one score, with the 5 seeds' probabilities averaged first.
+- Each fold trains on 3 field rows, stops early on the next row (validation) and is tested on the held-out row. Each seed is scored alone on the 5 test rows pooled into one score; the pages show the mean ± SD (sample SD) over the 5 seeds. Logistic regression and the variety-only rule are single fits, so they show one value.
 - **BA** (balanced accuracy): a leaf is called diseased at P ≥ 0.5; chance is 0.5 (variety: 0.25). **AUPRC**: chance is the share of diseased leaves.
-- Brackets are 95% intervals from 2000 resamples of leaves within each field row × class.
+- Until 2026-12-17 the pages showed the seed ensemble with 95% bootstrap intervals; the supervisor asked for mean ± SD over seeds instead. `extra_tests/` (single fits) still shows intervals.
 - **Mean val. loss**: each seed's lowest validation loss, averaged over the seeds and then the 5 folds; set 1 picks each method's setting by it.
 - **Pooled**: all 998 leaves, trained and scored, for every model and both diseases (pooled leafroll keeps Cab Franc, which has 1 leafroll leaf in 250).
 - **Variety-only rule**: guesses a leaf's disease from its variety's disease rate alone. A pooled model has to beat it.

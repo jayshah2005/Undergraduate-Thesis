@@ -1,0 +1,20 @@
+% Earlier designs tested on the indoor hyperspectral leaves (source: TESTED.md in the repo).
+% Not yet \input in the paper. Interim = labels before the 2026-11-17 retest; final = FINAL 2026 labels.
+% Disease scores are within variety. AUC rows use a metric the paper does not otherwise report.
+\begin{table}[!t]
+  \centering
+  \caption{Earlier designs tested on the indoor hyperspectral leaves.}\label{tab:earlier}
+  \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}p{0.46\linewidth}lp{0.30\linewidth}@{}}
+    \toprule
+    Design & Labels & Within-variety disease result \\
+    \midrule
+    PMMFNet~\cite{wang2025pmmfnet} and 6 variants (4 classes) & interim & BA 0.40--0.44; AUC 0.51--0.53 \\
+    GMKL~\cite{hassanzadeh2024gmkl}, pixel and leaf level (4 classes) & interim & BA 0.42 / 0.38; AUC $\approx$0.5 \\
+    Transfer learning: ImageNet ResNet-18, DOFA, DINOv2, self-supervised pretraining, attention MIL, pixel MLP and 1D CNN & interim & AUC 0.53--0.59 \\
+    Backbone screen: HybridSN 3D CNN, 1D spectral CNN, ResNet-18 with band adaptor & interim & below the small ResNet on validation rows \\
+    Model search (515 candidates): LR, SVM, LDA, PLS-DA, RF, gradient boosting, $k$-NN, TabPFN on spectra, 510--710\,nm bands~\cite{sawyer2023phenotyping}, indices, texture; PROSPECT-D, CARS-PLS-DA, SPA-LDA & interim & BA 0.51--0.52 (LR), 0.53--0.57 (RB) \\
+    Small ResNet without max pooling; ResNet-18~\cite{he2016resnet} & final & within 0.03 / 0.05 of the small ResNet \\
+    Mean $\Vert$ max pooling & final & no consistent change \\
+    \botrule
+  \end{tabular*}
+\end{table}

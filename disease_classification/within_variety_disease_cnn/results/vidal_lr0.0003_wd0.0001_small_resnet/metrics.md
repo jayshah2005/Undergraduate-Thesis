@@ -2,28 +2,28 @@
 
 ## Leafroll, Vidal (26 + / 224 −)
 
-| model | accuracy [95% CI] | sensitivity [95% CI] | specificity [95% CI] | precision [95% CI] | F1 [95% CI] |
+| model | accuracy (mean ± SD) | sensitivity (mean ± SD) | specificity (mean ± SD) | precision (mean ± SD) | F1 (mean ± SD) |
 |---|---|---|---|---|---|
-| small ResNet, attention pool | 0.340 [0.304, 0.376] | 0.577 [0.462, 0.692] | 0.312 [0.277, 0.353] | 0.089 [0.071, 0.104] | 0.154 [0.123, 0.181] |
-| small ResNet, mean pool | 0.436 [0.400, 0.476] | 0.346 [0.231, 0.462] | 0.446 [0.406, 0.487] | 0.068 [0.045, 0.091] | 0.113 [0.075, 0.152] |
+| small ResNet, attention pool | 0.375 ± 0.069 | 0.523 ± 0.114 | 0.358 ± 0.084 | 0.086 ± 0.015 | 0.148 ± 0.026 |
+| small ResNet, mean pool | 0.467 ± 0.086 | 0.477 ± 0.150 | 0.466 ± 0.105 | 0.093 ± 0.024 | 0.155 ± 0.041 |
 
-**Confusion counts** (P ≥ 0.5)
+**Confusion counts** (P ≥ 0.5, mean over seeds)
 
 | model | true +, called + | true +, called − | true −, called + | true −, called − |
 |---|---|---|---|---|
-| small ResNet, attention pool | 15 | 11 | 154 | 70 |
-| small ResNet, mean pool | 9 | 17 | 124 | 100 |
+| small ResNet, attention pool | 13.6 | 12.4 | 143.8 | 80.2 |
+| small ResNet, mean pool | 12.4 | 13.6 | 119.6 | 104.4 |
 
 ## Red blotch, Vidal (173 + / 77 −)
 
-| model | accuracy [95% CI] | sensitivity [95% CI] | specificity [95% CI] | precision [95% CI] | F1 [95% CI] |
+| model | accuracy (mean ± SD) | sensitivity (mean ± SD) | specificity (mean ± SD) | precision (mean ± SD) | F1 (mean ± SD) |
 |---|---|---|---|---|---|
-| small ResNet, attention pool | 0.516 [0.472, 0.556] | 0.491 [0.439, 0.543] | 0.571 [0.494, 0.649] | 0.720 [0.678, 0.763] | 0.584 [0.540, 0.627] |
-| small ResNet, mean pool | 0.500 [0.456, 0.544] | 0.503 [0.451, 0.555] | 0.494 [0.416, 0.571] | 0.690 [0.648, 0.730] | 0.582 [0.536, 0.625] |
+| small ResNet, attention pool | 0.480 ± 0.048 | 0.429 ± 0.117 | 0.595 ± 0.154 | 0.708 ± 0.045 | 0.525 ± 0.092 |
+| small ResNet, mean pool | 0.496 ± 0.045 | 0.491 ± 0.083 | 0.506 ± 0.068 | 0.690 ± 0.027 | 0.571 ± 0.062 |
 
-**Confusion counts** (P ≥ 0.5)
+**Confusion counts** (P ≥ 0.5, mean over seeds)
 
 | model | true +, called + | true +, called − | true −, called + | true −, called − |
 |---|---|---|---|---|
-| small ResNet, attention pool | 85 | 88 | 33 | 44 |
-| small ResNet, mean pool | 87 | 86 | 39 | 38 |
+| small ResNet, attention pool | 74.2 | 98.8 | 31.2 | 45.8 |
+| small ResNet, mean pool | 85.0 | 88.0 | 38.0 | 39.0 |

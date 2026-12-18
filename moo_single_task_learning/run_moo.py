@@ -38,10 +38,8 @@ import os
 os.environ.setdefault("CUBLAS_WORKSPACE_CONFIG", ":4096:8")
 
 import argparse  # noqa: E402
-import hashlib  # noqa: E402
 import importlib.util  # noqa: E402
 import json  # noqa: E402
-import subprocess  # noqa: E402
 import sys  # noqa: E402
 import time  # noqa: E402
 from dataclasses import asdict, dataclass, replace  # noqa: E402
@@ -88,9 +86,6 @@ VARIETIES = ["Baco", "Cab Franc", "Chardonnay", "Vidal"]
 HEADS = VARIETIES + ["red_blotch", "leafroll"]
 # Checkpoint choices: which heads' validation losses are summed to pick the epoch.
 CHECKPOINTS = {"variety": [0, 1, 2, 3], "red_blotch": [4], "leafroll": [5], "all": [0, 1, 2, 3, 4, 5]}
-CODE_FILES = (HERE / "run_moo.py", HERE / "moo.py", DISEASE_CNN / "train.py", DISEASE_CNN / "run_experiments.py",
-              HERE.parent / "helpers" / "backbones.py", HERE.parent / "helpers" / "cnn_common.py")
-
 
 @dataclass(frozen=True)
 class Config:
@@ -199,7 +194,7 @@ def make_optimizer(model: nn.Module, cfg: Config) -> torch.optim.Optimizer:
     return torch.optim.SGD(model.parameters(), lr=cfg.sgd_lr, momentum=SGD_MOMENTUM, weight_decay=cfg.sgd_weight_decay)
 
 
-# grad-log start: added 2026-12-07, recording only (never changes training); code_hashes leaves these blocks out
+# grad-log start: added 2026-12-07, recording only (never changes training)
 GRAD_GROUPS = {"variety": [0, 1, 2, 3], "red_blotch": [4], "leafroll": [5]}
 GRAD_PAIRS = (("variety", "red_blotch"), ("variety", "leafroll"), ("red_blotch", "leafroll"))
 
@@ -223,19 +218,6 @@ def pair_cos(g: list[torch.Tensor]) -> torch.Tensor:
         n = x.norm() * y.norm()
         out.append(x @ y / n if n > 0 else torch.tensor(float("nan"), dtype=torch.float64, device=x.device))
     return torch.stack(out)
-
-
-def without_grad_log(text: bytes) -> bytes:
-    """The file with every grad-log block removed, so adding the logging keeps the code hash of the saved runs."""
-    keep, skip = [], False
-    for line in text.splitlines(keepends=True):
-        if line.lstrip().startswith(b"# grad-log start"):
-            skip = True
-        if not skip:
-            keep.append(line)
-        if line.strip() == b"# grad-log end":
-            skip = False
-    return b"".join(keep)
 
 
 # grad-log end
@@ -353,22 +335,6 @@ def invariance_check(n_bands: int, d: dict, cfg: Config) -> float:
                    for p in ((8 * k, 0, 8 * k, 0), (16 * k,) * 4, (0, 32 * k, 0, 32 * k)))
 
 
-def code_hashes(method: str) -> dict[str, str]:
-    """sha256 of every file the training depends on; the torchjd methods also record torchjd's commit."""
-    hashes = {str(p.relative_to(HERE.parent)): hashlib.sha256(p.read_bytes()).hexdigest() for p in CODE_FILES}
-    # grad-log start
-    me = HERE / "run_moo.py"
-    hashes[str(me.relative_to(HERE.parent))] = hashlib.sha256(without_grad_log(me.read_bytes())).hexdigest()
-    # grad-log end
-    if method in moo.TORCHJD_AGGREGATORS:
-        import torchjd
-        repo = Path(torchjd.__file__).resolve().parents[2]
-        git = lambda *a: subprocess.run(["git", "-C", str(repo), *a], capture_output=True, text=True).stdout.strip()  # noqa: E731
-        hashes["torchjd"] = (f"{os.path.relpath(repo, HERE)} @ {git('rev-parse', 'HEAD')}"
-                             + (" (uncommitted changes)" if git("status", "--porcelain") else ""))
-    return hashes
-
-
 def grid_suffix(lr: float = Config.lr, weight_decay: float = Config.weight_decay,
                 dropout: float = Config.dropout) -> str:
     """Folder suffix of a tuning-grid setting: each value that differs from the plan's ("" for the plan's runs).
@@ -401,7 +367,10 @@ def results_dir(network: str, optimizer: str, bands: str, smoke: bool = False, s
 
 
 def check_config(out: Path, cfg: Config, method: str, norm: str) -> None:
-    """Write out/config.json, or check it: shared settings must match; a method's code and SGD rate must not change.
+    """Write out/config.json, or check it: shared settings must match; a method's SGD rate must not change.
+
+    Until 2026-12-17 each method also stored the sha256 of the training code and refused new runs when it changed;
+    the user asked to drop that lock (old entries keep their hashes, nothing reads them).
 
     :raises SystemExit: if the settings differ from the saved runs.
     """
@@ -413,10 +382,11 @@ def check_config(out: Path, cfg: Config, method: str, norm: str) -> None:
         "torch": torch.__version__, "by_method": {}}
     if have["train_config"] != shared or have["pixel_norm"] != norm:
         raise SystemExit(f"{path}: the training settings differ from the saved runs; use a new results folder.")
-    entry = {"code_sha256": code_hashes(method), "sgd_lr": cfg.sgd_lr}
-    if (out / method).exists() and have["by_method"].get(method, entry) != entry:
-        raise SystemExit(f"{path}: the code or SGD rate changed since the saved '{method}' runs; use a new folder.")
-    have["by_method"][method] = entry
+    saved = have["by_method"].get(method)
+    if (out / method).exists() and saved is not None and saved.get("sgd_lr") != cfg.sgd_lr:
+        raise SystemExit(f"{path}: the SGD rate changed since the saved '{method}' runs; use a new folder.")
+    if saved is None:
+        have["by_method"][method] = {"sgd_lr": cfg.sgd_lr}
     out.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(have, indent=1) + "\n")
 

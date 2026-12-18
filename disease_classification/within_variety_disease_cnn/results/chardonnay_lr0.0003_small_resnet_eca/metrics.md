@@ -2,28 +2,28 @@
 
 ## Leafroll, Chardonnay (122 + / 128 −)
 
-| model | accuracy [95% CI] | sensitivity [95% CI] | specificity [95% CI] | precision [95% CI] | F1 [95% CI] |
+| model | accuracy (mean ± SD) | sensitivity (mean ± SD) | specificity (mean ± SD) | precision (mean ± SD) | F1 (mean ± SD) |
 |---|---|---|---|---|---|
-| small ResNet + ECA, attention pool | 0.572 [0.540, 0.600] | 0.582 [0.541, 0.615] | 0.562 [0.516, 0.609] | 0.559 [0.528, 0.590] | 0.570 [0.540, 0.598] |
-| small ResNet + ECA, mean pool | 0.560 [0.524, 0.596] | 0.590 [0.549, 0.623] | 0.531 [0.477, 0.594] | 0.545 [0.512, 0.583] | 0.567 [0.534, 0.598] |
+| small ResNet + ECA, attention pool | 0.551 ± 0.026 | 0.485 ± 0.121 | 0.614 ± 0.111 | 0.546 ± 0.034 | 0.507 ± 0.070 |
+| small ResNet + ECA, mean pool | 0.556 ± 0.029 | 0.536 ± 0.082 | 0.575 ± 0.122 | 0.551 ± 0.033 | 0.539 ± 0.033 |
 
-**Confusion counts** (P ≥ 0.5)
+**Confusion counts** (P ≥ 0.5, mean over seeds)
 
 | model | true +, called + | true +, called − | true −, called + | true −, called − |
 |---|---|---|---|---|
-| small ResNet + ECA, attention pool | 71 | 51 | 56 | 72 |
-| small ResNet + ECA, mean pool | 72 | 50 | 60 | 68 |
+| small ResNet + ECA, attention pool | 59.2 | 62.8 | 49.4 | 78.6 |
+| small ResNet + ECA, mean pool | 65.4 | 56.6 | 54.4 | 73.6 |
 
 ## Red blotch, Chardonnay (88 + / 162 −)
 
-| model | accuracy [95% CI] | sensitivity [95% CI] | specificity [95% CI] | precision [95% CI] | F1 [95% CI] |
+| model | accuracy (mean ± SD) | sensitivity (mean ± SD) | specificity (mean ± SD) | precision (mean ± SD) | F1 (mean ± SD) |
 |---|---|---|---|---|---|
-| small ResNet + ECA, attention pool | 0.588 [0.540, 0.636] | 0.455 [0.364, 0.545] | 0.660 [0.599, 0.722] | 0.421 [0.356, 0.484] | 0.437 [0.364, 0.503] |
-| small ResNet + ECA, mean pool | 0.580 [0.532, 0.628] | 0.511 [0.432, 0.591] | 0.617 [0.562, 0.679] | 0.421 [0.366, 0.474] | 0.462 [0.400, 0.520] |
+| small ResNet + ECA, attention pool | 0.537 ± 0.095 | 0.455 ± 0.141 | 0.581 ± 0.216 | 0.399 ± 0.088 | 0.403 ± 0.042 |
+| small ResNet + ECA, mean pool | 0.574 ± 0.100 | 0.461 ± 0.075 | 0.635 ± 0.178 | 0.429 ± 0.094 | 0.435 ± 0.055 |
 
-**Confusion counts** (P ≥ 0.5)
+**Confusion counts** (P ≥ 0.5, mean over seeds)
 
 | model | true +, called + | true +, called − | true −, called + | true −, called − |
 |---|---|---|---|---|
-| small ResNet + ECA, attention pool | 40 | 48 | 55 | 107 |
-| small ResNet + ECA, mean pool | 45 | 43 | 62 | 100 |
+| small ResNet + ECA, attention pool | 40.0 | 48.0 | 67.8 | 94.2 |
+| small ResNet + ECA, mean pool | 40.6 | 47.4 | 59.2 | 102.8 |

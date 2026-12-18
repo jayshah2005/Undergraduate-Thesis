@@ -2,28 +2,28 @@
 
 ## Leafroll, Baco (107 + / 141 −)
 
-| model | accuracy [95% CI] | sensitivity [95% CI] | specificity [95% CI] | precision [95% CI] | F1 [95% CI] |
+| model | accuracy (mean ± SD) | sensitivity (mean ± SD) | specificity (mean ± SD) | precision (mean ± SD) | F1 (mean ± SD) |
 |---|---|---|---|---|---|
-| small ResNet + CBAM, attention pool | 0.540 [0.500, 0.581] | 0.664 [0.607, 0.720] | 0.447 [0.390, 0.496] | 0.477 [0.443, 0.510] | 0.555 [0.516, 0.590] |
-| small ResNet + CBAM, mean pool | 0.448 [0.427, 0.468] | 0.523 [0.495, 0.551] | 0.390 [0.369, 0.418] | 0.394 [0.378, 0.411] | 0.450 [0.430, 0.470] |
+| small ResNet + CBAM, attention pool | 0.569 ± 0.042 | 0.593 ± 0.137 | 0.552 ± 0.135 | 0.504 ± 0.034 | 0.537 ± 0.062 |
+| small ResNet + CBAM, mean pool | 0.501 ± 0.069 | 0.544 ± 0.043 | 0.468 ± 0.143 | 0.445 ± 0.059 | 0.486 ± 0.030 |
 
-**Confusion counts** (P ≥ 0.5)
+**Confusion counts** (P ≥ 0.5, mean over seeds)
 
 | model | true +, called + | true +, called − | true −, called + | true −, called − |
 |---|---|---|---|---|
-| small ResNet + CBAM, attention pool | 71 | 36 | 78 | 63 |
-| small ResNet + CBAM, mean pool | 56 | 51 | 86 | 55 |
+| small ResNet + CBAM, attention pool | 63.4 | 43.6 | 63.2 | 77.8 |
+| small ResNet + CBAM, mean pool | 58.2 | 48.8 | 75.0 | 66.0 |
 
 ## Red blotch, Baco (135 + / 113 −)
 
-| model | accuracy [95% CI] | sensitivity [95% CI] | specificity [95% CI] | precision [95% CI] | F1 [95% CI] |
+| model | accuracy (mean ± SD) | sensitivity (mean ± SD) | specificity (mean ± SD) | precision (mean ± SD) | F1 (mean ± SD) |
 |---|---|---|---|---|---|
-| small ResNet + CBAM, attention pool | 0.508 [0.468, 0.552] | 0.481 [0.429, 0.541] | 0.540 [0.478, 0.602] | 0.556 [0.512, 0.602] | 0.516 [0.469, 0.563] |
-| small ResNet + CBAM, mean pool | 0.464 [0.423, 0.504] | 0.333 [0.281, 0.393] | 0.619 [0.566, 0.681] | 0.511 [0.456, 0.570] | 0.404 [0.350, 0.459] |
+| small ResNet + CBAM, attention pool | 0.506 ± 0.012 | 0.401 ± 0.136 | 0.632 ± 0.161 | 0.577 ± 0.041 | 0.458 ± 0.089 |
+| small ResNet + CBAM, mean pool | 0.493 ± 0.017 | 0.370 ± 0.127 | 0.639 ± 0.134 | 0.552 ± 0.020 | 0.434 ± 0.082 |
 
-**Confusion counts** (P ≥ 0.5)
+**Confusion counts** (P ≥ 0.5, mean over seeds)
 
 | model | true +, called + | true +, called − | true −, called + | true −, called − |
 |---|---|---|---|---|
-| small ResNet + CBAM, attention pool | 65 | 70 | 52 | 61 |
-| small ResNet + CBAM, mean pool | 45 | 90 | 43 | 70 |
+| small ResNet + CBAM, attention pool | 54.2 | 80.8 | 41.6 | 71.4 |
+| small ResNet + CBAM, mean pool | 50.0 | 85.0 | 40.8 | 72.2 |

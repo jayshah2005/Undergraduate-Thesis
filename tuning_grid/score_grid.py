@@ -245,7 +245,7 @@ def tuned_markdown(tasks: list, rows: dict) -> str:
                  for _kind, name, b, picks, sc in rows[t.title]]
         lines += [f"## {t.title}", "",
                   *RR.table(["method (tuned per fold)", "bands", "setting chosen per fold (F = fold)",
-                             "bal. acc. [95% CI]", "AUPRC [95% CI]"], body), ""]
+                             "bal. acc. (mean ± SD)", "AUPRC (mean ± SD)"], body), ""]
     return "\n".join(lines)
 
 

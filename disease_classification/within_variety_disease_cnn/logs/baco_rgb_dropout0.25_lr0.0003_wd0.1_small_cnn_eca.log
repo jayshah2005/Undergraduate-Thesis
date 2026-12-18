@@ -1,0 +1,9 @@
+baco_rgb_dropout0.25_lr0.0003_wd0.1_small_cnn_eca: 248 leaves, 3 bands, canvas 212
+Balanced accuracy of the 5-seed ensemble (mean P >= 0.5) over the held-out rows (0.5 = chance). CNN and baseline train on the same 3 rows; checkpoints are chosen on a fourth, and test scores choose nothing.
+leafroll (107 + / 141 −): baseline bal. acc. 0.427; R1 0.52 R2 0.48 R3 0.38 R4 0.36 R5 0.51
+leafroll | mean pooling: bal. acc. 0.416 (-0.011 vs baseline); seeds 0.41 0.47 0.46 0.48 0.44; R1 0.44 R2 0.50 R3 0.51 R4 0.50 R5 0.54; median best epoch 1; 142 s
+leafroll | attention pooling: bal. acc. 0.499 (+0.072 vs baseline); seeds 0.52 0.46 0.43 0.42 0.44; R1 0.41 R2 0.50 R3 0.53 R4 0.59 R5 0.53; median best epoch 1; 176 s
+red_blotch (135 + / 113 −): baseline bal. acc. 0.559; R1 0.48 R2 0.45 R3 0.54 R4 0.70 R5 0.50
+red_blotch | mean pooling: bal. acc. 0.507 (-0.052 vs baseline); seeds 0.51 0.52 0.53 0.51 0.51; R1 0.59 R2 0.50 R3 0.39 R4 0.54 R5 0.46; median best epoch 7; 204 s
+red_blotch | attention pooling: bal. acc. 0.501 (-0.058 vs baseline); seeds 0.51 0.54 0.48 0.49 0.49; R1 0.60 R2 0.50 R3 0.39 R4 0.50 R5 0.44; median best epoch 6; 186 s
+[done] results/baco_rgb_dropout0.25_lr0.0003_wd0.1_small_cnn_eca. Reports: report_runs.py (repo root)

@@ -2,28 +2,28 @@
 
 ## Leafroll, Vidal (26 + / 224 −)
 
-| model | accuracy [95% CI] | sensitivity [95% CI] | specificity [95% CI] | precision [95% CI] | F1 [95% CI] |
+| model | accuracy (mean ± SD) | sensitivity (mean ± SD) | specificity (mean ± SD) | precision (mean ± SD) | F1 (mean ± SD) |
 |---|---|---|---|---|---|
-| CNN + CBAM, attention pool | 0.460 [0.424, 0.496] | 0.423 [0.346, 0.462] | 0.464 [0.424, 0.504] | 0.084 [0.069, 0.096] | 0.140 [0.115, 0.159] |
-| CNN + CBAM, mean pool | 0.480 [0.444, 0.516] | 0.423 [0.346, 0.462] | 0.487 [0.446, 0.527] | 0.087 [0.071, 0.100] | 0.145 [0.118, 0.164] |
+| CNN + CBAM, attention pool | 0.471 ± 0.136 | 0.377 ± 0.074 | 0.482 ± 0.158 | 0.081 ± 0.017 | 0.132 ± 0.022 |
+| CNN + CBAM, mean pool | 0.562 ± 0.125 | 0.331 ± 0.132 | 0.589 ± 0.152 | 0.085 ± 0.018 | 0.133 ± 0.031 |
 
-**Confusion counts** (P ≥ 0.5)
+**Confusion counts** (P ≥ 0.5, mean over seeds)
 
 | model | true +, called + | true +, called − | true −, called + | true −, called − |
 |---|---|---|---|---|
-| CNN + CBAM, attention pool | 11 | 15 | 120 | 104 |
-| CNN + CBAM, mean pool | 11 | 15 | 115 | 109 |
+| CNN + CBAM, attention pool | 9.8 | 16.2 | 116.0 | 108.0 |
+| CNN + CBAM, mean pool | 8.6 | 17.4 | 92.0 | 132.0 |
 
 ## Red blotch, Vidal (173 + / 77 −)
 
-| model | accuracy [95% CI] | sensitivity [95% CI] | specificity [95% CI] | precision [95% CI] | F1 [95% CI] |
+| model | accuracy (mean ± SD) | sensitivity (mean ± SD) | specificity (mean ± SD) | precision (mean ± SD) | F1 (mean ± SD) |
 |---|---|---|---|---|---|
-| CNN + CBAM, attention pool | 0.512 [0.464, 0.560] | 0.462 [0.399, 0.520] | 0.623 [0.545, 0.714] | 0.734 [0.683, 0.785] | 0.567 [0.509, 0.620] |
-| CNN + CBAM, mean pool | 0.504 [0.456, 0.552] | 0.439 [0.382, 0.497] | 0.649 [0.571, 0.727] | 0.738 [0.685, 0.788] | 0.551 [0.494, 0.604] |
+| CNN + CBAM, attention pool | 0.510 ± 0.029 | 0.443 ± 0.042 | 0.660 ± 0.094 | 0.748 ± 0.046 | 0.555 ± 0.033 |
+| CNN + CBAM, mean pool | 0.478 ± 0.052 | 0.400 ± 0.083 | 0.652 ± 0.019 | 0.717 ± 0.029 | 0.511 ± 0.074 |
 
-**Confusion counts** (P ≥ 0.5)
+**Confusion counts** (P ≥ 0.5, mean over seeds)
 
 | model | true +, called + | true +, called − | true −, called + | true −, called − |
 |---|---|---|---|---|
-| CNN + CBAM, attention pool | 80 | 93 | 29 | 48 |
-| CNN + CBAM, mean pool | 76 | 97 | 27 | 50 |
+| CNN + CBAM, attention pool | 76.6 | 96.4 | 26.2 | 50.8 |
+| CNN + CBAM, mean pool | 69.2 | 103.8 | 26.8 | 50.2 |

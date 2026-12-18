@@ -169,7 +169,7 @@ def run_one(variety: str, task: str, role: str, meta998, w: np.ndarray, R998: np
     # the same leaves, order, labels and groups as RESULTS.md's task, so the same 2000 resamples
     panel = MR.panel_of(np.flatnonzero(keep), disease_lr.task_labels(meta998, task),
                         disease_lr.row_groups(meta998), 2, device)
-    scores = {name: MR.score_model(panel, p[None]) for name, p in preds.items()}
+    scores = {name: MR.score_with_interval(panel, p[None]) for name, p in preds.items()}
     train_d = np.array([[std_diff(idx3[disease_lr.fold_split(fold, k)[0], j], y[disease_lr.fold_split(fold, k)[0]])
                          for j in range(3)] for k in range(5)])
     test_d = np.array([[std_diff(idx3[fold == k, j], y[fold == k]) for j in range(3)] for k in range(5)])

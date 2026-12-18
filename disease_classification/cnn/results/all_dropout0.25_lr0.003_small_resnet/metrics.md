@@ -2,12 +2,14 @@
 
 ## Red blotch, pooled, all 998 leaves (637 + / 361 −)
 
-| model | accuracy [95% CI] | sensitivity [95% CI] | specificity [95% CI] | precision [95% CI] | F1 [95% CI] |
+| model | accuracy (mean ± SD) | sensitivity (mean ± SD) | specificity (mean ± SD) | precision (mean ± SD) | F1 (mean ± SD) |
 |---|---|---|---|---|---|
-| small ResNet, mean pool | 0.648 [0.629, 0.666] | 0.581 [0.559, 0.603] | 0.767 [0.740, 0.795] | 0.815 [0.796, 0.834] | 0.678 [0.659, 0.696] |
+| small ResNet, attention pool | 0.660 ± 0.018 | 0.644 ± 0.043 | 0.688 ± 0.034 | 0.785 ± 0.010 | 0.707 ± 0.025 |
+| small ResNet, mean pool | 0.629 ± 0.011 | 0.560 ± 0.039 | 0.752 ± 0.044 | 0.801 ± 0.019 | 0.658 ± 0.021 |
 
-**Confusion counts** (P ≥ 0.5)
+**Confusion counts** (P ≥ 0.5, mean over seeds)
 
 | model | true +, called + | true +, called − | true −, called + | true −, called − |
 |---|---|---|---|---|
-| small ResNet, mean pool | 370 | 267 | 84 | 277 |
+| small ResNet, attention pool | 410.2 | 226.8 | 112.6 | 248.4 |
+| small ResNet, mean pool | 356.6 | 280.4 | 89.4 | 271.6 |

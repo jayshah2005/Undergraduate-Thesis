@@ -2,22 +2,22 @@
 
 ## Variety (4 classes), all 998 leaves (998 leaves)
 
-| model | accuracy [95% CI] |
+| model | accuracy (mean ± SD) |
 |---|---|
-| CNN + CBAM, mean pool | 0.912 [0.901, 0.923] |
+| CNN + CBAM, mean pool | 0.894 ± 0.015 |
 
-| model | variety | recall | precision |
+| model | variety | recall (mean ± SD) | precision (mean ± SD) |
 |---|---|---|---|
-| CNN + CBAM, mean pool | Baco | 0.980 | 0.976 |
-| CNN + CBAM, mean pool | Cab Franc | 0.852 | 0.852 |
-| CNN + CBAM, mean pool | Chardonnay | 0.988 | 0.996 |
-| CNN + CBAM, mean pool | Vidal | 0.828 | 0.825 |
+| CNN + CBAM, mean pool | Baco | 0.928 ± 0.069 | 0.946 ± 0.039 |
+| CNN + CBAM, mean pool | Cab Franc | 0.827 ± 0.068 | 0.900 ± 0.070 |
+| CNN + CBAM, mean pool | Chardonnay | 0.969 ± 0.012 | 0.956 ± 0.035 |
+| CNN + CBAM, mean pool | Vidal | 0.850 ± 0.070 | 0.798 ± 0.071 |
 
-**Confusion counts**
+**Confusion counts** (mean over seeds)
 
 | model | true \ predicted | Baco | Cab Franc | Chardonnay | Vidal |
 |---|---|---|---|---|---|
-| CNN + CBAM, mean pool | Baco | 243 | 0 | 0 | 5 |
-| CNN + CBAM, mean pool | Cab Franc | 0 | 213 | 1 | 36 |
-| CNN + CBAM, mean pool | Chardonnay | 0 | 0 | 247 | 3 |
-| CNN + CBAM, mean pool | Vidal | 6 | 37 | 0 | 207 |
+| CNN + CBAM, mean pool | Baco | 230.2 | 0.0 | 0.8 | 17.0 |
+| CNN + CBAM, mean pool | Cab Franc | 3.0 | 206.8 | 7.6 | 32.6 |
+| CNN + CBAM, mean pool | Chardonnay | 0.0 | 0.6 | 242.2 | 7.2 |
+| CNN + CBAM, mean pool | Vidal | 10.2 | 24.0 | 3.2 | 212.6 |

@@ -110,7 +110,8 @@ def min_pool(mask: torch.Tensor, k: int, stride: int, pad: int = 0) -> torch.Ten
 
 
 def pad_to_canvas(cubes: list[np.ndarray], device: torch.device,
-                  side: int | None = None, align: int = 4) -> tuple[torch.Tensor, torch.Tensor, int]:
+                  side: int | None = None, align: int = 4,
+                  keep: np.ndarray | None = None) -> tuple[torch.Tensor, torch.Tensor, int]:
     """Centre every leaf on one square canvas; background and padding are 0.
 
     By default the canvas side is the largest leaf height or width, rounded up to a
@@ -128,7 +129,11 @@ def pad_to_canvas(cubes: list[np.ndarray], device: torch.device,
     :type side: int | None
     :param align: The backbone's total stride; canvas side and leaf offsets are multiples of it.
     :type align: int
-    :return: X (n, 204, S, S) float16 reflectance, mask (n, 1, S, S) float32, S.
+    :param keep: Band indices to put on the device (e.g. the 3 RGB bands); None keeps all 204. The mask still
+        comes from all 204 bands. Added 2026-12-17: an RGB run used to hold the 17 GiB 204-band canvas of 998
+        leaves on the GPU; now it holds 3 bands. The values are the same as slicing the full canvas.
+    :type keep: np.ndarray | None
+    :return: X (n, 204 or len(keep), S, S) float16 reflectance, mask (n, 1, S, S) float32, S.
     :rtype: tuple[torch.Tensor, torch.Tensor, int]
     """
     fit = -(-max(max(c.shape[1], c.shape[2]) for c in cubes) // align) * align
@@ -136,12 +141,23 @@ def pad_to_canvas(cubes: list[np.ndarray], device: torch.device,
         side = fit
     elif side < fit or side % align:
         raise ValueError(f"canvas {side} must be a multiple of {align} and at least {fit}")
-    X = torch.zeros(len(cubes), cubes[0].shape[0], side, side, dtype=torch.float16, device=device)
+    if keep is None:
+        X = torch.zeros(len(cubes), cubes[0].shape[0], side, side, dtype=torch.float16, device=device)
+        for i, c in enumerate(cubes):
+            _, h, w = c.shape
+            top, left = ((side - h) // 2) // align * align, ((side - w) // 2) // align * align
+            X[i, :, top:top + h, left:left + w] = torch.from_numpy(c).to(device, torch.float16)
+        mask = (X != 0).any(dim=1, keepdim=True).float()
+        return X, mask, side
+    keep_t = torch.as_tensor(keep)
+    X = torch.zeros(len(cubes), len(keep_t), side, side, dtype=torch.float16, device=device)
+    mask = torch.zeros(len(cubes), 1, side, side, dtype=torch.float32, device=device)
     for i, c in enumerate(cubes):
         _, h, w = c.shape
         top, left = ((side - h) // 2) // align * align, ((side - w) // 2) // align * align
-        X[i, :, top:top + h, left:left + w] = torch.from_numpy(c).to(device, torch.float16)
-    mask = (X != 0).any(dim=1, keepdim=True).float()
+        c16 = torch.from_numpy(c).to(torch.float16)   # on the CPU; the same rounding as on the GPU
+        X[i, :, top:top + h, left:left + w] = c16[keep_t].to(device)
+        mask[i, 0, top:top + h, left:left + w] = (c16 != 0).any(0).to(device, torch.float32)
     return X, mask, side
 
 
