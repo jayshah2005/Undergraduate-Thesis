@@ -62,15 +62,18 @@ class TrainConfig:
     pooling: str = "mean"  # "mean" or "attention" (gated attention, Ilse et al. 2018)
 
 
-def load(device: torch.device) -> dict:
-    """Put every leaf of every variety on one square canvas.
+def load(device: torch.device, bands: str = "all") -> dict:
+    """Put every leaf of every variety on one square canvas, keeping only the chosen bands on the device.
 
     n: the number of leaves (998). S: canvas side, set by the largest leaf.
 
     :param device: GPU or CPU.
     :type device: torch.device
-    :return: meta, X (n, 204, S, S) float16, mask (n, 1, S, S), y (n,), band index of each
-        RGB channel, canvas side.
+    :param bands: "all" or "rgb". RGB keeps only the 3 RGB bands on the device (since 2026-12-17; before, all
+        204 were kept and sliced per batch, the same values); the mask comes from all 204 either way.
+    :type bands: str
+    :return: meta, X (n, d, S, S) float16 with d = 204 or 3, mask (n, 1, S, S), y (n,), the input band indices
+        into X (all of X's channels), canvas side.
     :rtype: dict
     """
     metas, cubes = [], []
@@ -82,9 +85,10 @@ def load(device: torch.device) -> dict:
     all_meta, wavelengths, _means, _glint = load_dataset()
     # The report pairs these leaves with the logistic-regression leaves, so check the order.
     assert list(all_meta.path) == list(meta.path), "cube and mean-spectrum order differ"
-    X, mask, side = pad_to_canvas(cubes, device)
+    keep = rgb_bands(wavelengths) if bands == "rgb" else None
+    X, mask, side = pad_to_canvas(cubes, device, keep=keep)
     y = torch.tensor([VARIETIES.index(v) for v in meta.variety], device=device)
-    return {"meta": meta, "X": X, "mask": mask, "y": y, "rgb": rgb_bands(wavelengths), "side": side}
+    return {"meta": meta, "X": X, "mask": mask, "y": y, "side": side}
 
 
 def preprocess(x: torch.Tensor, m: torch.Tensor, norm: str) -> torch.Tensor:
@@ -268,8 +272,8 @@ def run(cfg: Config, tc: TrainConfig, root: Path, log, seeds: tuple = SEEDS, fol
     torch.use_deterministic_algorithms(True, warn_only=True)
     device = get_device()
 
-    d = load(device)
-    bands = torch.as_tensor(d["rgb"] if cfg.bands == "rgb" else np.arange(d["X"].shape[1]), device=device)
+    d = load(device, cfg.bands)
+    bands = torch.arange(d["X"].shape[1], device=device)   # X holds only the chosen bands
     rows = d["meta"].row.to_numpy().astype(str)
     log.info("%s: %d leaves, %d bands, canvas %d", root.name, len(rows), len(bands), d["side"])
     change = invariance_check(d, bands, norm, tc.backbone, tc.pooling)

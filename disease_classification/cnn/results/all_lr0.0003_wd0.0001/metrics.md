@@ -2,14 +2,14 @@
 
 ## Red blotch, pooled, all 998 leaves (637 + / 361 −)
 
-| model | accuracy [95% CI] | sensitivity [95% CI] | specificity [95% CI] | precision [95% CI] | F1 [95% CI] |
+| model | accuracy (mean ± SD) | sensitivity (mean ± SD) | specificity (mean ± SD) | precision (mean ± SD) | F1 (mean ± SD) |
 |---|---|---|---|---|---|
-| CNN, attention pool | 0.657 [0.640, 0.673] | 0.595 [0.573, 0.617] | 0.767 [0.740, 0.795] | 0.819 [0.801, 0.836] | 0.689 [0.671, 0.706] |
-| CNN, mean pool | 0.676 [0.659, 0.692] | 0.636 [0.614, 0.656] | 0.748 [0.720, 0.776] | 0.817 [0.800, 0.834] | 0.715 [0.698, 0.730] |
+| CNN, attention pool | 0.648 ± 0.015 | 0.578 ± 0.041 | 0.771 ± 0.037 | 0.817 ± 0.015 | 0.676 ± 0.024 |
+| CNN, mean pool | 0.664 ± 0.007 | 0.633 ± 0.029 | 0.719 ± 0.035 | 0.799 ± 0.012 | 0.706 ± 0.013 |
 
-**Confusion counts** (P ≥ 0.5)
+**Confusion counts** (P ≥ 0.5, mean over seeds)
 
 | model | true +, called + | true +, called − | true −, called + | true −, called − |
 |---|---|---|---|---|
-| CNN, attention pool | 379 | 258 | 84 | 277 |
-| CNN, mean pool | 405 | 232 | 91 | 270 |
+| CNN, attention pool | 368.2 | 268.8 | 82.8 | 278.2 |
+| CNN, mean pool | 403.2 | 233.8 | 101.6 | 259.4 |

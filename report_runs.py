@@ -3,7 +3,6 @@ from __future__ import annotations
 
 import json
 import re
-import warnings
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -13,8 +12,8 @@ import torch
 import make_results as MR   # panels, resamples and scores, shared with set 2 (tuning_grid/score_grid.py)
 from helpers.log import get_logger
 from helpers.pca_common import VARIETIES, get_device
-from helpers.report_tables import FOLDS as FOLD_NAMES, cell as fmt, table as _table
-from scoring import all_metrics   # the disease folder's yes/no metrics (imported through make_results' path)
+from helpers.report_tables import FOLDS as FOLD_NAMES, table as _table
+from scoring import binary_metrics   # the disease folder's yes/no metrics (imported through make_results' path)
 
 ROOT = MR.ROOT
 OUT, ALL_OUT = ROOT / "RESULTS.md", ROOT / "ALL_RUNS.md"
@@ -91,7 +90,7 @@ class Scored:
     model: Model | None
     name: str
     score: MR.Score
-    P: np.ndarray                    # ensemble on the panel's leaves, (n,) or (n, K)
+    P: np.ndarray                    # per seed on the panel's leaves, (S, n) or (S, n, K); S = 1 for a single fit
     val: np.ndarray | None = None    # (5 folds,) mean over seeds of each seed's lowest validation loss; None if not comparable
     own_val: np.ndarray | None = None   # the same loss even when not comparable across kinds (six-head variety heads)
 
@@ -147,7 +146,7 @@ def build_tasks(meta998, device: torch.device) -> list[Task]:
     var = Task(VARIETY_TASK, vp, None, 1 / len(VARIETIES), 1 / len(VARIETIES))
     for b in MR.BANDS:
         P = MR.variety_lr(meta998, b)
-        var.refs[(MR.BASELINE, b)] = Scored(None, MR.BASELINE, MR.score_model(vp, P), P[0])
+        var.refs[(MR.BASELINE, b)] = Scored(None, MR.BASELINE, MR.score_model(vp, P), P)
     tasks = [var]
     group = MR.disease_lr.row_groups(meta998)
     panels, base, rules = {}, {}, {}
@@ -161,9 +160,9 @@ def build_tasks(meta998, device: torch.device) -> list[Task]:
         if s.source == "all998":   # the standard recipes leave Cab Franc out of leafroll: refit on all 998
             for b in MR.BANDS:
                 P = pooled998_baseline(meta998, y, device, b)
-                t.refs[(MR.BASELINE, b)] = Scored(None, MR.BASELINE, MR.score_model(panel, P[None]), P)
+                t.refs[(MR.BASELINE, b)] = Scored(None, MR.BASELINE, MR.score_model(panel, P[None]), P[None])
             P = pooled998_rule(meta998, y)
-            t.refs[(MR.RULE, "all")] = Scored(None, MR.RULE, MR.score_model(panel, P[None]), P)
+            t.refs[(MR.RULE, "all")] = Scored(None, MR.RULE, MR.score_model(panel, P[None]), P[None])
             tasks.append(t)
             continue
         meta = MR.leaf_table(s.source)
@@ -175,14 +174,14 @@ def build_tasks(meta998, device: torch.device) -> list[Task]:
                                                        [s.task])[s.task]
                 base[(s.source, s.task, b)] = p
             P = base[(s.source, s.task, b)][panel.idx]
-            t.refs[(MR.BASELINE, b)] = Scored(None, MR.BASELINE, MR.score_model(panel, P[None]), P)
+            t.refs[(MR.BASELINE, b)] = Scored(None, MR.BASELINE, MR.score_model(panel, P[None]), P[None])
         if s.pooled:
             if (s.source, s.task) not in rules:
                 p = np.full(MR.N_LEAVES, np.nan)
                 p[to998] = MR.variety_rule(meta, s.task)
                 rules[(s.source, s.task)] = p
             P = rules[(s.source, s.task)][panel.idx]
-            t.refs[(MR.RULE, "all")] = Scored(None, MR.RULE, MR.score_model(panel, P[None]), P)
+            t.refs[(MR.RULE, "all")] = Scored(None, MR.RULE, MR.score_model(panel, P[None]), P[None])
         tasks.append(t)
     return tasks
 
@@ -261,9 +260,9 @@ def find_models() -> list[Model]:
 # Reading and scoring
 # --------------------------------------------------------------------------
 def read_model(m: Model, to998: np.ndarray, paths: np.ndarray) -> dict:
-    """A model's predictions over the 998 leaves, as the mean over the seeds that finished each fold.
+    """A model's predictions over the 998 leaves, one row per seed.
 
-    :return: {key: (998, *shape) ensemble, NaN where untested}, {key: (5,) validation loss per fold: the mean over
+    :return: {key: (5 seeds, 998, *shape), NaN where untested}, {key: (5,) validation loss per fold: the mean over
         that fold's finished seeds of each seed's lowest loss (all 5 seeds once the sweep is done; set 2 uses the same)}.
     """
     keys = {"variety": [("prob", "val_loss")], "disease": [("prob", "val_loss")],
@@ -285,9 +284,7 @@ def read_model(m: Model, to998: np.ndarray, paths: np.ndarray) -> dict:
                 v = np.asarray(d[vk], dtype=float)
                 per_seed[pk][k].append(np.nanmin(v) if np.isfinite(v).any() else np.inf)   # diverged: the worst
     val = {pk: np.array([np.mean(x) if x else np.nan for x in folds]) for pk, folds in per_seed.items()}
-    with warnings.catch_warnings():
-        warnings.simplefilter("ignore", RuntimeWarning)   # leaves no seed tested: NaN, as wanted
-        return {k: np.nanmean(v, 0) for k, v in stack.items()}, val
+    return stack, val
 
 
 def model_tasks(m: Model, tasks: list[Task]) -> list[tuple[Task, str, list[int] | None, bool]]:
@@ -336,14 +333,14 @@ def score_all(models: list[Model], tasks: list[Task], meta998) -> dict:
                 out[m.path].append((t, f"in progress ({sum(map(len, m.seeds.values()))} fold files, "
                                        f"{len(m.seeds)} of 5 folds)"))
                 continue
-            P = pred[key][t.panel.idx]
+            P = pred[key][:, t.panel.idx]   # (5 seeds, n[, K]): every seed is scored alone
             if heads is not None:
-                P = P[:, heads]
-                P = P[:, 0] if len(heads) == 1 else P
+                P = P[..., heads]
+                P = P[..., 0] if len(heads) == 1 else P
             if not np.isfinite(P).all():
                 out[m.path].append((t, "diverged (no prediction for some leaves)"))
                 continue
-            sc = Scored(m, m.name, MR.score_model(t.panel, P[None]), P, val[key] if comparable else None,
+            sc = Scored(m, m.name, MR.score_model(t.panel, P), P, val[key] if comparable else None,
                         val[key])
             t.entries.append(sc)
             out[m.path].append((t, sc))
@@ -351,11 +348,15 @@ def score_all(models: list[Model], tasks: list[Task], meta998) -> dict:
 
 
 def sub_metric(t: Task, P: np.ndarray, mask: np.ndarray) -> tuple[float, float]:
-    """Balanced accuracy and AUPRC on a subset of a task's leaves (point values)."""
+    """Balanced accuracy and AUPRC on a subset of a task's leaves, each seed scored alone, mean over seeds.
+
+    :param P: (S, n[, K]) per seed on the task's leaves.
+    """
     sub = MR.Panel(idx=t.panel.idx[mask], y=t.panel.y[torch.tensor(mask, device=t.panel.y.device)],
                    n_classes=t.panel.n_classes, w=None)
-    ba, _au, ap = MR.metric_triple(sub, torch.tensor(P[mask], dtype=torch.float64, device=t.panel.y.device))
-    return ba.item(), ap.item()
+    Pm = torch.tensor(P[:, mask], dtype=torch.float64, device=t.panel.y.device)
+    v = torch.stack([torch.stack(MR.metric_triple(sub, p)) for p in Pm]).mean(0)
+    return v[0].item(), v[2].item()
 
 
 # --------------------------------------------------------------------------
@@ -369,9 +370,25 @@ def counts(t: Task) -> str:
     return f"({pos} + / {len(t.panel.idx) - pos} −)"
 
 
+def msd(mean: float, sd: float) -> str:
+    """'0.921 ± 0.008' (mean ± SD over seeds); the mean alone for a single fit (SD NaN); — when undefined."""
+    if mean != mean:
+        return "—"
+    return f"{mean:.3f}" if sd != sd else f"{mean:.3f} ± {sd:.3f}"
+
+
+def seeds_msd(values) -> str:
+    """Mean ± sample SD of per-seed values, ignoring undefined ones (e.g. precision with no positive call)."""
+    v = np.asarray(values, dtype=float)
+    v = v[np.isfinite(v)]
+    if not len(v):
+        return "—"
+    return msd(v.mean(), v.std(ddof=1) if len(v) > 1 else float("nan"))
+
+
 def score_cells(sc: MR.Score) -> list[str]:
-    """Balanced accuracy and AUPRC with intervals (the only metrics shown, since 2026-12-08)."""
-    return [fmt(sc.ba, sc.ba_ci), fmt(sc.ap, sc.ap_ci)]
+    """Balanced accuracy and AUPRC, mean ± SD over seeds (the only metrics shown, since 2026-12-08)."""
+    return [msd(sc.ba, sc.ba_sd), msd(sc.ap, sc.ap_sd)]
 
 
 def fold_cells(t: Task, s: Scored, fold: np.ndarray) -> list[str]:
@@ -385,7 +402,7 @@ def fold_cells(t: Task, s: Scored, fold: np.ndarray) -> list[str]:
 
 def task_section(t: Task, rows: list, bands: str, fold: np.ndarray, varieties: np.ndarray) -> list[str]:
     """One task in a run folder's final_report.md: references, then this folder's models, then per variety."""
-    head = ["model", "bal. acc. [95% CI]", "AUPRC [95% CI]",
+    head = ["model", "bal. acc. (mean ± SD)", "AUPRC (mean ± SD)",
             *[f"{f}: BA · AUPRC" for f in FOLD_NAMES]]
     body = [["*chance*", f"{t.chance_ba:.3f}", f"{t.chance_ap:.3f}", *[""] * 5]]
     refs = [t.refs[k] for k in ((MR.RULE, "all"), (MR.BASELINE, bands)) if k in t.refs]
@@ -410,41 +427,41 @@ def task_section(t: Task, rows: list, bands: str, fold: np.ndarray, varieties: n
 
 
 def binary_metric_rows(t: Task, rows: list) -> list[str]:
-    """Every yes/no metric with its interval, then the confusion counts."""
+    """Every yes/no metric as mean ± SD over seeds (each seed scored alone), then the mean confusion counts."""
     y = t.panel.y.double()
     mets, cnt = [], []
     for name, s in rows:
         if not isinstance(s, Scored):
             continue
-        m = all_metrics(torch.tensor(s.P, dtype=torch.float64, device=y.device), y, t.panel.w)
-        mets.append([name, *(fmt(m[k], m[k + "_ci95"]) for k in ("accuracy", "sensitivity", "specificity",
-                                                                    "precision", "f1"))])
-        cnt.append([name, *(f"{m[k]:.0f}" for k in ("tp", "fn", "fp", "tn"))])
-    return (table(["model", "accuracy [95% CI]", "sensitivity [95% CI]", "specificity [95% CI]",
-                   "precision [95% CI]", "F1 [95% CI]"], mets)
-            + ["", "**Confusion counts** (P ≥ 0.5)", "",
+        per = [binary_metrics(torch.tensor(p, dtype=torch.float64, device=y.device), y) for p in s.P]
+        get = lambda k: [m[k].item() for m in per]   # noqa: E731
+        mets.append([name, *(seeds_msd(get(k)) for k in ("accuracy", "sensitivity", "specificity", "precision", "f1"))])
+        cnt.append([name, *(f"{np.mean(get(k)):.1f}" for k in ("tp", "fn", "fp", "tn"))])
+    return (table(["model", "accuracy (mean ± SD)", "sensitivity (mean ± SD)", "specificity (mean ± SD)",
+                   "precision (mean ± SD)", "F1 (mean ± SD)"], mets)
+            + ["", "**Confusion counts** (P ≥ 0.5, mean over seeds)", "",
                *table(["model", "true +, called +", "true +, called −", "true −, called +", "true −, called −"], cnt)])
 
 
 def variety_metric_rows(t: Task, rows: list) -> list[str]:
-    """Accuracy with its interval, per-variety recall and precision, and the confusion matrix."""
+    """Accuracy, per-variety recall and precision (mean ± SD over seeds) and the mean confusion matrix."""
     y = t.panel.y
+    K = len(VARIETIES)
     acc, per, conf = [], [], []
     for name, s in rows:
         if not isinstance(s, Scored):
             continue
-        pred = torch.tensor(s.P, device=y.device).argmax(-1)
-        hit = (pred == y).double()
-        boot = (t.panel.w * hit).sum(1) / t.panel.w.sum(1)
-        q = torch.quantile(boot, torch.tensor([0.025, 0.975], dtype=torch.float64, device=y.device)).tolist()
-        acc.append([name, fmt(hit.mean().item(), q)])
+        pred = torch.tensor(s.P, device=y.device).argmax(-1)                  # (S, n)
+        acc.append([name, seeds_msd((pred == y).double().mean(1).tolist())])
+        cm = torch.stack([torch.bincount(y * K + p, minlength=K * K).reshape(K, K) for p in pred]).double()  # (S, K, K)
         for k, v in enumerate(VARIETIES):
-            tp = int(((pred == k) & (y == k)).sum())
-            rec, prec = tp / max(int((y == k).sum()), 1), tp / max(int((pred == k).sum()), 1)
-            per.append([name, v, f"{rec:.3f}", f"{prec:.3f}"])
-            conf.append([name, v, *(str(int(((y == k) & (pred == j)).sum())) for j in range(len(VARIETIES)))])
-    return (table(["model", "accuracy [95% CI]"], acc) + ["", *table(["model", "variety", "recall", "precision"], per)]
-            + ["", "**Confusion counts**", "",
+            rec = (cm[:, k, k] / cm[:, k, :].sum(1).clamp(min=1)).tolist()
+            prec = (cm[:, k, k] / cm[:, :, k].sum(1).clamp(min=1)).tolist()
+            per.append([name, v, seeds_msd(rec), seeds_msd(prec)])
+            conf.append([name, v, *(f"{x:.1f}" for x in cm[:, k, :].mean(0).tolist())])
+    return (table(["model", "accuracy (mean ± SD)"], acc)
+            + ["", *table(["model", "variety", "recall (mean ± SD)", "precision (mean ± SD)"], per)]
+            + ["", "**Confusion counts** (mean over seeds)", "",
                *table(["model", "true \\ predicted", *VARIETIES], conf)])
 
 
@@ -561,7 +578,7 @@ def rank_rows(es: list[Scored], up: str = "", start: int = 0) -> list[list[str]]
             for i, e in enumerate(es)]
 
 
-RANK_HEAD = ["#", "model · bands · setting", "seeds", "mean val. loss", "bal. acc. [95% CI]", "AUPRC [95% CI]"]
+RANK_HEAD = ["#", "model · bands · setting", "seeds", "mean val. loss", "bal. acc. (mean ± SD)", "AUPRC (mean ± SD)"]
 
 
 def method_key(e: Scored) -> tuple:
@@ -651,8 +668,8 @@ def fixed_table(t: Task, entries: list[Scored], up: str = "") -> list[str]:
              for k, r in t.refs.items()]
     rows += [[method_name(t, e, up), MR.BANDS_NAME[e.model.bands], e.model.setting, seeds_text(e.model.seeds),
               val_cell(e), *score_cells(e.score)] for e in entries]
-    return table(["method", "bands", "chosen setting", "seeds", "mean val. loss", "bal. acc. [95% CI]",
-                  "AUPRC [95% CI]"], rows)
+    return table(["method", "bands", "chosen setting", "seeds", "mean val. loss", "bal. acc. (mean ± SD)",
+                  "AUPRC (mean ± SD)"], rows)
 
 
 def spread_cell(entries: list[Scored]) -> str:
@@ -853,7 +870,7 @@ def variety_results_markdown(t: Task, models: list[Model], meta998) -> str:
     ms = [m for m in models if m.kind == "variety" and complete(m)]
     es = [e for e in t.entries if e.model.kind == "variety"]
     refs = {k: r for k, r in t.refs.items()}
-    head = ["model", "bands", "setting", "seeds", "mean val. loss", "bal. acc. [95% CI]", "AUPRC [95% CI]"]
+    head = ["model", "bands", "setting", "seeds", "mean val. loss", "bal. acc. (mean ± SD)", "AUPRC (mean ± SD)"]
     chance = ["*chance*", "", "", "", "", f"{t.chance_ba:.3f}", f"{t.chance_ap:.3f}"]
 
     def ref_row(bands: str, width: int) -> list[str]:
@@ -893,7 +910,7 @@ def variety_results_markdown(t: Task, models: list[Model], meta998) -> str:
     lines += set1_pending_line(t, "variety")
     lines += [
         "## Set 2: the grid, tuned per fold", "",
-        *table(["model", "bands", "setting chosen per fold (F = fold)", "bal. acc. [95% CI]", "AUPRC [95% CI]"],
+        *table(["model", "bands", "setting chosen per fold (F = fold)", "bal. acc. (mean ± SD)", "AUPRC (mean ± SD)"],
                [["*chance*", "", "", f"{t.chance_ba:.3f}", f"{t.chance_ap:.3f}"],
                 ref_row("all", 5), ref_row("rgb", 5)] + set2_table(t, meta998, "variety")[0]), "",
         "## All results", "",
@@ -927,7 +944,7 @@ def disease_results_markdown(tasks: list[Task], models: list[Model], meta998) ->
     on_pages = {(s.source, s.task) for s in MR.SETTINGS}   # not the 748-leaf or Baco + Chardonnay + Vidal runs
     ms = [m for m in models if m.kind == "disease" and complete(m) and (m.source, m.task) in on_pages]
     ts = [t for t in tasks if t.setting is not None]   # every disease task, with its references, even before models finish
-    head = ["#", "method", "bands", "setting", "seeds", "mean val. loss", "bal. acc. [95% CI]", "AUPRC [95% CI]"]
+    head = ["#", "method", "bands", "setting", "seeds", "mean val. loss", "bal. acc. (mean ± SD)", "AUPRC (mean ± SD)"]
 
     def refs(t: Task) -> list[list[str]]:
         out = [["", "*chance*", "", "", "", "", f"{t.chance_ba:.3f}", f"{t.chance_ap:.3f}"]]
@@ -990,7 +1007,7 @@ def disease_results_markdown(tasks: list[Task], models: list[Model], meta998) ->
         lines += [f"### {t.title}", "", *table(head, body), "", *set1_pending_line(t, "disease")]
     lines += [
         "## Set 2: the grid, tuned per fold", "",
-        *table(["task", "method", "bands", "setting chosen per fold (F = fold)", "bal. acc. [95% CI]", "AUPRC [95% CI]"],
+        *table(["task", "method", "bands", "setting chosen per fold (F = fold)", "bal. acc. (mean ± SD)", "AUPRC (mean ± SD)"],
                [r for t in ts for r in set2[t.title][0]]), "",
         "## All results", ""]
     for t in ts:
@@ -1025,7 +1042,7 @@ def moo_results_markdown(tasks: list[Task], models: list[Model], meta998) -> str
     # the 748-leaf pooled leafroll (Cab Franc left out) stays on the other pages.
     moo_settings = [st for _ck, _title, st in MR.MOO_TASKS]
     ts = [t for t in tasks if any(t.setting is st for st in moo_settings)]   # the six-head tasks, even before models finish
-    head = ["#", "method", "bands", "setting", "seeds", "mean val. loss", "bal. acc. [95% CI]", "AUPRC [95% CI]"]
+    head = ["#", "method", "bands", "setting", "seeds", "mean val. loss", "bal. acc. (mean ± SD)", "AUPRC (mean ± SD)"]
 
     def refs(t: Task) -> list[list[str]]:
         out = [["", "*chance*", "", "", "", "", f"{t.chance_ba:.3f}", f"{t.chance_ap:.3f}"]]
@@ -1092,8 +1109,8 @@ def moo_results_markdown(tasks: list[Task], models: list[Model], meta998) -> str
         "## Set 2: each method tuned per fold", ""]
     for t in ts:
         lines += [f"### {t.title}", "",
-                  *table(["method", "bands", "setting chosen per fold (F = fold)", "bal. acc. [95% CI]",
-                          "AUPRC [95% CI]"], set2[t.title][0]), ""]
+                  *table(["method", "bands", "setting chosen per fold (F = fold)", "bal. acc. (mean ± SD)",
+                          "AUPRC (mean ± SD)"], set2[t.title][0]), ""]
     lines += ["## All results", ""]
     for t in ts:
         es = sorted((e for e in t.entries if e.model.kind == "moo"),

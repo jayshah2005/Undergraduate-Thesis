@@ -77,9 +77,9 @@ def load(variety: str, bands: str, device: torch.device, backbone: str = DEFAULT
     :rtype: dict
     """
     stride = BACKBONES[backbone].stride
-    X, mask, side = pad_to_canvas(load_cube_list(variety), device, canvas_for(backbone), align=stride)
-    if bands != "all":
-        X = X[:, torch.as_tensor(band_indices(bands), device=device)]   # a copy; the 204-band canvas is freed
+    # Only the kept bands go to the GPU (since 2026-12-17; before, the 204-band canvas was built there first)
+    keep = None if bands == "all" else band_indices(bands)
+    X, mask, side = pad_to_canvas(load_cube_list(variety), device, canvas_for(backbone), align=stride, keep=keep)
     return {"meta": load_meta(variety), "X": X, "mask": mask, "side": side,
             "features": load_features(variety, device, bands), "norm": PIXEL_NORM[bands]}
 

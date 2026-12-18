@@ -2,28 +2,28 @@
 
 ## Leafroll, Chardonnay (122 + / 128 −)
 
-| model | accuracy [95% CI] | sensitivity [95% CI] | specificity [95% CI] | precision [95% CI] | F1 [95% CI] |
+| model | accuracy (mean ± SD) | sensitivity (mean ± SD) | specificity (mean ± SD) | precision (mean ± SD) | F1 (mean ± SD) |
 |---|---|---|---|---|---|
-| CNN + ECA, attention pool | 0.548 [0.524, 0.568] | 0.631 [0.607, 0.648] | 0.469 [0.437, 0.508] | 0.531 [0.510, 0.550] | 0.577 [0.556, 0.592] |
-| CNN + ECA, mean pool | 0.564 [0.532, 0.592] | 0.598 [0.557, 0.631] | 0.531 [0.484, 0.578] | 0.549 [0.519, 0.578] | 0.573 [0.543, 0.598] |
+| CNN + ECA, attention pool | 0.539 ± 0.019 | 0.611 ± 0.051 | 0.470 ± 0.078 | 0.526 ± 0.022 | 0.564 ± 0.016 |
+| CNN + ECA, mean pool | 0.538 ± 0.020 | 0.598 ± 0.062 | 0.480 ± 0.087 | 0.525 ± 0.023 | 0.557 ± 0.023 |
 
-**Confusion counts** (P ≥ 0.5)
+**Confusion counts** (P ≥ 0.5, mean over seeds)
 
 | model | true +, called + | true +, called − | true −, called + | true −, called − |
 |---|---|---|---|---|
-| CNN + ECA, attention pool | 77 | 45 | 68 | 60 |
-| CNN + ECA, mean pool | 73 | 49 | 60 | 68 |
+| CNN + ECA, attention pool | 74.6 | 47.4 | 67.8 | 60.2 |
+| CNN + ECA, mean pool | 73.0 | 49.0 | 66.6 | 61.4 |
 
 ## Red blotch, Chardonnay (88 + / 162 −)
 
-| model | accuracy [95% CI] | sensitivity [95% CI] | specificity [95% CI] | precision [95% CI] | F1 [95% CI] |
+| model | accuracy (mean ± SD) | sensitivity (mean ± SD) | specificity (mean ± SD) | precision (mean ± SD) | F1 (mean ± SD) |
 |---|---|---|---|---|---|
-| CNN + ECA, attention pool | 0.608 [0.560, 0.652] | 0.330 [0.250, 0.409] | 0.759 [0.704, 0.815] | 0.426 [0.344, 0.507] | 0.372 [0.293, 0.446] |
-| CNN + ECA, mean pool | 0.472 [0.424, 0.516] | 0.455 [0.364, 0.534] | 0.481 [0.426, 0.537] | 0.323 [0.274, 0.366] | 0.377 [0.315, 0.432] |
+| CNN + ECA, attention pool | 0.580 ± 0.042 | 0.380 ± 0.089 | 0.689 ± 0.107 | 0.404 ± 0.040 | 0.385 ± 0.041 |
+| CNN + ECA, mean pool | 0.520 ± 0.027 | 0.439 ± 0.058 | 0.564 ± 0.057 | 0.354 ± 0.022 | 0.390 ± 0.032 |
 
-**Confusion counts** (P ≥ 0.5)
+**Confusion counts** (P ≥ 0.5, mean over seeds)
 
 | model | true +, called + | true +, called − | true −, called + | true −, called − |
 |---|---|---|---|---|
-| CNN + ECA, attention pool | 29 | 59 | 39 | 123 |
-| CNN + ECA, mean pool | 40 | 48 | 84 | 78 |
+| CNN + ECA, attention pool | 33.4 | 54.6 | 50.4 | 111.6 |
+| CNN + ECA, mean pool | 38.6 | 49.4 | 70.6 | 91.4 |

@@ -19,3 +19,6 @@ vine_hsi.h5
 *.h5
 /labelling/Data/
 /labelling/docs/*.pdf
+
+# Paper LaTeX build products (sources stay under paper/)
+/paper/build/

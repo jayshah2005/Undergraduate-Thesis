@@ -2,22 +2,22 @@
 
 ## Variety (4 classes), all 998 leaves (998 leaves)
 
-| model | accuracy [95% CI] |
+| model | accuracy (mean ± SD) |
 |---|---|
-| CNN + ECA, mean pool | 0.885 [0.874, 0.896] |
+| CNN + ECA, mean pool | 0.858 ± 0.032 |
 
-| model | variety | recall | precision |
+| model | variety | recall (mean ± SD) | precision (mean ± SD) |
 |---|---|---|---|
-| CNN + ECA, mean pool | Baco | 0.960 | 0.944 |
-| CNN + ECA, mean pool | Cab Franc | 0.840 | 0.824 |
-| CNN + ECA, mean pool | Chardonnay | 1.000 | 0.965 |
-| CNN + ECA, mean pool | Vidal | 0.740 | 0.797 |
+| CNN + ECA, mean pool | Baco | 0.917 ± 0.072 | 0.926 ± 0.069 |
+| CNN + ECA, mean pool | Cab Franc | 0.826 ± 0.069 | 0.841 ± 0.100 |
+| CNN + ECA, mean pool | Chardonnay | 0.950 ± 0.088 | 0.941 ± 0.054 |
+| CNN + ECA, mean pool | Vidal | 0.738 ± 0.131 | 0.747 ± 0.069 |
 
-**Confusion counts**
+**Confusion counts** (mean over seeds)
 
 | model | true \ predicted | Baco | Cab Franc | Chardonnay | Vidal |
 |---|---|---|---|---|---|
-| CNN + ECA, mean pool | Baco | 238 | 0 | 0 | 10 |
-| CNN + ECA, mean pool | Cab Franc | 0 | 210 | 3 | 37 |
-| CNN + ECA, mean pool | Chardonnay | 0 | 0 | 250 | 0 |
-| CNN + ECA, mean pool | Vidal | 14 | 45 | 6 | 185 |
+| CNN + ECA, mean pool | Baco | 227.4 | 0.0 | 2.8 | 17.8 |
+| CNN + ECA, mean pool | Cab Franc | 3.4 | 206.4 | 5.0 | 35.2 |
+| CNN + ECA, mean pool | Chardonnay | 0.4 | 0.6 | 237.4 | 11.6 |
+| CNN + ECA, mean pool | Vidal | 15.6 | 41.6 | 8.2 | 184.6 |

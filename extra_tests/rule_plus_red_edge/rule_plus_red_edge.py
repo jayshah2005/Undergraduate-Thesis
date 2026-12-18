@@ -88,7 +88,7 @@ def run_set(source: str, title: str, role: str, meta998, w, R998, device) -> Res
     preds = {PRIMARY: out_of_fold(X, y, fold, keep), VARIETY_LR: out_of_fold(onehot, y, fold, keep),
              RULE: MR.variety_rule(meta, TASK)}
     panel = MR.panel_of(to998, disease_lr.task_labels(meta998, TASK), disease_lr.row_groups(meta998), 2, device)
-    scores = {n: MR.score_model(panel, p[None]) for n, p in preds.items()}
+    scores = {n: MR.score_with_interval(panel, p[None]) for n, p in preds.items()}
     null = shuffle_null(X, y, fold, keep, meta.variety.to_numpy(), device) if role == "primary" else None
     return Result(title, role, panel, y, fold, meta.variety.to_numpy(), preds, scores, null)
 

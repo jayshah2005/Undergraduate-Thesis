@@ -35,64 +35,89 @@ SGD (momentum 0.9):
 
 | network | optimiser | bands | settings trained | methods | models |
 |---|---|---|---|---|---|
-| six-head CNN | AdamW | 204 bands | 6, 11 | 8 | 15 models; 15 with 5 seeds on every fold |
+| six-head CNN | AdamW | 204 bands | 6, 11, 17 | 8 | 24 models; 24 with 5 seeds on every fold |
+| six-head CNN | SGD | 204 bands | S5, S11 | 6 | 8 models; 8 with 5 seeds on every fold |
 
 ## Summary
 
 | task | chance | variety-only rule | logistic regression (204 bands) | set 1, top (204 bands) | set 1, top (RGB) | set 2, BA median (range) |
 |---|---|---|---|---|---|---|
-| Variety (4 classes), all 998 leaves | 0.250 · 0.250 |  | 0.885 · 0.963 | – | – | 0 of 64 ready |
-| Leafroll, pooled, all 998 leaves | 0.500 · 0.257 | 0.766 · 0.416 | 0.711 · 0.377 | – | – | 0 of 64 ready |
-| Red blotch, pooled, all 998 leaves | 0.500 · 0.638 | 0.706 · 0.853 | 0.663 · 0.808 | – | – | 0 of 64 ready |
+| Variety (4 classes), all 998 leaves | 0.250 · 0.250 |  | 0.885 · 0.963 | six-head CNN, AdamW, LS: 0.888 · 0.958 | – | 0.868 (0.830–0.888), 8 of 64 ready |
+| Leafroll, pooled, all 998 leaves | 0.500 · 0.257 | 0.766 · 0.416 | 0.711 · 0.377 | six-head CNN, AdamW, LS: 0.756 · 0.443 | – | 0.734 (0.719–0.756), 8 of 64 ready |
+| Red blotch, pooled, all 998 leaves | 0.500 · 0.638 | 0.706 · 0.853 | 0.663 · 0.808 | six-head CNN, AdamW, LS: 0.687 · 0.850 | – | 0.678 (0.671–0.687), 8 of 64 ready |
 
 ## Set 1: one setting per method, the same on every fold
 
 ### Variety (4 classes), all 998 leaves
 
-| # | method | bands | setting | seeds | mean val. loss | bal. acc. [95% CI] | AUPRC [95% CI] |
+| # | method | bands | setting | seeds | mean val. loss | bal. acc. (mean ± SD) | AUPRC (mean ± SD) |
 |---|---|---|---|---|---|---|---|
 |  | *chance* |  |  |  |  | 0.250 | 0.250 |
-|  | *logistic regression* | 204 bands |  |  |  | 0.885 [0.870, 0.900] | 0.963 [0.954, 0.971] |
-|  | *logistic regression* | RGB |  |  |  | 0.675 [0.649, 0.702] | 0.693 [0.667, 0.724] |
+|  | *logistic regression* | 204 bands |  |  |  | 0.885 | 0.963 |
+|  | *logistic regression* | RGB |  |  |  | 0.675 | 0.693 |
+| 1 | [six-head CNN, AdamW, LS](../moo_single_task_learning/results/small_cnn_adamw_dropout0.25_lr0.0003_wd0.1_all998/final_report.md) | 204 bands | AdamW lr 0.0003, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 2.0638 (six-head only) | 0.888 ± 0.014 | 0.958 ± 0.009 |
+| 2 | [six-head CNN, AdamW, UPGrad](../moo_single_task_learning/results/small_cnn_adamw_dropout0.25_lr0.0003_wd0.1_all998/final_report.md) | 204 bands | AdamW lr 0.0003, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 2.1005 (six-head only) | 0.895 ± 0.008 | 0.962 ± 0.010 |
+| 3 | [six-head CNN, AdamW, MGDA](../moo_single_task_learning/results/small_cnn_adamw_dropout0.25_lr0.0003_wd0.1_all998/final_report.md) | 204 bands | AdamW lr 0.0003, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 2.3778 (six-head only) | 0.869 ± 0.012 | 0.938 ± 0.018 |
+| 4 | [six-head CNN, AdamW, MGDA-LGN](../moo_single_task_learning/results/small_cnn_adamw_dropout0.25_lr0.0003_wd0.1_all998/final_report.md) | 204 bands | AdamW lr 0.0003, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 2.3993 (six-head only) | 0.871 ± 0.023 | 0.938 ± 0.007 |
+| 5 | [six-head CNN, AdamW, MGDA-LN](../moo_single_task_learning/results/small_cnn_adamw_dropout0.25_lr0.0003_wd0.1_all998/final_report.md) | 204 bands | AdamW lr 0.0003, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 2.5898 (six-head only) | 0.832 ± 0.038 | 0.904 ± 0.033 |
+| 6 | [six-head CNN, AdamW, OSNMF-PGA](../moo_single_task_learning/results/small_cnn_adamw_dropout0.25_lr0.0003_wd0.1_all998/final_report.md) | 204 bands | AdamW lr 0.0003, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 2.6122 (six-head only) | 0.871 ± 0.031 | 0.938 ± 0.026 |
+| 7 | [six-head CNN, AdamW, MGDA-GN](../moo_single_task_learning/results/small_cnn_adamw_dropout0.25_lr0.0003_wd0.1_all998/final_report.md) | 204 bands | AdamW lr 0.0003, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 2.6866 (six-head only) | 0.861 ± 0.035 | 0.928 ± 0.026 |
+| 8 | [six-head CNN, AdamW, SVD-PGA](../moo_single_task_learning/results/small_cnn_adamw_dropout0.25_lr0.0003_wd0.1_all998/final_report.md) | 204 bands | AdamW lr 0.0003, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 2.7023 (six-head only) | 0.838 ± 0.017 | 0.921 ± 0.019 |
 
-*Not shown yet: 8 more methods, waiting for their settings to finish (15 of 24 settings done). Methods with no finished setting are not counted.*
+*Not shown yet: 6 more methods, waiting for their settings to finish (8 of 30 settings done). Methods with no finished setting are not counted.*
 
 ### Leafroll, pooled, all 998 leaves
 
-| # | method | bands | setting | seeds | mean val. loss | bal. acc. [95% CI] | AUPRC [95% CI] |
+| # | method | bands | setting | seeds | mean val. loss | bal. acc. (mean ± SD) | AUPRC (mean ± SD) |
 |---|---|---|---|---|---|---|---|
 |  | *chance* |  |  |  |  | 0.500 | 0.257 |
-|  | *logistic regression* | 204 bands |  |  |  | 0.711 [0.691, 0.731] | 0.377 [0.361, 0.402] |
-|  | *logistic regression* | RGB |  |  |  | 0.637 [0.613, 0.662] | 0.365 [0.339, 0.402] |
-|  | *variety-only rule* |  |  |  |  | 0.766 [0.766, 0.766] | 0.416 [0.416, 0.416] |
+|  | *logistic regression* | 204 bands |  |  |  | 0.711 | 0.377 |
+|  | *logistic regression* | RGB |  |  |  | 0.637 | 0.365 |
+|  | *variety-only rule* |  |  |  |  | 0.766 | 0.416 |
+| 1 | [six-head CNN, AdamW, LS](../moo_single_task_learning/results/small_cnn_adamw_dropout0.25_lr0.0003_wd0.1_all998/final_report.md) | 204 bands | AdamW lr 0.0003, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 2.0638 (six-head only) | 0.756 ± 0.008 | 0.443 ± 0.031 |
+| 2 | [six-head CNN, AdamW, UPGrad](../moo_single_task_learning/results/small_cnn_adamw_dropout0.25_lr0.0003_wd0.1_all998/final_report.md) | 204 bands | AdamW lr 0.0003, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 2.1005 (six-head only) | 0.747 ± 0.017 | 0.436 ± 0.027 |
+| 3 | [six-head CNN, AdamW, MGDA](../moo_single_task_learning/results/small_cnn_adamw_dropout0.25_lr0.0003_wd0.1_all998/final_report.md) | 204 bands | AdamW lr 0.0003, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 2.3778 (six-head only) | 0.733 ± 0.017 | 0.441 ± 0.033 |
+| 4 | [six-head CNN, AdamW, MGDA-LGN](../moo_single_task_learning/results/small_cnn_adamw_dropout0.25_lr0.0003_wd0.1_all998/final_report.md) | 204 bands | AdamW lr 0.0003, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 2.3993 (six-head only) | 0.733 ± 0.011 | 0.420 ± 0.027 |
+| 5 | [six-head CNN, AdamW, MGDA-LN](../moo_single_task_learning/results/small_cnn_adamw_dropout0.25_lr0.0003_wd0.1_all998/final_report.md) | 204 bands | AdamW lr 0.0003, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 2.5898 (six-head only) | 0.729 ± 0.010 | 0.418 ± 0.038 |
+| 6 | [six-head CNN, AdamW, OSNMF-PGA](../moo_single_task_learning/results/small_cnn_adamw_dropout0.25_lr0.0003_wd0.1_all998/final_report.md) | 204 bands | AdamW lr 0.0003, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 2.6122 (six-head only) | 0.748 ± 0.009 | 0.445 ± 0.045 |
+| 7 | [six-head CNN, AdamW, MGDA-GN](../moo_single_task_learning/results/small_cnn_adamw_dropout0.25_lr0.0003_wd0.1_all998/final_report.md) | 204 bands | AdamW lr 0.0003, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 2.6866 (six-head only) | 0.731 ± 0.010 | 0.400 ± 0.015 |
+| 8 | [six-head CNN, AdamW, SVD-PGA](../moo_single_task_learning/results/small_cnn_adamw_dropout0.25_lr0.0003_wd0.1_all998/final_report.md) | 204 bands | AdamW lr 0.0003, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 2.7023 (six-head only) | 0.719 ± 0.024 | 0.428 ± 0.038 |
 
-*Not shown yet: 8 more methods, waiting for their settings to finish (15 of 24 settings done). Methods with no finished setting are not counted.*
+*Not shown yet: 6 more methods, waiting for their settings to finish (8 of 30 settings done). Methods with no finished setting are not counted.*
 
 ### Red blotch, pooled, all 998 leaves
 
-| # | method | bands | setting | seeds | mean val. loss | bal. acc. [95% CI] | AUPRC [95% CI] |
+| # | method | bands | setting | seeds | mean val. loss | bal. acc. (mean ± SD) | AUPRC (mean ± SD) |
 |---|---|---|---|---|---|---|---|
 |  | *chance* |  |  |  |  | 0.500 | 0.638 |
-|  | *logistic regression* | 204 bands |  |  |  | 0.663 [0.643, 0.684] | 0.808 [0.792, 0.825] |
-|  | *logistic regression* | RGB |  |  |  | 0.641 [0.619, 0.664] | 0.792 [0.775, 0.811] |
-|  | *variety-only rule* |  |  |  |  | 0.706 [0.706, 0.706] | 0.853 [0.853, 0.853] |
+|  | *logistic regression* | 204 bands |  |  |  | 0.663 | 0.808 |
+|  | *logistic regression* | RGB |  |  |  | 0.641 | 0.792 |
+|  | *variety-only rule* |  |  |  |  | 0.706 | 0.853 |
+| 1 | [six-head CNN, AdamW, LS](../moo_single_task_learning/results/small_cnn_adamw_dropout0.25_lr0.0003_wd0.1_all998/final_report.md) | 204 bands | AdamW lr 0.0003, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 2.0638 (six-head only) | 0.687 ± 0.017 | 0.850 ± 0.004 |
+| 2 | [six-head CNN, AdamW, UPGrad](../moo_single_task_learning/results/small_cnn_adamw_dropout0.25_lr0.0003_wd0.1_all998/final_report.md) | 204 bands | AdamW lr 0.0003, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 2.1005 (six-head only) | 0.688 ± 0.007 | 0.844 ± 0.004 |
+| 3 | [six-head CNN, AdamW, MGDA](../moo_single_task_learning/results/small_cnn_adamw_dropout0.25_lr0.0003_wd0.1_all998/final_report.md) | 204 bands | AdamW lr 0.0003, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 2.3778 (six-head only) | 0.675 ± 0.015 | 0.830 ± 0.011 |
+| 4 | [six-head CNN, AdamW, MGDA-LGN](../moo_single_task_learning/results/small_cnn_adamw_dropout0.25_lr0.0003_wd0.1_all998/final_report.md) | 204 bands | AdamW lr 0.0003, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 2.3993 (six-head only) | 0.681 ± 0.013 | 0.839 ± 0.011 |
+| 5 | [six-head CNN, AdamW, MGDA-LN](../moo_single_task_learning/results/small_cnn_adamw_dropout0.25_lr0.0003_wd0.1_all998/final_report.md) | 204 bands | AdamW lr 0.0003, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 2.5898 (six-head only) | 0.680 ± 0.010 | 0.834 ± 0.005 |
+| 6 | [six-head CNN, AdamW, OSNMF-PGA](../moo_single_task_learning/results/small_cnn_adamw_dropout0.25_lr0.0003_wd0.1_all998/final_report.md) | 204 bands | AdamW lr 0.0003, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 2.6122 (six-head only) | 0.671 ± 0.023 | 0.836 ± 0.007 |
+| 7 | [six-head CNN, AdamW, MGDA-GN](../moo_single_task_learning/results/small_cnn_adamw_dropout0.25_lr0.0003_wd0.1_all998/final_report.md) | 204 bands | AdamW lr 0.0003, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 2.6866 (six-head only) | 0.677 ± 0.012 | 0.837 ± 0.009 |
+| 8 | [six-head CNN, AdamW, SVD-PGA](../moo_single_task_learning/results/small_cnn_adamw_dropout0.25_lr0.0003_wd0.1_all998/final_report.md) | 204 bands | AdamW lr 0.0003, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 2.7023 (six-head only) | 0.672 ± 0.013 | 0.834 ± 0.007 |
 
-*Not shown yet: 8 more methods, waiting for their settings to finish (15 of 24 settings done). Methods with no finished setting are not counted.*
+*Not shown yet: 6 more methods, waiting for their settings to finish (8 of 30 settings done). Methods with no finished setting are not counted.*
 
 ## Set 2: each method tuned per fold
 
 ### Variety (4 classes), all 998 leaves
 
-| method | bands | setting chosen per fold (F = fold) | bal. acc. [95% CI] | AUPRC [95% CI] |
+| method | bands | setting chosen per fold (F = fold) | bal. acc. (mean ± SD) | AUPRC (mean ± SD) |
 |---|---|---|---|---|
-| six-head CNN, AdamW, LS | 204 bands | pending (2 of 3 settings) |  |  |
-| six-head CNN, AdamW, MGDA | 204 bands | pending (2 of 3 settings) |  |  |
-| six-head CNN, AdamW, MGDA-GN | 204 bands | pending (2 of 3 settings) |  |  |
-| six-head CNN, AdamW, MGDA-LN | 204 bands | pending (2 of 3 settings) |  |  |
-| six-head CNN, AdamW, MGDA-LGN | 204 bands | pending (2 of 3 settings) |  |  |
-| six-head CNN, AdamW, SVD-PGA | 204 bands | pending (2 of 3 settings) |  |  |
-| six-head CNN, AdamW, OSNMF-PGA | 204 bands | pending (2 of 3 settings) |  |  |
-| six-head CNN, AdamW, UPGrad | 204 bands | pending (1 of 3 settings) |  |  |
+| six-head CNN, AdamW, LS | 204 bands | F1 6; F2 6; F3 6; F4 6; F5 6 | 0.888 ± 0.014 | 0.958 ± 0.009 |
+| six-head CNN, AdamW, MGDA | 204 bands | F1 6; F2 6; F3 6; F4 6; F5 6 | 0.869 ± 0.012 | 0.938 ± 0.018 |
+| six-head CNN, AdamW, MGDA-GN | 204 bands | F1 6; F2 6; F3 6; F4 6; F5 6 | 0.861 ± 0.035 | 0.928 ± 0.026 |
+| six-head CNN, AdamW, MGDA-LN | 204 bands | F1 6; F2 6; F3 11; F4 6; F5 6 | 0.830 ± 0.038 | 0.907 ± 0.031 |
+| six-head CNN, AdamW, MGDA-LGN | 204 bands | F1 6; F2 11; F3 11; F4 6; F5 6 | 0.867 ± 0.027 | 0.935 ± 0.013 |
+| six-head CNN, AdamW, SVD-PGA | 204 bands | F1 6; F2 6; F3 6; F4 6; F5 6 | 0.838 ± 0.017 | 0.921 ± 0.019 |
+| six-head CNN, AdamW, OSNMF-PGA | 204 bands | F1 6; F2 6; F3 6; F4 6; F5 6 | 0.871 ± 0.031 | 0.938 ± 0.026 |
+| six-head CNN, AdamW, UPGrad | 204 bands | F1 6; F2 11; F3 11; F4 11; F5 6 | 0.885 ± 0.015 | 0.954 ± 0.018 |
 | six-head small ResNet, AdamW, LS | 204 bands | pending (0 of 3 settings) |  |  |
 | six-head small ResNet, AdamW, MGDA | 204 bands | pending (0 of 3 settings) |  |  |
 | six-head small ResNet, AdamW, MGDA-GN | 204 bands | pending (0 of 3 settings) |  |  |
@@ -101,14 +126,14 @@ SGD (momentum 0.9):
 | six-head small ResNet, AdamW, SVD-PGA | 204 bands | pending (0 of 3 settings) |  |  |
 | six-head small ResNet, AdamW, OSNMF-PGA | 204 bands | pending (0 of 3 settings) |  |  |
 | six-head small ResNet, AdamW, UPGrad | 204 bands | pending (0 of 3 settings) |  |  |
-| six-head CNN, SGD, LS | 204 bands | pending (0 of 5 settings) |  |  |
-| six-head CNN, SGD, MGDA | 204 bands | pending (0 of 5 settings) |  |  |
-| six-head CNN, SGD, MGDA-GN | 204 bands | pending (0 of 5 settings) |  |  |
-| six-head CNN, SGD, MGDA-LN | 204 bands | pending (0 of 5 settings) |  |  |
-| six-head CNN, SGD, MGDA-LGN | 204 bands | pending (0 of 5 settings) |  |  |
+| six-head CNN, SGD, LS | 204 bands | pending (2 of 5 settings) |  |  |
+| six-head CNN, SGD, MGDA | 204 bands | pending (2 of 5 settings) |  |  |
+| six-head CNN, SGD, MGDA-GN | 204 bands | pending (1 of 5 settings) |  |  |
+| six-head CNN, SGD, MGDA-LN | 204 bands | pending (1 of 5 settings) |  |  |
+| six-head CNN, SGD, MGDA-LGN | 204 bands | pending (1 of 5 settings) |  |  |
 | six-head CNN, SGD, SVD-PGA | 204 bands | pending (0 of 5 settings) |  |  |
 | six-head CNN, SGD, OSNMF-PGA | 204 bands | pending (0 of 5 settings) |  |  |
-| six-head CNN, SGD, UPGrad | 204 bands | pending (0 of 5 settings) |  |  |
+| six-head CNN, SGD, UPGrad | 204 bands | pending (1 of 5 settings) |  |  |
 | six-head small ResNet, SGD, LS | 204 bands | pending (0 of 5 settings) |  |  |
 | six-head small ResNet, SGD, MGDA | 204 bands | pending (0 of 5 settings) |  |  |
 | six-head small ResNet, SGD, MGDA-GN | 204 bands | pending (0 of 5 settings) |  |  |
@@ -152,16 +177,16 @@ SGD (momentum 0.9):
 
 ### Leafroll, pooled, all 998 leaves
 
-| method | bands | setting chosen per fold (F = fold) | bal. acc. [95% CI] | AUPRC [95% CI] |
+| method | bands | setting chosen per fold (F = fold) | bal. acc. (mean ± SD) | AUPRC (mean ± SD) |
 |---|---|---|---|---|
-| six-head CNN, AdamW, LS | 204 bands | pending (2 of 3 settings) |  |  |
-| six-head CNN, AdamW, MGDA | 204 bands | pending (2 of 3 settings) |  |  |
-| six-head CNN, AdamW, MGDA-GN | 204 bands | pending (2 of 3 settings) |  |  |
-| six-head CNN, AdamW, MGDA-LN | 204 bands | pending (2 of 3 settings) |  |  |
-| six-head CNN, AdamW, MGDA-LGN | 204 bands | pending (2 of 3 settings) |  |  |
-| six-head CNN, AdamW, SVD-PGA | 204 bands | pending (2 of 3 settings) |  |  |
-| six-head CNN, AdamW, OSNMF-PGA | 204 bands | pending (2 of 3 settings) |  |  |
-| six-head CNN, AdamW, UPGrad | 204 bands | pending (1 of 3 settings) |  |  |
+| six-head CNN, AdamW, LS | 204 bands | F1 6; F2 6; F3 6; F4 6; F5 6 | 0.756 ± 0.008 | 0.443 ± 0.031 |
+| six-head CNN, AdamW, MGDA | 204 bands | F1 6; F2 6; F3 6; F4 6; F5 6 | 0.733 ± 0.017 | 0.441 ± 0.033 |
+| six-head CNN, AdamW, MGDA-GN | 204 bands | F1 6; F2 6; F3 6; F4 6; F5 6 | 0.731 ± 0.010 | 0.400 ± 0.015 |
+| six-head CNN, AdamW, MGDA-LN | 204 bands | F1 6; F2 6; F3 11; F4 6; F5 6 | 0.729 ± 0.014 | 0.415 ± 0.028 |
+| six-head CNN, AdamW, MGDA-LGN | 204 bands | F1 6; F2 11; F3 11; F4 6; F5 6 | 0.735 ± 0.009 | 0.426 ± 0.028 |
+| six-head CNN, AdamW, SVD-PGA | 204 bands | F1 6; F2 6; F3 6; F4 6; F5 6 | 0.719 ± 0.024 | 0.428 ± 0.038 |
+| six-head CNN, AdamW, OSNMF-PGA | 204 bands | F1 6; F2 6; F3 6; F4 6; F5 6 | 0.748 ± 0.009 | 0.445 ± 0.045 |
+| six-head CNN, AdamW, UPGrad | 204 bands | F1 6; F2 11; F3 11; F4 11; F5 6 | 0.749 ± 0.015 | 0.445 ± 0.031 |
 | six-head small ResNet, AdamW, LS | 204 bands | pending (0 of 3 settings) |  |  |
 | six-head small ResNet, AdamW, MGDA | 204 bands | pending (0 of 3 settings) |  |  |
 | six-head small ResNet, AdamW, MGDA-GN | 204 bands | pending (0 of 3 settings) |  |  |
@@ -170,14 +195,14 @@ SGD (momentum 0.9):
 | six-head small ResNet, AdamW, SVD-PGA | 204 bands | pending (0 of 3 settings) |  |  |
 | six-head small ResNet, AdamW, OSNMF-PGA | 204 bands | pending (0 of 3 settings) |  |  |
 | six-head small ResNet, AdamW, UPGrad | 204 bands | pending (0 of 3 settings) |  |  |
-| six-head CNN, SGD, LS | 204 bands | pending (0 of 5 settings) |  |  |
-| six-head CNN, SGD, MGDA | 204 bands | pending (0 of 5 settings) |  |  |
-| six-head CNN, SGD, MGDA-GN | 204 bands | pending (0 of 5 settings) |  |  |
-| six-head CNN, SGD, MGDA-LN | 204 bands | pending (0 of 5 settings) |  |  |
-| six-head CNN, SGD, MGDA-LGN | 204 bands | pending (0 of 5 settings) |  |  |
+| six-head CNN, SGD, LS | 204 bands | pending (2 of 5 settings) |  |  |
+| six-head CNN, SGD, MGDA | 204 bands | pending (2 of 5 settings) |  |  |
+| six-head CNN, SGD, MGDA-GN | 204 bands | pending (1 of 5 settings) |  |  |
+| six-head CNN, SGD, MGDA-LN | 204 bands | pending (1 of 5 settings) |  |  |
+| six-head CNN, SGD, MGDA-LGN | 204 bands | pending (1 of 5 settings) |  |  |
 | six-head CNN, SGD, SVD-PGA | 204 bands | pending (0 of 5 settings) |  |  |
 | six-head CNN, SGD, OSNMF-PGA | 204 bands | pending (0 of 5 settings) |  |  |
-| six-head CNN, SGD, UPGrad | 204 bands | pending (0 of 5 settings) |  |  |
+| six-head CNN, SGD, UPGrad | 204 bands | pending (1 of 5 settings) |  |  |
 | six-head small ResNet, SGD, LS | 204 bands | pending (0 of 5 settings) |  |  |
 | six-head small ResNet, SGD, MGDA | 204 bands | pending (0 of 5 settings) |  |  |
 | six-head small ResNet, SGD, MGDA-GN | 204 bands | pending (0 of 5 settings) |  |  |
@@ -221,16 +246,16 @@ SGD (momentum 0.9):
 
 ### Red blotch, pooled, all 998 leaves
 
-| method | bands | setting chosen per fold (F = fold) | bal. acc. [95% CI] | AUPRC [95% CI] |
+| method | bands | setting chosen per fold (F = fold) | bal. acc. (mean ± SD) | AUPRC (mean ± SD) |
 |---|---|---|---|---|
-| six-head CNN, AdamW, LS | 204 bands | pending (2 of 3 settings) |  |  |
-| six-head CNN, AdamW, MGDA | 204 bands | pending (2 of 3 settings) |  |  |
-| six-head CNN, AdamW, MGDA-GN | 204 bands | pending (2 of 3 settings) |  |  |
-| six-head CNN, AdamW, MGDA-LN | 204 bands | pending (2 of 3 settings) |  |  |
-| six-head CNN, AdamW, MGDA-LGN | 204 bands | pending (2 of 3 settings) |  |  |
-| six-head CNN, AdamW, SVD-PGA | 204 bands | pending (2 of 3 settings) |  |  |
-| six-head CNN, AdamW, OSNMF-PGA | 204 bands | pending (2 of 3 settings) |  |  |
-| six-head CNN, AdamW, UPGrad | 204 bands | pending (1 of 3 settings) |  |  |
+| six-head CNN, AdamW, LS | 204 bands | F1 6; F2 6; F3 6; F4 6; F5 6 | 0.687 ± 0.017 | 0.850 ± 0.004 |
+| six-head CNN, AdamW, MGDA | 204 bands | F1 6; F2 6; F3 6; F4 6; F5 6 | 0.675 ± 0.015 | 0.830 ± 0.011 |
+| six-head CNN, AdamW, MGDA-GN | 204 bands | F1 6; F2 6; F3 6; F4 6; F5 6 | 0.677 ± 0.012 | 0.837 ± 0.009 |
+| six-head CNN, AdamW, MGDA-LN | 204 bands | F1 6; F2 6; F3 11; F4 6; F5 6 | 0.680 ± 0.016 | 0.834 ± 0.002 |
+| six-head CNN, AdamW, MGDA-LGN | 204 bands | F1 6; F2 11; F3 11; F4 6; F5 6 | 0.681 ± 0.014 | 0.840 ± 0.009 |
+| six-head CNN, AdamW, SVD-PGA | 204 bands | F1 6; F2 6; F3 6; F4 6; F5 6 | 0.672 ± 0.013 | 0.834 ± 0.007 |
+| six-head CNN, AdamW, OSNMF-PGA | 204 bands | F1 6; F2 6; F3 6; F4 6; F5 6 | 0.671 ± 0.023 | 0.836 ± 0.007 |
+| six-head CNN, AdamW, UPGrad | 204 bands | F1 6; F2 11; F3 11; F4 11; F5 6 | 0.687 ± 0.012 | 0.848 ± 0.007 |
 | six-head small ResNet, AdamW, LS | 204 bands | pending (0 of 3 settings) |  |  |
 | six-head small ResNet, AdamW, MGDA | 204 bands | pending (0 of 3 settings) |  |  |
 | six-head small ResNet, AdamW, MGDA-GN | 204 bands | pending (0 of 3 settings) |  |  |
@@ -239,14 +264,14 @@ SGD (momentum 0.9):
 | six-head small ResNet, AdamW, SVD-PGA | 204 bands | pending (0 of 3 settings) |  |  |
 | six-head small ResNet, AdamW, OSNMF-PGA | 204 bands | pending (0 of 3 settings) |  |  |
 | six-head small ResNet, AdamW, UPGrad | 204 bands | pending (0 of 3 settings) |  |  |
-| six-head CNN, SGD, LS | 204 bands | pending (0 of 5 settings) |  |  |
-| six-head CNN, SGD, MGDA | 204 bands | pending (0 of 5 settings) |  |  |
-| six-head CNN, SGD, MGDA-GN | 204 bands | pending (0 of 5 settings) |  |  |
-| six-head CNN, SGD, MGDA-LN | 204 bands | pending (0 of 5 settings) |  |  |
-| six-head CNN, SGD, MGDA-LGN | 204 bands | pending (0 of 5 settings) |  |  |
+| six-head CNN, SGD, LS | 204 bands | pending (2 of 5 settings) |  |  |
+| six-head CNN, SGD, MGDA | 204 bands | pending (2 of 5 settings) |  |  |
+| six-head CNN, SGD, MGDA-GN | 204 bands | pending (1 of 5 settings) |  |  |
+| six-head CNN, SGD, MGDA-LN | 204 bands | pending (1 of 5 settings) |  |  |
+| six-head CNN, SGD, MGDA-LGN | 204 bands | pending (1 of 5 settings) |  |  |
 | six-head CNN, SGD, SVD-PGA | 204 bands | pending (0 of 5 settings) |  |  |
 | six-head CNN, SGD, OSNMF-PGA | 204 bands | pending (0 of 5 settings) |  |  |
-| six-head CNN, SGD, UPGrad | 204 bands | pending (0 of 5 settings) |  |  |
+| six-head CNN, SGD, UPGrad | 204 bands | pending (1 of 5 settings) |  |  |
 | six-head small ResNet, SGD, LS | 204 bands | pending (0 of 5 settings) |  |  |
 | six-head small ResNet, SGD, MGDA | 204 bands | pending (0 of 5 settings) |  |  |
 | six-head small ResNet, SGD, MGDA-GN | 204 bands | pending (0 of 5 settings) |  |  |
@@ -292,71 +317,122 @@ SGD (momentum 0.9):
 
 ### Variety (4 classes), all 998 leaves
 
-| method | bands | setting | seeds | mean val. loss | bal. acc. [95% CI] | AUPRC [95% CI] |
+| method | bands | setting | seeds | mean val. loss | bal. acc. (mean ± SD) | AUPRC (mean ± SD) |
 |---|---|---|---|---|---|---|
 | *chance* |  |  |  |  | 0.250 | 0.250 |
-| *logistic regression* | 204 bands |  |  |  | 0.885 [0.870, 0.900] | 0.963 [0.954, 0.971] |
-| *logistic regression* | RGB |  |  |  | 0.675 [0.649, 0.702] | 0.693 [0.667, 0.724] |
-| [six-head CNN, AdamW, LS](../moo_single_task_learning/results/small_cnn_adamw_dropout0.25_lr0.0003_wd0.1_all998/final_report.md) | 204 bands | AdamW lr 0.0003, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 2.0638 (six-head only) | 0.893 [0.882, 0.903] | 0.969 [0.965, 0.973] |
-| [six-head CNN, AdamW, LS](../moo_single_task_learning/results/small_cnn_adamw_dropout0.25_wd0.1_all998/final_report.md) | 204 bands | AdamW lr 0.001, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 2.2484 (six-head only) | 0.889 [0.875, 0.902] | 0.964 [0.957, 0.970] |
-| [six-head CNN, AdamW, MGDA](../moo_single_task_learning/results/small_cnn_adamw_dropout0.25_lr0.0003_wd0.1_all998/final_report.md) | 204 bands | AdamW lr 0.0003, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 2.3778 (six-head only) | 0.888 [0.875, 0.901] | 0.963 [0.958, 0.969] |
-| [six-head CNN, AdamW, MGDA](../moo_single_task_learning/results/small_cnn_adamw_dropout0.25_wd0.1_all998/final_report.md) | 204 bands | AdamW lr 0.001, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 2.7379 (six-head only) | 0.885 [0.871, 0.899] | 0.948 [0.940, 0.956] |
-| [six-head CNN, AdamW, MGDA-GN](../moo_single_task_learning/results/small_cnn_adamw_dropout0.25_lr0.0003_wd0.1_all998/final_report.md) | 204 bands | AdamW lr 0.0003, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 2.6866 (six-head only) | 0.896 [0.884, 0.908] | 0.957 [0.951, 0.963] |
-| [six-head CNN, AdamW, MGDA-GN](../moo_single_task_learning/results/small_cnn_adamw_dropout0.25_wd0.1_all998/final_report.md) | 204 bands | AdamW lr 0.001, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 3.5658 (six-head only) | 0.885 [0.872, 0.899] | 0.953 [0.948, 0.959] |
-| [six-head CNN, AdamW, MGDA-LGN](../moo_single_task_learning/results/small_cnn_adamw_dropout0.25_lr0.0003_wd0.1_all998/final_report.md) | 204 bands | AdamW lr 0.0003, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 2.3993 (six-head only) | 0.923 [0.910, 0.935] | 0.973 [0.965, 0.980] |
-| [six-head CNN, AdamW, MGDA-LGN](../moo_single_task_learning/results/small_cnn_adamw_dropout0.25_wd0.1_all998/final_report.md) | 204 bands | AdamW lr 0.001, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 2.9260 (six-head only) | 0.892 [0.880, 0.904] | 0.963 [0.958, 0.968] |
-| [six-head CNN, AdamW, MGDA-LN](../moo_single_task_learning/results/small_cnn_adamw_dropout0.25_lr0.0003_wd0.1_all998/final_report.md) | 204 bands | AdamW lr 0.0003, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 2.5898 (six-head only) | 0.881 [0.866, 0.895] | 0.942 [0.933, 0.952] |
-| [six-head CNN, AdamW, MGDA-LN](../moo_single_task_learning/results/small_cnn_adamw_dropout0.25_wd0.1_all998/final_report.md) | 204 bands | AdamW lr 0.001, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 3.0014 (six-head only) | 0.881 [0.867, 0.894] | 0.951 [0.944, 0.957] |
-| [six-head CNN, AdamW, OSNMF-PGA](../moo_single_task_learning/results/small_cnn_adamw_dropout0.25_lr0.0003_wd0.1_all998/final_report.md) | 204 bands | AdamW lr 0.0003, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 2.6122 (six-head only) | 0.907 [0.896, 0.918] | 0.971 [0.966, 0.976] |
-| [six-head CNN, AdamW, OSNMF-PGA](../moo_single_task_learning/results/small_cnn_adamw_dropout0.25_wd0.1_all998/final_report.md) | 204 bands | AdamW lr 0.001, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 3.7006 (six-head only) | 0.856 [0.840, 0.871] | 0.944 [0.935, 0.952] |
-| [six-head CNN, AdamW, SVD-PGA](../moo_single_task_learning/results/small_cnn_adamw_dropout0.25_lr0.0003_wd0.1_all998/final_report.md) | 204 bands | AdamW lr 0.0003, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 2.7023 (six-head only) | 0.891 [0.879, 0.903] | 0.960 [0.954, 0.966] |
-| [six-head CNN, AdamW, SVD-PGA](../moo_single_task_learning/results/small_cnn_adamw_dropout0.25_wd0.1_all998/final_report.md) | 204 bands | AdamW lr 0.001, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 4.1651 (six-head only) | 0.852 [0.837, 0.866] | 0.943 [0.935, 0.950] |
-| [six-head CNN, AdamW, UPGrad](../moo_single_task_learning/results/small_cnn_adamw_dropout0.25_lr0.0003_wd0.1_all998/final_report.md) | 204 bands | AdamW lr 0.0003, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 2.1005 (six-head only) | 0.915 [0.905, 0.924] | 0.974 [0.970, 0.977] |
+| *logistic regression* | 204 bands |  |  |  | 0.885 | 0.963 |
+| *logistic regression* | RGB |  |  |  | 0.675 | 0.693 |
+| [six-head CNN, AdamW, LS](../moo_single_task_learning/results/small_cnn_adamw_dropout0.25_lr0.0003_wd0.1_all998/final_report.md) | 204 bands | AdamW lr 0.0003, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 2.0638 (six-head only) | 0.888 ± 0.014 | 0.958 ± 0.009 |
+| [six-head CNN, AdamW, LS](../moo_single_task_learning/results/small_cnn_adamw_dropout0.25_wd0.1_all998/final_report.md) | 204 bands | AdamW lr 0.001, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 2.2484 (six-head only) | 0.862 ± 0.025 | 0.937 ± 0.021 |
+| [six-head CNN, AdamW, LS](../moo_single_task_learning/results/small_cnn_adamw_dropout0.25_lr0.003_wd0.1_all998/final_report.md) | 204 bands | AdamW lr 0.003, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 2.3237 (six-head only) | 0.852 ± 0.023 | 0.922 ± 0.016 |
+| [six-head CNN, AdamW, MGDA](../moo_single_task_learning/results/small_cnn_adamw_dropout0.25_lr0.0003_wd0.1_all998/final_report.md) | 204 bands | AdamW lr 0.0003, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 2.3778 (six-head only) | 0.869 ± 0.012 | 0.938 ± 0.018 |
+| [six-head CNN, AdamW, MGDA](../moo_single_task_learning/results/small_cnn_adamw_dropout0.25_wd0.1_all998/final_report.md) | 204 bands | AdamW lr 0.001, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 2.7379 (six-head only) | 0.850 ± 0.024 | 0.902 ± 0.037 |
+| [six-head CNN, AdamW, MGDA](../moo_single_task_learning/results/small_cnn_adamw_dropout0.25_lr0.003_wd0.1_all998/final_report.md) | 204 bands | AdamW lr 0.003, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 3.0574 (six-head only) | 0.827 ± 0.013 | 0.869 ± 0.037 |
+| [six-head CNN, AdamW, MGDA-GN](../moo_single_task_learning/results/small_cnn_adamw_dropout0.25_lr0.0003_wd0.1_all998/final_report.md) | 204 bands | AdamW lr 0.0003, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 2.6866 (six-head only) | 0.861 ± 0.035 | 0.928 ± 0.026 |
+| [six-head CNN, AdamW, MGDA-GN](../moo_single_task_learning/results/small_cnn_adamw_dropout0.25_wd0.1_all998/final_report.md) | 204 bands | AdamW lr 0.001, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 3.5658 (six-head only) | 0.772 ± 0.039 | 0.882 ± 0.016 |
+| [six-head CNN, AdamW, MGDA-GN](../moo_single_task_learning/results/small_cnn_adamw_dropout0.25_lr0.003_wd0.1_all998/final_report.md) | 204 bands | AdamW lr 0.003, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 5.2674 (six-head only) | 0.737 ± 0.076 | 0.848 ± 0.086 |
+| [six-head CNN, AdamW, MGDA-LGN](../moo_single_task_learning/results/small_cnn_adamw_dropout0.25_lr0.0003_wd0.1_all998/final_report.md) | 204 bands | AdamW lr 0.0003, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 2.3993 (six-head only) | 0.871 ± 0.023 | 0.938 ± 0.007 |
+| [six-head CNN, AdamW, MGDA-LGN](../moo_single_task_learning/results/small_cnn_adamw_dropout0.25_wd0.1_all998/final_report.md) | 204 bands | AdamW lr 0.001, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 2.9260 (six-head only) | 0.840 ± 0.029 | 0.908 ± 0.018 |
+| [six-head CNN, AdamW, MGDA-LGN](../moo_single_task_learning/results/small_cnn_adamw_dropout0.25_lr0.003_wd0.1_all998/final_report.md) | 204 bands | AdamW lr 0.003, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 3.2667 (six-head only) | 0.823 ± 0.025 | 0.856 ± 0.052 |
+| [six-head CNN, AdamW, MGDA-LN](../moo_single_task_learning/results/small_cnn_adamw_dropout0.25_lr0.0003_wd0.1_all998/final_report.md) | 204 bands | AdamW lr 0.0003, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 2.5898 (six-head only) | 0.832 ± 0.038 | 0.904 ± 0.033 |
+| [six-head CNN, AdamW, MGDA-LN](../moo_single_task_learning/results/small_cnn_adamw_dropout0.25_wd0.1_all998/final_report.md) | 204 bands | AdamW lr 0.001, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 3.0014 (six-head only) | 0.827 ± 0.029 | 0.905 ± 0.039 |
+| [six-head CNN, AdamW, MGDA-LN](../moo_single_task_learning/results/small_cnn_adamw_dropout0.25_lr0.003_wd0.1_all998/final_report.md) | 204 bands | AdamW lr 0.003, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 4.2338 (six-head only) | 0.771 ± 0.045 | 0.883 ± 0.017 |
+| [six-head CNN, AdamW, OSNMF-PGA](../moo_single_task_learning/results/small_cnn_adamw_dropout0.25_lr0.0003_wd0.1_all998/final_report.md) | 204 bands | AdamW lr 0.0003, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 2.6122 (six-head only) | 0.871 ± 0.031 | 0.938 ± 0.026 |
+| [six-head CNN, AdamW, OSNMF-PGA](../moo_single_task_learning/results/small_cnn_adamw_dropout0.25_wd0.1_all998/final_report.md) | 204 bands | AdamW lr 0.001, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 3.7006 (six-head only) | 0.775 ± 0.050 | 0.884 ± 0.043 |
+| [six-head CNN, AdamW, OSNMF-PGA](../moo_single_task_learning/results/small_cnn_adamw_dropout0.25_lr0.003_wd0.1_all998/final_report.md) | 204 bands | AdamW lr 0.003, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 6.2251 (six-head only) | 0.759 ± 0.066 | 0.845 ± 0.056 |
+| [six-head CNN, AdamW, SVD-PGA](../moo_single_task_learning/results/small_cnn_adamw_dropout0.25_lr0.0003_wd0.1_all998/final_report.md) | 204 bands | AdamW lr 0.0003, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 2.7023 (six-head only) | 0.838 ± 0.017 | 0.921 ± 0.019 |
+| [six-head CNN, AdamW, SVD-PGA](../moo_single_task_learning/results/small_cnn_adamw_dropout0.25_wd0.1_all998/final_report.md) | 204 bands | AdamW lr 0.001, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 4.1651 (six-head only) | 0.714 ± 0.050 | 0.821 ± 0.032 |
+| [six-head CNN, AdamW, SVD-PGA](../moo_single_task_learning/results/small_cnn_adamw_dropout0.25_lr0.003_wd0.1_all998/final_report.md) | 204 bands | AdamW lr 0.003, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 6.0829 (six-head only) | 0.730 ± 0.041 | 0.819 ± 0.067 |
+| [six-head CNN, AdamW, UPGrad](../moo_single_task_learning/results/small_cnn_adamw_dropout0.25_lr0.0003_wd0.1_all998/final_report.md) | 204 bands | AdamW lr 0.0003, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 2.1005 (six-head only) | 0.895 ± 0.008 | 0.962 ± 0.010 |
+| [six-head CNN, AdamW, UPGrad](../moo_single_task_learning/results/small_cnn_adamw_dropout0.25_wd0.1_all998/final_report.md) | 204 bands | AdamW lr 0.001, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 2.1842 (six-head only) | 0.860 ± 0.020 | 0.942 ± 0.022 |
+| [six-head CNN, AdamW, UPGrad](../moo_single_task_learning/results/small_cnn_adamw_dropout0.25_lr0.003_wd0.1_all998/final_report.md) | 204 bands | AdamW lr 0.003, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 2.4227 (six-head only) | 0.870 ± 0.012 | 0.907 ± 0.016 |
+| [six-head CNN, SGD, LS](../moo_single_task_learning/results/small_cnn_sgd_dropout0.25_lr0.001_wd0.005_all998/final_report.md) | 204 bands | SGD lr 0.001, weight decay 0.005, dropout 0.25, momentum 0.9 | 5 seeds × 5 folds | 2.0932 (six-head only) | 0.899 ± 0.010 | 0.951 ± 0.016 |
+| [six-head CNN, SGD, LS](../moo_single_task_learning/results/small_cnn_sgd_dropout0.25_lr0.003_wd0.005_all998/final_report.md) | 204 bands | SGD lr 0.003, weight decay 0.005, dropout 0.25, momentum 0.9 | 5 seeds × 5 folds | 2.1331 (six-head only) | 0.889 ± 0.011 | 0.945 ± 0.011 |
+| [six-head CNN, SGD, MGDA](../moo_single_task_learning/results/small_cnn_sgd_dropout0.25_lr0.001_wd0.005_all998/final_report.md) | 204 bands | SGD lr 0.001, weight decay 0.005, dropout 0.25, momentum 0.9 | 5 seeds × 5 folds | 2.4855 (six-head only) | 0.882 ± 0.014 | 0.937 ± 0.016 |
+| [six-head CNN, SGD, MGDA](../moo_single_task_learning/results/small_cnn_sgd_dropout0.25_lr0.003_wd0.005_all998/final_report.md) | 204 bands | SGD lr 0.003, weight decay 0.005, dropout 0.25, momentum 0.9 | 5 seeds × 5 folds | 2.4794 (six-head only) | 0.872 ± 0.016 | 0.926 ± 0.010 |
+| [six-head CNN, SGD, MGDA-GN](../moo_single_task_learning/results/small_cnn_sgd_dropout0.25_lr0.001_wd0.005_all998/final_report.md) | 204 bands | SGD lr 0.001, weight decay 0.005, dropout 0.25, momentum 0.9 | 5 seeds × 5 folds | 2.5201 (six-head only) | 0.882 ± 0.009 | 0.946 ± 0.010 |
+| [six-head CNN, SGD, MGDA-LGN](../moo_single_task_learning/results/small_cnn_sgd_dropout0.25_lr0.001_wd0.005_all998/final_report.md) | 204 bands | SGD lr 0.001, weight decay 0.005, dropout 0.25, momentum 0.9 | 5 seeds × 5 folds | 2.4145 (six-head only) | 0.876 ± 0.009 | 0.944 ± 0.007 |
+| [six-head CNN, SGD, MGDA-LN](../moo_single_task_learning/results/small_cnn_sgd_dropout0.25_lr0.001_wd0.005_all998/final_report.md) | 204 bands | SGD lr 0.001, weight decay 0.005, dropout 0.25, momentum 0.9 | 5 seeds × 5 folds | 2.3171 (six-head only) | 0.869 ± 0.021 | 0.945 ± 0.011 |
+| [six-head CNN, SGD, UPGrad](../moo_single_task_learning/results/small_cnn_sgd_dropout0.25_lr0.001_wd0.005_all998/final_report.md) | 204 bands | SGD lr 0.001, weight decay 0.005, dropout 0.25, momentum 0.9 | 5 seeds × 5 folds | 2.0161 (six-head only) | 0.895 ± 0.011 | 0.966 ± 0.009 |
 
 ### Leafroll, pooled, all 998 leaves
 
-| method | bands | setting | seeds | mean val. loss | bal. acc. [95% CI] | AUPRC [95% CI] |
+| method | bands | setting | seeds | mean val. loss | bal. acc. (mean ± SD) | AUPRC (mean ± SD) |
 |---|---|---|---|---|---|---|
 | *chance* |  |  |  |  | 0.500 | 0.257 |
-| *logistic regression* | 204 bands |  |  |  | 0.711 [0.691, 0.731] | 0.377 [0.361, 0.402] |
-| *logistic regression* | RGB |  |  |  | 0.637 [0.613, 0.662] | 0.365 [0.339, 0.402] |
-| *variety-only rule* |  |  |  |  | 0.766 [0.766, 0.766] | 0.416 [0.416, 0.416] |
-| [six-head CNN, AdamW, LS](../moo_single_task_learning/results/small_cnn_adamw_dropout0.25_lr0.0003_wd0.1_all998/final_report.md) | 204 bands | AdamW lr 0.0003, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 2.0638 (six-head only) | 0.767 [0.765, 0.771] | 0.429 [0.410, 0.458] |
-| [six-head CNN, AdamW, LS](../moo_single_task_learning/results/small_cnn_adamw_dropout0.25_wd0.1_all998/final_report.md) | 204 bands | AdamW lr 0.001, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 2.2484 (six-head only) | 0.736 [0.721, 0.751] | 0.424 [0.403, 0.453] |
-| [six-head CNN, AdamW, MGDA](../moo_single_task_learning/results/small_cnn_adamw_dropout0.25_lr0.0003_wd0.1_all998/final_report.md) | 204 bands | AdamW lr 0.0003, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 2.3778 (six-head only) | 0.753 [0.739, 0.767] | 0.422 [0.404, 0.447] |
-| [six-head CNN, AdamW, MGDA](../moo_single_task_learning/results/small_cnn_adamw_dropout0.25_wd0.1_all998/final_report.md) | 204 bands | AdamW lr 0.001, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 2.7379 (six-head only) | 0.752 [0.739, 0.763] | 0.420 [0.403, 0.443] |
-| [six-head CNN, AdamW, MGDA-GN](../moo_single_task_learning/results/small_cnn_adamw_dropout0.25_lr0.0003_wd0.1_all998/final_report.md) | 204 bands | AdamW lr 0.0003, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 2.6866 (six-head only) | 0.748 [0.734, 0.760] | 0.386 [0.375, 0.404] |
-| [six-head CNN, AdamW, MGDA-GN](../moo_single_task_learning/results/small_cnn_adamw_dropout0.25_wd0.1_all998/final_report.md) | 204 bands | AdamW lr 0.001, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 3.5658 (six-head only) | 0.724 [0.709, 0.741] | 0.436 [0.416, 0.461] |
-| [six-head CNN, AdamW, MGDA-LGN](../moo_single_task_learning/results/small_cnn_adamw_dropout0.25_lr0.0003_wd0.1_all998/final_report.md) | 204 bands | AdamW lr 0.0003, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 2.3993 (six-head only) | 0.754 [0.741, 0.766] | 0.404 [0.391, 0.426] |
-| [six-head CNN, AdamW, MGDA-LGN](../moo_single_task_learning/results/small_cnn_adamw_dropout0.25_wd0.1_all998/final_report.md) | 204 bands | AdamW lr 0.001, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 2.9260 (six-head only) | 0.747 [0.733, 0.760] | 0.401 [0.388, 0.423] |
-| [six-head CNN, AdamW, MGDA-LN](../moo_single_task_learning/results/small_cnn_adamw_dropout0.25_lr0.0003_wd0.1_all998/final_report.md) | 204 bands | AdamW lr 0.0003, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 2.5898 (six-head only) | 0.738 [0.723, 0.753] | 0.431 [0.409, 0.464] |
-| [six-head CNN, AdamW, MGDA-LN](../moo_single_task_learning/results/small_cnn_adamw_dropout0.25_wd0.1_all998/final_report.md) | 204 bands | AdamW lr 0.001, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 3.0014 (six-head only) | 0.743 [0.729, 0.756] | 0.389 [0.376, 0.407] |
-| [six-head CNN, AdamW, OSNMF-PGA](../moo_single_task_learning/results/small_cnn_adamw_dropout0.25_lr0.0003_wd0.1_all998/final_report.md) | 204 bands | AdamW lr 0.0003, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 2.6122 (six-head only) | 0.755 [0.745, 0.764] | 0.431 [0.411, 0.461] |
-| [six-head CNN, AdamW, OSNMF-PGA](../moo_single_task_learning/results/small_cnn_adamw_dropout0.25_wd0.1_all998/final_report.md) | 204 bands | AdamW lr 0.001, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 3.7006 (six-head only) | 0.716 [0.702, 0.731] | 0.389 [0.375, 0.410] |
-| [six-head CNN, AdamW, SVD-PGA](../moo_single_task_learning/results/small_cnn_adamw_dropout0.25_lr0.0003_wd0.1_all998/final_report.md) | 204 bands | AdamW lr 0.0003, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 2.7023 (six-head only) | 0.752 [0.738, 0.766] | 0.405 [0.389, 0.431] |
-| [six-head CNN, AdamW, SVD-PGA](../moo_single_task_learning/results/small_cnn_adamw_dropout0.25_wd0.1_all998/final_report.md) | 204 bands | AdamW lr 0.001, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 4.1651 (six-head only) | 0.721 [0.708, 0.734] | 0.394 [0.385, 0.407] |
-| [six-head CNN, AdamW, UPGrad](../moo_single_task_learning/results/small_cnn_adamw_dropout0.25_lr0.0003_wd0.1_all998/final_report.md) | 204 bands | AdamW lr 0.0003, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 2.1005 (six-head only) | 0.763 [0.758, 0.768] | 0.421 [0.401, 0.452] |
+| *logistic regression* | 204 bands |  |  |  | 0.711 | 0.377 |
+| *logistic regression* | RGB |  |  |  | 0.637 | 0.365 |
+| *variety-only rule* |  |  |  |  | 0.766 | 0.416 |
+| [six-head CNN, AdamW, LS](../moo_single_task_learning/results/small_cnn_adamw_dropout0.25_lr0.0003_wd0.1_all998/final_report.md) | 204 bands | AdamW lr 0.0003, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 2.0638 (six-head only) | 0.756 ± 0.008 | 0.443 ± 0.031 |
+| [six-head CNN, AdamW, LS](../moo_single_task_learning/results/small_cnn_adamw_dropout0.25_wd0.1_all998/final_report.md) | 204 bands | AdamW lr 0.001, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 2.2484 (six-head only) | 0.735 ± 0.010 | 0.426 ± 0.027 |
+| [six-head CNN, AdamW, LS](../moo_single_task_learning/results/small_cnn_adamw_dropout0.25_lr0.003_wd0.1_all998/final_report.md) | 204 bands | AdamW lr 0.003, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 2.3237 (six-head only) | 0.743 ± 0.015 | 0.449 ± 0.040 |
+| [six-head CNN, AdamW, MGDA](../moo_single_task_learning/results/small_cnn_adamw_dropout0.25_lr0.0003_wd0.1_all998/final_report.md) | 204 bands | AdamW lr 0.0003, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 2.3778 (six-head only) | 0.733 ± 0.017 | 0.441 ± 0.033 |
+| [six-head CNN, AdamW, MGDA](../moo_single_task_learning/results/small_cnn_adamw_dropout0.25_wd0.1_all998/final_report.md) | 204 bands | AdamW lr 0.001, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 2.7379 (six-head only) | 0.711 ± 0.028 | 0.426 ± 0.035 |
+| [six-head CNN, AdamW, MGDA](../moo_single_task_learning/results/small_cnn_adamw_dropout0.25_lr0.003_wd0.1_all998/final_report.md) | 204 bands | AdamW lr 0.003, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 3.0574 (six-head only) | 0.675 ± 0.025 | 0.411 ± 0.022 |
+| [six-head CNN, AdamW, MGDA-GN](../moo_single_task_learning/results/small_cnn_adamw_dropout0.25_lr0.0003_wd0.1_all998/final_report.md) | 204 bands | AdamW lr 0.0003, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 2.6866 (six-head only) | 0.731 ± 0.010 | 0.400 ± 0.015 |
+| [six-head CNN, AdamW, MGDA-GN](../moo_single_task_learning/results/small_cnn_adamw_dropout0.25_wd0.1_all998/final_report.md) | 204 bands | AdamW lr 0.001, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 3.5658 (six-head only) | 0.698 ± 0.016 | 0.425 ± 0.020 |
+| [six-head CNN, AdamW, MGDA-GN](../moo_single_task_learning/results/small_cnn_adamw_dropout0.25_lr0.003_wd0.1_all998/final_report.md) | 204 bands | AdamW lr 0.003, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 5.2674 (six-head only) | 0.667 ± 0.033 | 0.408 ± 0.041 |
+| [six-head CNN, AdamW, MGDA-LGN](../moo_single_task_learning/results/small_cnn_adamw_dropout0.25_lr0.0003_wd0.1_all998/final_report.md) | 204 bands | AdamW lr 0.0003, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 2.3993 (six-head only) | 0.733 ± 0.011 | 0.420 ± 0.027 |
+| [six-head CNN, AdamW, MGDA-LGN](../moo_single_task_learning/results/small_cnn_adamw_dropout0.25_wd0.1_all998/final_report.md) | 204 bands | AdamW lr 0.001, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 2.9260 (six-head only) | 0.717 ± 0.033 | 0.413 ± 0.042 |
+| [six-head CNN, AdamW, MGDA-LGN](../moo_single_task_learning/results/small_cnn_adamw_dropout0.25_lr0.003_wd0.1_all998/final_report.md) | 204 bands | AdamW lr 0.003, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 3.2667 (six-head only) | 0.708 ± 0.027 | 0.427 ± 0.050 |
+| [six-head CNN, AdamW, MGDA-LN](../moo_single_task_learning/results/small_cnn_adamw_dropout0.25_lr0.0003_wd0.1_all998/final_report.md) | 204 bands | AdamW lr 0.0003, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 2.5898 (six-head only) | 0.729 ± 0.010 | 0.418 ± 0.038 |
+| [six-head CNN, AdamW, MGDA-LN](../moo_single_task_learning/results/small_cnn_adamw_dropout0.25_wd0.1_all998/final_report.md) | 204 bands | AdamW lr 0.001, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 3.0014 (six-head only) | 0.720 ± 0.022 | 0.411 ± 0.024 |
+| [six-head CNN, AdamW, MGDA-LN](../moo_single_task_learning/results/small_cnn_adamw_dropout0.25_lr0.003_wd0.1_all998/final_report.md) | 204 bands | AdamW lr 0.003, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 4.2338 (six-head only) | 0.708 ± 0.015 | 0.445 ± 0.028 |
+| [six-head CNN, AdamW, OSNMF-PGA](../moo_single_task_learning/results/small_cnn_adamw_dropout0.25_lr0.0003_wd0.1_all998/final_report.md) | 204 bands | AdamW lr 0.0003, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 2.6122 (six-head only) | 0.748 ± 0.009 | 0.445 ± 0.045 |
+| [six-head CNN, AdamW, OSNMF-PGA](../moo_single_task_learning/results/small_cnn_adamw_dropout0.25_wd0.1_all998/final_report.md) | 204 bands | AdamW lr 0.001, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 3.7006 (six-head only) | 0.682 ± 0.038 | 0.391 ± 0.041 |
+| [six-head CNN, AdamW, OSNMF-PGA](../moo_single_task_learning/results/small_cnn_adamw_dropout0.25_lr0.003_wd0.1_all998/final_report.md) | 204 bands | AdamW lr 0.003, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 6.2251 (six-head only) | 0.678 ± 0.019 | 0.411 ± 0.042 |
+| [six-head CNN, AdamW, SVD-PGA](../moo_single_task_learning/results/small_cnn_adamw_dropout0.25_lr0.0003_wd0.1_all998/final_report.md) | 204 bands | AdamW lr 0.0003, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 2.7023 (six-head only) | 0.719 ± 0.024 | 0.428 ± 0.038 |
+| [six-head CNN, AdamW, SVD-PGA](../moo_single_task_learning/results/small_cnn_adamw_dropout0.25_wd0.1_all998/final_report.md) | 204 bands | AdamW lr 0.001, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 4.1651 (six-head only) | 0.668 ± 0.032 | 0.385 ± 0.053 |
+| [six-head CNN, AdamW, SVD-PGA](../moo_single_task_learning/results/small_cnn_adamw_dropout0.25_lr0.003_wd0.1_all998/final_report.md) | 204 bands | AdamW lr 0.003, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 6.0829 (six-head only) | 0.658 ± 0.049 | 0.413 ± 0.031 |
+| [six-head CNN, AdamW, UPGrad](../moo_single_task_learning/results/small_cnn_adamw_dropout0.25_lr0.0003_wd0.1_all998/final_report.md) | 204 bands | AdamW lr 0.0003, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 2.1005 (six-head only) | 0.747 ± 0.017 | 0.436 ± 0.027 |
+| [six-head CNN, AdamW, UPGrad](../moo_single_task_learning/results/small_cnn_adamw_dropout0.25_wd0.1_all998/final_report.md) | 204 bands | AdamW lr 0.001, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 2.1842 (six-head only) | 0.732 ± 0.018 | 0.431 ± 0.023 |
+| [six-head CNN, AdamW, UPGrad](../moo_single_task_learning/results/small_cnn_adamw_dropout0.25_lr0.003_wd0.1_all998/final_report.md) | 204 bands | AdamW lr 0.003, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 2.4227 (six-head only) | 0.746 ± 0.010 | 0.446 ± 0.036 |
+| [six-head CNN, SGD, LS](../moo_single_task_learning/results/small_cnn_sgd_dropout0.25_lr0.001_wd0.005_all998/final_report.md) | 204 bands | SGD lr 0.001, weight decay 0.005, dropout 0.25, momentum 0.9 | 5 seeds × 5 folds | 2.0932 (six-head only) | 0.755 ± 0.012 | 0.467 ± 0.034 |
+| [six-head CNN, SGD, LS](../moo_single_task_learning/results/small_cnn_sgd_dropout0.25_lr0.003_wd0.005_all998/final_report.md) | 204 bands | SGD lr 0.003, weight decay 0.005, dropout 0.25, momentum 0.9 | 5 seeds × 5 folds | 2.1331 (six-head only) | 0.750 ± 0.009 | 0.475 ± 0.046 |
+| [six-head CNN, SGD, MGDA](../moo_single_task_learning/results/small_cnn_sgd_dropout0.25_lr0.001_wd0.005_all998/final_report.md) | 204 bands | SGD lr 0.001, weight decay 0.005, dropout 0.25, momentum 0.9 | 5 seeds × 5 folds | 2.4855 (six-head only) | 0.713 ± 0.019 | 0.401 ± 0.027 |
+| [six-head CNN, SGD, MGDA](../moo_single_task_learning/results/small_cnn_sgd_dropout0.25_lr0.003_wd0.005_all998/final_report.md) | 204 bands | SGD lr 0.003, weight decay 0.005, dropout 0.25, momentum 0.9 | 5 seeds × 5 folds | 2.4794 (six-head only) | 0.711 ± 0.024 | 0.430 ± 0.016 |
+| [six-head CNN, SGD, MGDA-GN](../moo_single_task_learning/results/small_cnn_sgd_dropout0.25_lr0.001_wd0.005_all998/final_report.md) | 204 bands | SGD lr 0.001, weight decay 0.005, dropout 0.25, momentum 0.9 | 5 seeds × 5 folds | 2.5201 (six-head only) | 0.745 ± 0.011 | 0.398 ± 0.016 |
+| [six-head CNN, SGD, MGDA-LGN](../moo_single_task_learning/results/small_cnn_sgd_dropout0.25_lr0.001_wd0.005_all998/final_report.md) | 204 bands | SGD lr 0.001, weight decay 0.005, dropout 0.25, momentum 0.9 | 5 seeds × 5 folds | 2.4145 (six-head only) | 0.749 ± 0.006 | 0.401 ± 0.015 |
+| [six-head CNN, SGD, MGDA-LN](../moo_single_task_learning/results/small_cnn_sgd_dropout0.25_lr0.001_wd0.005_all998/final_report.md) | 204 bands | SGD lr 0.001, weight decay 0.005, dropout 0.25, momentum 0.9 | 5 seeds × 5 folds | 2.3171 (six-head only) | 0.731 ± 0.015 | 0.423 ± 0.024 |
+| [six-head CNN, SGD, UPGrad](../moo_single_task_learning/results/small_cnn_sgd_dropout0.25_lr0.001_wd0.005_all998/final_report.md) | 204 bands | SGD lr 0.001, weight decay 0.005, dropout 0.25, momentum 0.9 | 5 seeds × 5 folds | 2.0161 (six-head only) | 0.746 ± 0.010 | 0.430 ± 0.027 |
 
 ### Red blotch, pooled, all 998 leaves
 
-| method | bands | setting | seeds | mean val. loss | bal. acc. [95% CI] | AUPRC [95% CI] |
+| method | bands | setting | seeds | mean val. loss | bal. acc. (mean ± SD) | AUPRC (mean ± SD) |
 |---|---|---|---|---|---|---|
 | *chance* |  |  |  |  | 0.500 | 0.638 |
-| *logistic regression* | 204 bands |  |  |  | 0.663 [0.643, 0.684] | 0.808 [0.792, 0.825] |
-| *logistic regression* | RGB |  |  |  | 0.641 [0.619, 0.664] | 0.792 [0.775, 0.811] |
-| *variety-only rule* |  |  |  |  | 0.706 [0.706, 0.706] | 0.853 [0.853, 0.853] |
-| [six-head CNN, AdamW, LS](../moo_single_task_learning/results/small_cnn_adamw_dropout0.25_lr0.0003_wd0.1_all998/final_report.md) | 204 bands | AdamW lr 0.0003, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 2.0638 (six-head only) | 0.698 [0.687, 0.709] | 0.855 [0.849, 0.861] |
-| [six-head CNN, AdamW, LS](../moo_single_task_learning/results/small_cnn_adamw_dropout0.25_wd0.1_all998/final_report.md) | 204 bands | AdamW lr 0.001, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 2.2484 (six-head only) | 0.700 [0.689, 0.711] | 0.859 [0.852, 0.865] |
-| [six-head CNN, AdamW, MGDA](../moo_single_task_learning/results/small_cnn_adamw_dropout0.25_lr0.0003_wd0.1_all998/final_report.md) | 204 bands | AdamW lr 0.0003, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 2.3778 (six-head only) | 0.689 [0.679, 0.700] | 0.844 [0.838, 0.851] |
-| [six-head CNN, AdamW, MGDA](../moo_single_task_learning/results/small_cnn_adamw_dropout0.25_wd0.1_all998/final_report.md) | 204 bands | AdamW lr 0.001, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 2.7379 (six-head only) | 0.690 [0.681, 0.700] | 0.845 [0.838, 0.852] |
-| [six-head CNN, AdamW, MGDA-GN](../moo_single_task_learning/results/small_cnn_adamw_dropout0.25_lr0.0003_wd0.1_all998/final_report.md) | 204 bands | AdamW lr 0.0003, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 2.6866 (six-head only) | 0.698 [0.687, 0.709] | 0.848 [0.842, 0.856] |
-| [six-head CNN, AdamW, MGDA-GN](../moo_single_task_learning/results/small_cnn_adamw_dropout0.25_wd0.1_all998/final_report.md) | 204 bands | AdamW lr 0.001, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 3.5658 (six-head only) | 0.696 [0.685, 0.708] | 0.852 [0.846, 0.859] |
-| [six-head CNN, AdamW, MGDA-LGN](../moo_single_task_learning/results/small_cnn_adamw_dropout0.25_lr0.0003_wd0.1_all998/final_report.md) | 204 bands | AdamW lr 0.0003, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 2.3993 (six-head only) | 0.687 [0.674, 0.699] | 0.852 [0.844, 0.861] |
-| [six-head CNN, AdamW, MGDA-LGN](../moo_single_task_learning/results/small_cnn_adamw_dropout0.25_wd0.1_all998/final_report.md) | 204 bands | AdamW lr 0.001, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 2.9260 (six-head only) | 0.696 [0.684, 0.708] | 0.844 [0.838, 0.851] |
-| [six-head CNN, AdamW, MGDA-LN](../moo_single_task_learning/results/small_cnn_adamw_dropout0.25_lr0.0003_wd0.1_all998/final_report.md) | 204 bands | AdamW lr 0.0003, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 2.5898 (six-head only) | 0.695 [0.682, 0.708] | 0.846 [0.838, 0.854] |
-| [six-head CNN, AdamW, MGDA-LN](../moo_single_task_learning/results/small_cnn_adamw_dropout0.25_wd0.1_all998/final_report.md) | 204 bands | AdamW lr 0.001, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 3.0014 (six-head only) | 0.695 [0.683, 0.707] | 0.843 [0.836, 0.851] |
-| [six-head CNN, AdamW, OSNMF-PGA](../moo_single_task_learning/results/small_cnn_adamw_dropout0.25_lr0.0003_wd0.1_all998/final_report.md) | 204 bands | AdamW lr 0.0003, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 2.6122 (six-head only) | 0.698 [0.685, 0.710] | 0.850 [0.843, 0.858] |
-| [six-head CNN, AdamW, OSNMF-PGA](../moo_single_task_learning/results/small_cnn_adamw_dropout0.25_wd0.1_all998/final_report.md) | 204 bands | AdamW lr 0.001, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 3.7006 (six-head only) | 0.715 [0.703, 0.727] | 0.861 [0.854, 0.867] |
-| [six-head CNN, AdamW, SVD-PGA](../moo_single_task_learning/results/small_cnn_adamw_dropout0.25_lr0.0003_wd0.1_all998/final_report.md) | 204 bands | AdamW lr 0.0003, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 2.7023 (six-head only) | 0.691 [0.678, 0.703] | 0.850 [0.842, 0.857] |
-| [six-head CNN, AdamW, SVD-PGA](../moo_single_task_learning/results/small_cnn_adamw_dropout0.25_wd0.1_all998/final_report.md) | 204 bands | AdamW lr 0.001, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 4.1651 (six-head only) | 0.681 [0.669, 0.692] | 0.849 [0.842, 0.857] |
-| [six-head CNN, AdamW, UPGrad](../moo_single_task_learning/results/small_cnn_adamw_dropout0.25_lr0.0003_wd0.1_all998/final_report.md) | 204 bands | AdamW lr 0.0003, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 2.1005 (six-head only) | 0.696 [0.687, 0.705] | 0.850 [0.842, 0.859] |
+| *logistic regression* | 204 bands |  |  |  | 0.663 | 0.808 |
+| *logistic regression* | RGB |  |  |  | 0.641 | 0.792 |
+| *variety-only rule* |  |  |  |  | 0.706 | 0.853 |
+| [six-head CNN, AdamW, LS](../moo_single_task_learning/results/small_cnn_adamw_dropout0.25_lr0.0003_wd0.1_all998/final_report.md) | 204 bands | AdamW lr 0.0003, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 2.0638 (six-head only) | 0.687 ± 0.017 | 0.850 ± 0.004 |
+| [six-head CNN, AdamW, LS](../moo_single_task_learning/results/small_cnn_adamw_dropout0.25_wd0.1_all998/final_report.md) | 204 bands | AdamW lr 0.001, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 2.2484 (six-head only) | 0.695 ± 0.004 | 0.851 ± 0.004 |
+| [six-head CNN, AdamW, LS](../moo_single_task_learning/results/small_cnn_adamw_dropout0.25_lr0.003_wd0.1_all998/final_report.md) | 204 bands | AdamW lr 0.003, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 2.3237 (six-head only) | 0.698 ± 0.015 | 0.847 ± 0.009 |
+| [six-head CNN, AdamW, MGDA](../moo_single_task_learning/results/small_cnn_adamw_dropout0.25_lr0.0003_wd0.1_all998/final_report.md) | 204 bands | AdamW lr 0.0003, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 2.3778 (six-head only) | 0.675 ± 0.015 | 0.830 ± 0.011 |
+| [six-head CNN, AdamW, MGDA](../moo_single_task_learning/results/small_cnn_adamw_dropout0.25_wd0.1_all998/final_report.md) | 204 bands | AdamW lr 0.001, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 2.7379 (six-head only) | 0.676 ± 0.022 | 0.832 ± 0.014 |
+| [six-head CNN, AdamW, MGDA](../moo_single_task_learning/results/small_cnn_adamw_dropout0.25_lr0.003_wd0.1_all998/final_report.md) | 204 bands | AdamW lr 0.003, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 3.0574 (six-head only) | 0.667 ± 0.022 | 0.825 ± 0.015 |
+| [six-head CNN, AdamW, MGDA-GN](../moo_single_task_learning/results/small_cnn_adamw_dropout0.25_lr0.0003_wd0.1_all998/final_report.md) | 204 bands | AdamW lr 0.0003, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 2.6866 (six-head only) | 0.677 ± 0.012 | 0.837 ± 0.009 |
+| [six-head CNN, AdamW, MGDA-GN](../moo_single_task_learning/results/small_cnn_adamw_dropout0.25_wd0.1_all998/final_report.md) | 204 bands | AdamW lr 0.001, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 3.5658 (six-head only) | 0.648 ± 0.019 | 0.822 ± 0.009 |
+| [six-head CNN, AdamW, MGDA-GN](../moo_single_task_learning/results/small_cnn_adamw_dropout0.25_lr0.003_wd0.1_all998/final_report.md) | 204 bands | AdamW lr 0.003, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 5.2674 (six-head only) | 0.632 ± 0.010 | 0.793 ± 0.009 |
+| [six-head CNN, AdamW, MGDA-LGN](../moo_single_task_learning/results/small_cnn_adamw_dropout0.25_lr0.0003_wd0.1_all998/final_report.md) | 204 bands | AdamW lr 0.0003, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 2.3993 (six-head only) | 0.681 ± 0.013 | 0.839 ± 0.011 |
+| [six-head CNN, AdamW, MGDA-LGN](../moo_single_task_learning/results/small_cnn_adamw_dropout0.25_wd0.1_all998/final_report.md) | 204 bands | AdamW lr 0.001, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 2.9260 (six-head only) | 0.673 ± 0.023 | 0.832 ± 0.014 |
+| [six-head CNN, AdamW, MGDA-LGN](../moo_single_task_learning/results/small_cnn_adamw_dropout0.25_lr0.003_wd0.1_all998/final_report.md) | 204 bands | AdamW lr 0.003, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 3.2667 (six-head only) | 0.661 ± 0.013 | 0.824 ± 0.014 |
+| [six-head CNN, AdamW, MGDA-LN](../moo_single_task_learning/results/small_cnn_adamw_dropout0.25_lr0.0003_wd0.1_all998/final_report.md) | 204 bands | AdamW lr 0.0003, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 2.5898 (six-head only) | 0.680 ± 0.010 | 0.834 ± 0.005 |
+| [six-head CNN, AdamW, MGDA-LN](../moo_single_task_learning/results/small_cnn_adamw_dropout0.25_wd0.1_all998/final_report.md) | 204 bands | AdamW lr 0.001, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 3.0014 (six-head only) | 0.672 ± 0.018 | 0.836 ± 0.008 |
+| [six-head CNN, AdamW, MGDA-LN](../moo_single_task_learning/results/small_cnn_adamw_dropout0.25_lr0.003_wd0.1_all998/final_report.md) | 204 bands | AdamW lr 0.003, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 4.2338 (six-head only) | 0.646 ± 0.010 | 0.822 ± 0.014 |
+| [six-head CNN, AdamW, OSNMF-PGA](../moo_single_task_learning/results/small_cnn_adamw_dropout0.25_lr0.0003_wd0.1_all998/final_report.md) | 204 bands | AdamW lr 0.0003, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 2.6122 (six-head only) | 0.671 ± 0.023 | 0.836 ± 0.007 |
+| [six-head CNN, AdamW, OSNMF-PGA](../moo_single_task_learning/results/small_cnn_adamw_dropout0.25_wd0.1_all998/final_report.md) | 204 bands | AdamW lr 0.001, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 3.7006 (six-head only) | 0.669 ± 0.028 | 0.836 ± 0.010 |
+| [six-head CNN, AdamW, OSNMF-PGA](../moo_single_task_learning/results/small_cnn_adamw_dropout0.25_lr0.003_wd0.1_all998/final_report.md) | 204 bands | AdamW lr 0.003, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 6.2251 (six-head only) | 0.648 ± 0.025 | 0.819 ± 0.017 |
+| [six-head CNN, AdamW, SVD-PGA](../moo_single_task_learning/results/small_cnn_adamw_dropout0.25_lr0.0003_wd0.1_all998/final_report.md) | 204 bands | AdamW lr 0.0003, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 2.7023 (six-head only) | 0.672 ± 0.013 | 0.834 ± 0.007 |
+| [six-head CNN, AdamW, SVD-PGA](../moo_single_task_learning/results/small_cnn_adamw_dropout0.25_wd0.1_all998/final_report.md) | 204 bands | AdamW lr 0.001, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 4.1651 (six-head only) | 0.635 ± 0.033 | 0.815 ± 0.016 |
+| [six-head CNN, AdamW, SVD-PGA](../moo_single_task_learning/results/small_cnn_adamw_dropout0.25_lr0.003_wd0.1_all998/final_report.md) | 204 bands | AdamW lr 0.003, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 6.0829 (six-head only) | 0.646 ± 0.022 | 0.808 ± 0.029 |
+| [six-head CNN, AdamW, UPGrad](../moo_single_task_learning/results/small_cnn_adamw_dropout0.25_lr0.0003_wd0.1_all998/final_report.md) | 204 bands | AdamW lr 0.0003, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 2.1005 (six-head only) | 0.688 ± 0.007 | 0.844 ± 0.004 |
+| [six-head CNN, AdamW, UPGrad](../moo_single_task_learning/results/small_cnn_adamw_dropout0.25_wd0.1_all998/final_report.md) | 204 bands | AdamW lr 0.001, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 2.1842 (six-head only) | 0.684 ± 0.020 | 0.845 ± 0.005 |
+| [six-head CNN, AdamW, UPGrad](../moo_single_task_learning/results/small_cnn_adamw_dropout0.25_lr0.003_wd0.1_all998/final_report.md) | 204 bands | AdamW lr 0.003, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 2.4227 (six-head only) | 0.690 ± 0.010 | 0.843 ± 0.007 |
+| [six-head CNN, SGD, LS](../moo_single_task_learning/results/small_cnn_sgd_dropout0.25_lr0.001_wd0.005_all998/final_report.md) | 204 bands | SGD lr 0.001, weight decay 0.005, dropout 0.25, momentum 0.9 | 5 seeds × 5 folds | 2.0932 (six-head only) | 0.692 ± 0.006 | 0.845 ± 0.006 |
+| [six-head CNN, SGD, LS](../moo_single_task_learning/results/small_cnn_sgd_dropout0.25_lr0.003_wd0.005_all998/final_report.md) | 204 bands | SGD lr 0.003, weight decay 0.005, dropout 0.25, momentum 0.9 | 5 seeds × 5 folds | 2.1331 (six-head only) | 0.693 ± 0.007 | 0.848 ± 0.005 |
+| [six-head CNN, SGD, MGDA](../moo_single_task_learning/results/small_cnn_sgd_dropout0.25_lr0.001_wd0.005_all998/final_report.md) | 204 bands | SGD lr 0.001, weight decay 0.005, dropout 0.25, momentum 0.9 | 5 seeds × 5 folds | 2.4855 (six-head only) | 0.699 ± 0.008 | 0.841 ± 0.004 |
+| [six-head CNN, SGD, MGDA](../moo_single_task_learning/results/small_cnn_sgd_dropout0.25_lr0.003_wd0.005_all998/final_report.md) | 204 bands | SGD lr 0.003, weight decay 0.005, dropout 0.25, momentum 0.9 | 5 seeds × 5 folds | 2.4794 (six-head only) | 0.691 ± 0.009 | 0.843 ± 0.004 |
+| [six-head CNN, SGD, MGDA-GN](../moo_single_task_learning/results/small_cnn_sgd_dropout0.25_lr0.001_wd0.005_all998/final_report.md) | 204 bands | SGD lr 0.001, weight decay 0.005, dropout 0.25, momentum 0.9 | 5 seeds × 5 folds | 2.5201 (six-head only) | 0.697 ± 0.008 | 0.838 ± 0.002 |
+| [six-head CNN, SGD, MGDA-LGN](../moo_single_task_learning/results/small_cnn_sgd_dropout0.25_lr0.001_wd0.005_all998/final_report.md) | 204 bands | SGD lr 0.001, weight decay 0.005, dropout 0.25, momentum 0.9 | 5 seeds × 5 folds | 2.4145 (six-head only) | 0.695 ± 0.004 | 0.839 ± 0.008 |
+| [six-head CNN, SGD, MGDA-LN](../moo_single_task_learning/results/small_cnn_sgd_dropout0.25_lr0.001_wd0.005_all998/final_report.md) | 204 bands | SGD lr 0.001, weight decay 0.005, dropout 0.25, momentum 0.9 | 5 seeds × 5 folds | 2.3171 (six-head only) | 0.689 ± 0.010 | 0.843 ± 0.004 |
+| [six-head CNN, SGD, UPGrad](../moo_single_task_learning/results/small_cnn_sgd_dropout0.25_lr0.001_wd0.005_all998/final_report.md) | 204 bands | SGD lr 0.001, weight decay 0.005, dropout 0.25, momentum 0.9 | 5 seeds × 5 folds | 2.0161 (six-head only) | 0.690 ± 0.011 | 0.849 ± 0.004 |

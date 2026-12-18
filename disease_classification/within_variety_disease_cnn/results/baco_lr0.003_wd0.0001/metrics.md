@@ -2,28 +2,28 @@
 
 ## Leafroll, Baco (107 + / 141 −)
 
-| model | accuracy [95% CI] | sensitivity [95% CI] | specificity [95% CI] | precision [95% CI] | F1 [95% CI] |
+| model | accuracy (mean ± SD) | sensitivity (mean ± SD) | specificity (mean ± SD) | precision (mean ± SD) | F1 (mean ± SD) |
 |---|---|---|---|---|---|
-| CNN, attention pool | 0.536 [0.508, 0.565] | 0.514 [0.477, 0.551] | 0.553 [0.510, 0.596] | 0.466 [0.435, 0.496] | 0.489 [0.459, 0.522] |
-| CNN, mean pool | 0.536 [0.496, 0.577] | 0.654 [0.598, 0.710] | 0.447 [0.390, 0.504] | 0.473 [0.441, 0.507] | 0.549 [0.512, 0.585] |
+| CNN, attention pool | 0.510 ± 0.051 | 0.621 ± 0.046 | 0.426 ± 0.078 | 0.452 ± 0.042 | 0.522 ± 0.040 |
+| CNN, mean pool | 0.510 ± 0.037 | 0.593 ± 0.121 | 0.448 ± 0.073 | 0.446 ± 0.035 | 0.507 ± 0.068 |
 
-**Confusion counts** (P ≥ 0.5)
+**Confusion counts** (P ≥ 0.5, mean over seeds)
 
 | model | true +, called + | true +, called − | true −, called + | true −, called − |
 |---|---|---|---|---|
-| CNN, attention pool | 55 | 52 | 63 | 78 |
-| CNN, mean pool | 70 | 37 | 78 | 63 |
+| CNN, attention pool | 66.4 | 40.6 | 81.0 | 60.0 |
+| CNN, mean pool | 63.4 | 43.6 | 77.8 | 63.2 |
 
 ## Red blotch, Baco (135 + / 113 −)
 
-| model | accuracy [95% CI] | sensitivity [95% CI] | specificity [95% CI] | precision [95% CI] | F1 [95% CI] |
+| model | accuracy (mean ± SD) | sensitivity (mean ± SD) | specificity (mean ± SD) | precision (mean ± SD) | F1 (mean ± SD) |
 |---|---|---|---|---|---|
-| CNN, attention pool | 0.496 [0.452, 0.540] | 0.430 [0.370, 0.489] | 0.575 [0.504, 0.646] | 0.547 [0.495, 0.600] | 0.481 [0.426, 0.533] |
-| CNN, mean pool | 0.488 [0.431, 0.544] | 0.481 [0.407, 0.563] | 0.496 [0.416, 0.575] | 0.533 [0.477, 0.590] | 0.506 [0.444, 0.568] |
+| CNN, attention pool | 0.508 ± 0.031 | 0.437 ± 0.085 | 0.593 ± 0.068 | 0.561 ± 0.031 | 0.489 ± 0.058 |
+| CNN, mean pool | 0.500 ± 0.021 | 0.487 ± 0.149 | 0.515 ± 0.153 | 0.548 ± 0.023 | 0.506 ± 0.080 |
 
-**Confusion counts** (P ≥ 0.5)
+**Confusion counts** (P ≥ 0.5, mean over seeds)
 
 | model | true +, called + | true +, called − | true −, called + | true −, called − |
 |---|---|---|---|---|
-| CNN, attention pool | 58 | 77 | 48 | 65 |
-| CNN, mean pool | 65 | 70 | 57 | 56 |
+| CNN, attention pool | 59.0 | 76.0 | 46.0 | 67.0 |
+| CNN, mean pool | 65.8 | 69.2 | 54.8 | 58.2 |

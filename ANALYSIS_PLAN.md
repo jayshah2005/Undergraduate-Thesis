@@ -48,9 +48,10 @@ Every model runs on 204 bands and on RGB, with 5 seeds (seed = 100 · s + fold).
 - **Balanced accuracy** (main): the mean recall over classes; a leaf is called positive at P ≥ 0.5 (disease) or
   given its most likely variety. Chance: 0.5 for disease, 0.25 for variety.
 - **AUPRC** (average precision): chance is the share of positive leaves (variety: one-vs-rest, averaged).
-- One confusion matrix (and one ranking for AUPRC) over the 5 test rows, with the 5 seeds' probabilities averaged
-  first. 95% intervals from 2000 seeded resamples of leaves within each row × class cell, so every model scored on
-  the same leaves gets the same resamples.
+- Each seed is scored alone: one confusion matrix (and one ranking for AUPRC) over the 5 test rows. Reported as
+  mean ± SD (sample SD) over the 5 seeds; single fits (logistic regression, the rule) show one value. Changed
+  2026-12-17 at the supervisor's request; before, the seeds' probabilities were averaged first and shown with 95%
+  intervals from 2000 resamples of leaves within each row × class cell.
 - **Reference for pooled disease: the variety-only rule.** Each variety's disease rate on the training rows, as P
   with the same class weighting as the losses; it uses no spectrum. A pooled model has to beat it to show more than
   the varieties' different disease rates. Within one variety it is exactly chance.

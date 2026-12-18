@@ -2,28 +2,28 @@
 
 ## Leafroll, Vidal (26 + / 224 −)
 
-| model | accuracy [95% CI] | sensitivity [95% CI] | specificity [95% CI] | precision [95% CI] | F1 [95% CI] |
+| model | accuracy (mean ± SD) | sensitivity (mean ± SD) | specificity (mean ± SD) | precision (mean ± SD) | F1 (mean ± SD) |
 |---|---|---|---|---|---|
-| CNN, attention pool | 0.504 [0.464, 0.544] | 0.231 [0.115, 0.346] | 0.536 [0.491, 0.580] | 0.055 [0.029, 0.082] | 0.088 [0.046, 0.132] |
-| CNN, mean pool | 0.624 [0.580, 0.668] | 0.231 [0.192, 0.308] | 0.670 [0.621, 0.714] | 0.075 [0.058, 0.103] | 0.113 [0.089, 0.154] |
+| CNN, attention pool | 0.487 ± 0.091 | 0.415 ± 0.100 | 0.496 ± 0.105 | 0.088 ± 0.021 | 0.145 ± 0.033 |
+| CNN, mean pool | 0.526 ± 0.041 | 0.385 ± 0.090 | 0.542 ± 0.052 | 0.088 ± 0.016 | 0.143 ± 0.028 |
 
-**Confusion counts** (P ≥ 0.5)
+**Confusion counts** (P ≥ 0.5, mean over seeds)
 
 | model | true +, called + | true +, called − | true −, called + | true −, called − |
 |---|---|---|---|---|
-| CNN, attention pool | 6 | 20 | 104 | 120 |
-| CNN, mean pool | 6 | 20 | 74 | 150 |
+| CNN, attention pool | 10.8 | 15.2 | 113.0 | 111.0 |
+| CNN, mean pool | 10.0 | 16.0 | 102.6 | 121.4 |
 
 ## Red blotch, Vidal (173 + / 77 −)
 
-| model | accuracy [95% CI] | sensitivity [95% CI] | specificity [95% CI] | precision [95% CI] | F1 [95% CI] |
+| model | accuracy (mean ± SD) | sensitivity (mean ± SD) | specificity (mean ± SD) | precision (mean ± SD) | F1 (mean ± SD) |
 |---|---|---|---|---|---|
-| CNN, attention pool | 0.476 [0.432, 0.520] | 0.445 [0.393, 0.497] | 0.545 [0.468, 0.623] | 0.688 [0.642, 0.733] | 0.540 [0.491, 0.587] |
-| CNN, mean pool | 0.504 [0.460, 0.548] | 0.480 [0.428, 0.532] | 0.558 [0.481, 0.636] | 0.709 [0.667, 0.752] | 0.572 [0.523, 0.617] |
+| CNN, attention pool | 0.482 ± 0.033 | 0.438 ± 0.053 | 0.582 ± 0.055 | 0.701 ± 0.031 | 0.538 ± 0.046 |
+| CNN, mean pool | 0.490 ± 0.064 | 0.434 ± 0.102 | 0.616 ± 0.086 | 0.715 ± 0.049 | 0.536 ± 0.085 |
 
-**Confusion counts** (P ≥ 0.5)
+**Confusion counts** (P ≥ 0.5, mean over seeds)
 
 | model | true +, called + | true +, called − | true −, called + | true −, called − |
 |---|---|---|---|---|
-| CNN, attention pool | 77 | 96 | 35 | 42 |
-| CNN, mean pool | 83 | 90 | 34 | 43 |
+| CNN, attention pool | 75.8 | 97.2 | 32.2 | 44.8 |
+| CNN, mean pool | 75.0 | 98.0 | 29.6 | 47.4 |

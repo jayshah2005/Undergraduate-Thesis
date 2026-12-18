@@ -1,0 +1,9 @@
+chardonnay_rgb_dropout0.25_lr0.0003_wd0.1_small_cnn_eca: 250 leaves, 3 bands, canvas 212
+Balanced accuracy of the 5-seed ensemble (mean P >= 0.5) over the held-out rows (0.5 = chance). CNN and baseline train on the same 3 rows; checkpoints are chosen on a fourth, and test scores choose nothing.
+leafroll (122 + / 128 −): baseline bal. acc. 0.491; R1 0.37 R2 0.55 R3 0.64 R4 0.40 R5 0.50
+leafroll | mean pooling: bal. acc. 0.557 (+0.067 vs baseline); seeds 0.52 0.55 0.50 0.55 0.54; R1 0.46 R2 0.53 R3 0.52 R4 0.53 R5 0.59; median best epoch 6; 203 s
+leafroll | attention pooling: bal. acc. 0.556 (+0.065 vs baseline); seeds 0.52 0.55 0.56 0.54 0.54; R1 0.50 R2 0.55 R3 0.55 R4 0.50 R5 0.55; median best epoch 9; 206 s
+red_blotch (88 + / 162 −): baseline bal. acc. 0.634; R1 0.58 R2 0.54 R3 0.79 R4 0.60 R5 0.59
+red_blotch | mean pooling: bal. acc. 0.593 (-0.041 vs baseline); seeds 0.56 0.60 0.61 0.59 0.59; R1 0.54 R2 0.56 R3 0.76 R4 0.52 R5 0.51; median best epoch 10; 152 s
+red_blotch | attention pooling: bal. acc. 0.584 (-0.050 vs baseline); seeds 0.60 0.59 0.55 0.58 0.57; R1 0.52 R2 0.56 R3 0.77 R4 0.50 R5 0.50; median best epoch 12; 199 s
+[done] results/chardonnay_rgb_dropout0.25_lr0.0003_wd0.1_small_cnn_eca. Reports: report_runs.py (repo root)

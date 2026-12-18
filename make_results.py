@@ -38,7 +38,6 @@ MOO = ROOT / "moo_single_task_learning" / "results"
 
 SEEDS, FOLDS = (0, 1, 2, 3, 4), range(5)
 N_LEAVES = 998
-MIN_SEEDS = 4                                   # rule 2: A beats B in at least 4 of the 5 seeds
 BANDS = ("all", "rgb")
 BANDS_NAME = {"all": "204 bands", "rgb": "RGB"}
 NETWORKS = ("small_cnn", "small_resnet")
@@ -81,30 +80,20 @@ class Panel:
 
 @dataclass
 class Score:
-    """One model on one panel: the seed ensemble's scores with 95% intervals, each seed's scores, the resamples."""
+    """One model on one panel: each seed scored alone on all its test leaves, then the mean and SD over seeds.
+
+    Since 2026-12-17 (the supervisor's choice) pages and paper show mean ± SD over the 5 training seeds instead of
+    the seed ensemble with a 95% bootstrap interval. The SD is the sample SD (ddof 1); it is NaN for a single fit
+    (logistic regression, the variety-only rule), which has no seeds.
+    """
 
     ba: float
-    ba_ci: list[float]
+    ba_sd: float
     auc: float
-    auc_ci: list[float]
+    auc_sd: float
     seeds: dict[str, np.ndarray]       # {"ba", "auc", "ap"}: score of each seed alone (one value for a single fit)
-    boot: dict[str, torch.Tensor]      # {"ba", "auc", "ap"}: the ensemble's score in each resample, (B,)
-    # AUPRC (average precision), added 2026-12-01: shown with its interval, never marked (the plan marks
-    # balanced accuracy and AUC only).
-    ap: float = float("nan")
-    ap_ci: list[float] = field(default_factory=lambda: [float("nan")] * 2)
-
-
-@dataclass
-class Diff:
-    """A − B for one score: the paired difference, its interval, the seed count and the mark."""
-
-    value: float
-    ci: list[float]
-    wins: int          # seeds where A scores above B
-    losses: int        # seeds where A scores below B
-    seeded: bool       # False when both are single fits (rule 2 then reduces to the sign of the difference)
-    mark: str          # "✓", "✗" or ""
+    ap: float = float("nan")           # AUPRC (average precision), added 2026-12-01
+    ap_sd: float = float("nan")
 
 
 def panel_of(idx: np.ndarray, y: np.ndarray, group: np.ndarray, n_classes: int, device: torch.device) -> Panel:
@@ -135,7 +124,57 @@ def metric_triple(panel: Panel, P: torch.Tensor, w: torch.Tensor | None = None) 
 
 
 def score_model(panel: Panel, P_seeds: np.ndarray) -> Score:
-    """Score one model's seed ensemble (the mean probability) with intervals, and each seed alone.
+    """Score each seed alone on all the panel's leaves, then take the mean and sample SD over seeds.
+
+    :param P_seeds: Probabilities on the panel's leaves, shape (S, n) or (S, n, K); S = 1 for a single fit.
+    """
+    P = torch.tensor(P_seeds, dtype=torch.float64, device=panel.y.device)
+    per_seed = torch.stack([torch.stack(metric_triple(panel, p)) for p in P])   # (S, 3): BA, AUC, AUPRC
+    mean = per_seed.mean(0)
+    sd = per_seed.std(0, correction=1) if len(P) > 1 else torch.full_like(mean, float("nan"))
+    (ba, au, ap), (ba_sd, au_sd, ap_sd) = mean.tolist(), sd.tolist()
+    return Score(ba=ba, ba_sd=ba_sd, auc=au, auc_sd=au_sd, ap=ap, ap_sd=ap_sd,
+                 seeds={m: per_seed[:, i].cpu().numpy() for i, m in enumerate(("ba", "auc", "ap"))})
+
+
+
+# --------------------------------------------------------------------------
+# Intervals, kept for extra_tests/ only (single fits: no seeds to take an SD over; their reports are frozen)
+# --------------------------------------------------------------------------
+MIN_SEEDS = 4                                   # rule 2: A beats B in at least 4 of the 5 seeds
+
+
+@dataclass
+class IntervalScore:
+    """One model on one panel: the seed ensemble's scores with 95% intervals, each seed's scores, the resamples.
+
+    The pages used this until 2026-12-17; only extra_tests/ uses it now.
+    """
+
+    ba: float
+    ba_ci: list[float]
+    auc: float
+    auc_ci: list[float]
+    seeds: dict[str, np.ndarray]       # {"ba", "auc", "ap"}: score of each seed alone (one value for a single fit)
+    boot: dict[str, torch.Tensor]      # {"ba", "auc", "ap"}: the ensemble's score in each resample, (B,)
+    ap: float = float("nan")
+    ap_ci: list[float] = field(default_factory=lambda: [float("nan")] * 2)
+
+
+@dataclass
+class Diff:
+    """A − B for one score: the paired difference, its interval, the seed count and the mark."""
+
+    value: float
+    ci: list[float]
+    wins: int          # seeds where A scores above B
+    losses: int        # seeds where A scores below B
+    seeded: bool       # False when both are single fits (rule 2 then reduces to the sign of the difference)
+    mark: str          # "✓", "✗" or ""
+
+
+def score_with_interval(panel: Panel, P_seeds: np.ndarray) -> IntervalScore:
+    """Score one model's seed ensemble (the mean probability) with 95% bootstrap intervals, and each seed alone.
 
     :param P_seeds: Probabilities on the panel's leaves, shape (S, n) or (S, n, K); S = 1 for a single fit.
     """
@@ -145,14 +184,14 @@ def score_model(panel: Panel, P_seeds: np.ndarray) -> Score:
     ba_boot, au_boot, ap_boot = metric_triple(panel, ens, panel.w)
     per_seed = [metric_triple(panel, p) for p in P]
     q = torch.tensor([0.025, 0.975], dtype=torch.float64, device=P.device)
-    return Score(ba=ba.item(), ba_ci=torch.quantile(ba_boot, q).tolist(),
-                 auc=au.item(), auc_ci=torch.quantile(au_boot, q).tolist(),
-                 seeds={m: np.array([s[i].item() for s in per_seed]) for i, m in enumerate(("ba", "auc", "ap"))},
-                 boot={"ba": ba_boot, "auc": au_boot, "ap": ap_boot},
-                 ap=ap.item(), ap_ci=torch.quantile(ap_boot, q).tolist())
+    return IntervalScore(ba=ba.item(), ba_ci=torch.quantile(ba_boot, q).tolist(),
+                         auc=au.item(), auc_ci=torch.quantile(au_boot, q).tolist(),
+                         seeds={m: np.array([s[i].item() for s in per_seed]) for i, m in enumerate(("ba", "auc", "ap"))},
+                         boot={"ba": ba_boot, "auc": au_boot, "ap": ap_boot},
+                         ap=ap.item(), ap_ci=torch.quantile(ap_boot, q).tolist())
 
 
-def compare(a: Score, b: Score, metric: str) -> Diff:
+def compare(a: IntervalScore, b: IntervalScore, metric: str) -> Diff:
     """A − B with its paired 95% interval and the two-part mark of ANALYSIS_PLAN.md.
 
     ✓ when the interval is above 0 and A beats B in at least MIN_SEEDS seeds (seed s against seed s; a single

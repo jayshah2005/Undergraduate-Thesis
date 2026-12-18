@@ -2,14 +2,14 @@
 
 ## Leafroll, pooled, all 998 leaves (256 + / 742 −)
 
-| model | accuracy [95% CI] | sensitivity [95% CI] | specificity [95% CI] | precision [95% CI] | F1 [95% CI] |
+| model | accuracy (mean ± SD) | sensitivity (mean ± SD) | specificity (mean ± SD) | precision (mean ± SD) | F1 (mean ± SD) |
 |---|---|---|---|---|---|
-| small ResNet + ECA, attention pool | 0.666 [0.652, 0.680] | 0.840 [0.809, 0.867] | 0.606 [0.590, 0.623] | 0.424 [0.411, 0.438] | 0.564 [0.545, 0.581] |
-| small ResNet + ECA, mean pool | 0.659 [0.643, 0.674] | 0.812 [0.781, 0.844] | 0.606 [0.589, 0.624] | 0.416 [0.402, 0.431] | 0.550 [0.532, 0.568] |
+| small ResNet + ECA, attention pool | 0.644 ± 0.019 | 0.818 ± 0.044 | 0.584 ± 0.030 | 0.404 ± 0.015 | 0.541 ± 0.019 |
+| small ResNet + ECA, mean pool | 0.643 ± 0.030 | 0.807 ± 0.044 | 0.587 ± 0.050 | 0.404 ± 0.023 | 0.538 ± 0.018 |
 
-**Confusion counts** (P ≥ 0.5)
+**Confusion counts** (P ≥ 0.5, mean over seeds)
 
 | model | true +, called + | true +, called − | true −, called + | true −, called − |
 |---|---|---|---|---|
-| small ResNet + ECA, attention pool | 215 | 41 | 292 | 450 |
-| small ResNet + ECA, mean pool | 208 | 48 | 292 | 450 |
+| small ResNet + ECA, attention pool | 209.4 | 46.6 | 308.8 | 433.2 |
+| small ResNet + ECA, mean pool | 206.6 | 49.4 | 306.4 | 435.6 |
