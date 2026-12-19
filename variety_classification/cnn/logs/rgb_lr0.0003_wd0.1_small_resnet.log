@@ -1,0 +1,7 @@
+rgb_lr0.0003_wd0.1_small_resnet: 998 leaves, 3 bands, canvas 212
+seed 0: 5 folds, median best epoch 36, 1117 s
+seed 1: 5 folds, median best epoch 26, 985 s
+seed 2: 5 folds, median best epoch 41, 1138 s
+seed 3: 5 folds, median best epoch 29, 1201 s
+seed 4: 5 folds, median best epoch 30, 1224 s
+[done] results/rgb_lr0.0003_wd0.1_small_resnet
