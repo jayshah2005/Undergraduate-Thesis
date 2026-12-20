@@ -1,0 +1,56 @@
+{
+ "train_config": {
+  "batch": 8,
+  "lr": 0.0003,
+  "weight_decay": 0.1,
+  "max_epochs": 80,
+  "patience": 15,
+  "dropout": 0.25,
+  "augment": true,
+  "backbone": "small_cnn",
+  "pooling": "attention",
+  "optimizer": "adamw",
+  "sgd_weight_decay": 0.0005
+ },
+ "pixel_norm": "chromaticity",
+ "seed_rule": "100 * seed + fold",
+ "seeds": [
+  0,
+  1,
+  2,
+  3,
+  4
+ ],
+ "checkpoints": {
+  "variety": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "red_blotch": [
+   4
+  ],
+  "leafroll": [
+   5
+  ],
+  "all": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5
+  ]
+ },
+ "created": "2026-12-19T09:33:43",
+ "torch": "2.14.1+cu126",
+ "by_method": {
+  "ls": {
+   "sgd_lr": null
+  },
+  "mgda": {
+   "sgd_lr": null
+  }
+ }
+}
