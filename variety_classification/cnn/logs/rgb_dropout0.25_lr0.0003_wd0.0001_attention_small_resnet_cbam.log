@@ -3,3 +3,5 @@ seed 0: 5 folds, median best epoch 20, 1223 s
 seed 1: 5 folds, median best epoch 28, 1299 s
 seed 2: 5 folds, median best epoch 20, 1213 s
 seed 3: 5 folds, median best epoch 22, 1343 s
+seed 4: 5 folds, median best epoch 28, 1188 s
+[done] results/rgb_dropout0.25_lr0.0003_wd0.0001_attention_small_resnet_cbam
