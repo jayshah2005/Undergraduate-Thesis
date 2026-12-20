@@ -1,0 +1,6 @@
+all998_rgb_small_resnet: 998 leaves, 3 bands, canvas 212
+Balanced accuracy of the 5-seed ensemble (mean P >= 0.5) over the held-out rows (0.5 = chance). CNN and baseline train on the same 3 rows; checkpoints are chosen on a fourth, and test scores choose nothing.
+leafroll (256 + / 742 −): baseline bal. acc. 0.637; R1 0.64 R2 0.66 R3 0.67 R4 0.64 R5 0.56; Baco 0.50 Cab Franc 0.40 Chardonnay 0.46 Vidal 0.51
+leafroll | mean pooling: bal. acc. 0.699 (+0.062 vs baseline); seeds 0.69 0.70 0.69 0.69 0.67; R1 0.71 R2 0.68 R3 0.72 R4 0.63 R5 0.71; Baco 0.45 Cab Franc 0.44 Chardonnay 0.49 Vidal 0.56; median best epoch 17; 3685 s
+leafroll | attention pooling: bal. acc. 0.702 (+0.065 vs baseline); seeds 0.69 0.70 0.68 0.67 0.68; R1 0.68 R2 0.67 R3 0.76 R4 0.62 R5 0.73; Baco 0.48 Cab Franc 0.43 Chardonnay 0.49 Vidal 0.54; median best epoch 14; 3780 s
+[done] results/all998_rgb_small_resnet. Reports: report_runs.py (repo root)
