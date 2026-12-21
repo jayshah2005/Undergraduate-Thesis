@@ -1,0 +1,6 @@
+all998_rgb_wd0.1: 998 leaves, 3 bands, canvas 212
+Balanced accuracy of the 5-seed ensemble (mean P >= 0.5) over the held-out rows (0.5 = chance). CNN and baseline train on the same 3 rows; checkpoints are chosen on a fourth, and test scores choose nothing.
+leafroll (256 + / 742 −): baseline bal. acc. 0.637; R1 0.64 R2 0.66 R3 0.67 R4 0.64 R5 0.56; Baco 0.50 Cab Franc 0.40 Chardonnay 0.46 Vidal 0.51
+leafroll | mean pooling: bal. acc. 0.676 (+0.038 vs baseline); seeds 0.67 0.67 0.69 0.66 0.68; R1 0.69 R2 0.63 R3 0.72 R4 0.64 R5 0.64; Baco 0.45 Cab Franc 0.43 Chardonnay 0.49 Vidal 0.50; median best epoch 18; 1795 s
+leafroll | attention pooling: bal. acc. 0.688 (+0.051 vs baseline); seeds 0.66 0.67 0.68 0.67 0.68; R1 0.69 R2 0.67 R3 0.74 R4 0.64 R5 0.64; Baco 0.45 Cab Franc 0.42 Chardonnay 0.50 Vidal 0.54; median best epoch 17; 1568 s
+[done] results/all998_rgb_wd0.1. Reports: report_runs.py (repo root)

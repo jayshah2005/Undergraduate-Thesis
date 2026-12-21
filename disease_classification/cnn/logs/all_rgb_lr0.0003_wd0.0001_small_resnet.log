@@ -1,0 +1,6 @@
+all_rgb_lr0.0003_wd0.0001_small_resnet: 998 leaves, 3 bands, canvas 212
+Balanced accuracy of the 5-seed ensemble (mean P >= 0.5) over the held-out rows (0.5 = chance). CNN and baseline train on the same 3 rows; checkpoints are chosen on a fourth, and test scores choose nothing.
+red_blotch (637 + / 361 −): baseline bal. acc. 0.641; R1 0.62 R2 0.65 R3 0.73 R4 0.63 R5 0.61; Baco 0.48 Cab Franc 0.54 Chardonnay 0.54 Vidal 0.54
+red_blotch | mean pooling: bal. acc. 0.673 (+0.032 vs baseline); seeds 0.67 0.67 0.67 0.67 0.64; R1 0.64 R2 0.68 R3 0.70 R4 0.65 R5 0.69; Baco 0.46 Cab Franc 0.57 Chardonnay 0.53 Vidal 0.52; median best epoch 17; 3457 s
+red_blotch | attention pooling: bal. acc. 0.676 (+0.035 vs baseline); seeds 0.68 0.67 0.67 0.67 0.66; R1 0.64 R2 0.69 R3 0.70 R4 0.62 R5 0.73; Baco 0.50 Cab Franc 0.55 Chardonnay 0.53 Vidal 0.51; median best epoch 11; 3241 s
+[done] results/all_rgb_lr0.0003_wd0.0001_small_resnet. For intervals, tables and figures: tuning_grid/score_grid.py (repo root)
