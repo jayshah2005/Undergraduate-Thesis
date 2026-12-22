@@ -1,0 +1,17 @@
+{
+  "batch": 8,
+  "lr": 0.003,
+  "weight_decay": 0.1,
+  "max_epochs": 3,
+  "patience": 3,
+  "dropout": 0.25,
+  "augment": true,
+  "backbone": "small_resnet_cbam",
+  "seeds": [
+    0
+  ],
+  "variety": "Baco",
+  "bands": "all",
+  "canvas": 212,
+  "pixel_norm": "snv"
+}

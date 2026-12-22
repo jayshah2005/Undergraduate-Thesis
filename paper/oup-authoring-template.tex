@@ -92,19 +92,19 @@
 
 \title[Short Article Title]{Article Title}
 
-\author[1,2,$\ast$]{Jay Shah}
+\author[1,2]{Jay Shah}
 \author[1,2]{Darsh Kurmi}
 \author[1,2]{Zhengkun Li}
 \author[1,2]{Yingtu Li}
 \author[1,2]{Aws Al Jumaily}
 \author[1,2]{Maysara Al Jumaily}
 \author[2]{Bhadra Vemulpati}
-\author[1,2]{Yifeng Li}
+\author[1,2,$\ast$]{Yifeng Li}
 
 \address[1]{\orgdiv{Department of Computer Science}, \orgname{Brock University}, \orgaddress{\street{1812 Sir Isaac Brock Way}, \postcode{L2S 3A1}, \state{St.\ Catharines, ON}, \country{Canada}}}
 \address[2]{\orgdiv{VPMI}, \orgname{Brock University}, \orgaddress{\street{1812 Sir Isaac Brock Way}, \postcode{L2S 3A1}, \state{St.\ Catharines, ON}, \country{Canada}}}
 
-\corresp[$\ast$]{Corresponding author. \href{mailto:jayshah3616@gmail.com}{jayshah3616@gmail.com}}
+\corresp[$\ast$]{Corresponding author. \href{mailto:yli2@brocku.ca}{yli2@brocku.ca}}
 
 \received{Date}{0}{Year}
 \revised{Date}{0}{Year}
@@ -121,7 +121,7 @@
   \textbf{Availability and Implementation:}
   Placeholder. Link to code and deposited data (repository URL or DOI).\\
   \textbf{Contact:}
-  \href{mailto:jayshah3616@gmail.com}{jayshah3616@gmail.com}
+  \href{mailto:yli2@brocku.ca}{yli2@brocku.ca}
 }
 
 \keywords{hyperspectral imaging, grapevine, plant disease, deep learning, multi-task learning}
@@ -138,7 +138,9 @@ Spectroscopy can help identify plants whose biochemical and biophysical properti
 \section{Related work}\label{sec:related}
 
 % Prior work on hyperspectral plant imaging, variety and disease classification, and multi-task models.
-Hyperspectral imaging has been used to detect several grapevine viruses. Sawyer et al.~\cite{sawyer2023phenotyping} imaged leaves from vines infected with GRBV, GLRaVs, or both, before and after symptoms appeared, and classified them with random forests and a 3D CNN on bands between 510 and 710\,nm; their best binary model reached 87\% accuracy. Gao et al.~\cite{gao2020leafroll} studied early detection of leafroll in a red-berried cultivar, and Nguyen et al.~\cite{nguyen2021gvcv} combined hyperspectral imaging with deep learning to detect grapevine vein-clearing virus in plants that had not yet shown symptoms. Sawyer et al.\ split leaves into training and test sets at random. We instead hold out whole vineyard rows, so no test leaf shares a row with a training leaf.
+Hyperspectral imaging has been used to detect several grapevine viruses. Sawyer et al.~\cite{sawyer2023phenotyping} imaged leaves from vines infected with GRBV, GLRaVs, or both, before and after symptoms appeared, and classified them with random forests and a 3D CNN on bands between 510 and 710\,nm; their best binary model reached 87\% accuracy. Gao et al.~\cite{gao2020leafroll} studied early detection of leafroll in a red-berried cultivar, and Nguyen et al.~\cite{nguyen2021gvcv} combined hyperspectral imaging with deep learning to detect grapevine vein-clearing virus in plants that had not yet shown symptoms. Bendel et al.~\cite{bendel2020glrav} used hyperspectral imaging from 400 to 2500\,nm to detect GLRaV-1 and GLRaV-3 in white and red cultivars, and Wang et al.~\cite{wang2023canopy} detected virus infection in Pinot Noir and Chardonnay canopies with a hand-held spectroradiometer. Alisaac et al.~\cite{alisaac2026yellows} imaged detached leaves to separate three grapevine yellows diseases from leafroll virus infection, leafhopper damage and nutrient deficiencies. Sawyer et al.\ split leaves into training and test sets at random. We instead hold out whole vineyard rows, so no test leaf shares a row with a training leaf.
+
+Public data in this field are sparse. We asked the authors of five of these studies~\cite{alisaac2026yellows,bendel2020glrav,nguyen2021gvcv,sawyer2023phenotyping,wang2023canopy} for their hyperspectral data and infection labels, but received no reply. We therefore could not verify their results under our row-held-out evaluation or test our models on their data.
 
 Spectra also separate grapevine varieties. Guti\'errez et al.~\cite{gutierrez2018variety} classified varieties from hyperspectral images taken on the go in a commercial vineyard, and L\'opez et al.~\cite{lopez2024uav} used CNNs on UAV hyperspectral images to separate varieties with similar spectral signatures. Both work at the canopy level but we classify single detached leaves.
 
@@ -152,12 +154,12 @@ When variety and disease are trained together, the shared backbone receives six 
 
 We used a Specim IQ hyperspectral camera, which records VNIR reflectance cubes of spatial size \(512 \times 512\) with 204 spectral bands spanning 400-1000\,nm~\cite{specimiq}. The manufacturer's datasheet lists a mean spectral resolution of 7\,nm~\cite{specimiq}: each band collects light over a small wavelength window about 7\,nm wide (not a single exact wavelength), so neighbouring bands partly overlap even though their centres are spaced more finely across the 400-1000\,nm range.
 
-Indoor detached leaves were imaged on 12 August (Baco), 26 August (Chardonnay), and 3-4 September 2026 (Vidal; Cabernet Franc). Varieties occupied distinct vineyard rows: Baco (rows 14-18), Vidal (rows 19-23), Chardonnay (rows 30-34), and Cabernet Franc (rows 65-69) across 2 vineyards. The full campaign also produced 379 outdoor whole-vine images; because prior grapevine virus studies with hyperspectral imaging have largely emphasised controlled indoor leaf acquisitions~\cite{sawyer2023phenotyping}, the analyses here use the indoor leaf set (\(n=998\)), with outdoor cubes reserved for future field work. Code and documentation for the project are on \href{https://github.com/jayshah2005/Undergraduate-Thesis}{GitHub}.
+Indoor detached leaves were imaged on 12 August (Baco), 26 August (Chardonnay), and 3-4 September 2026 (Vidal and Cabernet Franc). Varieties occupied distinct vineyard rows: Baco (rows 14-18), Vidal (rows 19-23), Chardonnay (rows 30-34), and Cabernet Franc (rows 65-69) across 2 vineyards. The full campaign also produced 379 outdoor whole-vine images; because prior grapevine virus studies with hyperspectral imaging have largely emphasised controlled indoor leaf acquisitions~\cite{sawyer2023phenotyping}, the analyses here use the indoor leaf set (\(n=998\)), with outdoor cubes reserved for future field work. Code and documentation for the project are on \href{https://github.com/jayshah2005/Undergraduate-Thesis}{GitHub}.
 
 Aside from Baco, leaves were photographed under the same indoor setup. Baco captures placed two leaves per frame. Early Chardonnay frames sometimes held four leaves, after which the remaining Chardonnay, Vidal, and Cabernet Franc captures used five leaves per image.
 Individual leaves were later cropped from these multi-leaf frames for analysis.
 
-Leaves were segmented from the background with our open-source \href{https://github.com/jayshah2005/SegmentationApp}{SegmentationApp}, which proposes object masks using Meta's Segment Anything Model 2 (SAM 2)~\cite{ravi2024sam2} and allows manual brush refinement for hyperspectral/ENVI workflows. Masks aim to exclude stems, though small stem fragments can remain. Background removal is generally reliable, but a few non-leaf pixels can seep into the mask; zeroing the intended background still keeps most scene clutter out of the spectra used for modelling.
+Leaves were segmented from the background with our open-source \href{https://github.com/jayshah2005/SegmentationApp}{SegmentationApp}, which proposes object masks using Meta's Segment Anything Model 2 (SAM 2)~\cite{ravi2024sam2} and allows manual brush refinement for hyperspectral/ENVI workflows. Masks aim to exclude stems, though small stem fragments can remain. Background removal is generally reliable, but a few non-leaf pixels can seep into the mask. Zeroing the intended background still keeps most scene clutter out of the spectra used for modelling.
 To reduce brightness differences across captures (illumination, exposure, and leaf orientation), we apply standard normal variate (SNV) normalisation~\cite{barnes1989snv}: each spectrum is centred and scaled over its own bands so overall intensity is suppressed and spectral shape is retained. SNV is applied to each leaf pixel's 204-band spectrum. For pseudo-RGB inputs, each pixel's three values are instead divided by their sum (normalised rgb~\cite{gevers1999color}), which removes intensity in the same way. 
 
 Ground-truth infection status came from virus-testing results provided by Brock University's Cool Climate Oenology and Viticulture Institute (CCOVI). Each leaf is labelled in one of four mutually exclusive classes-red blotch only, leafroll only, both infections, or healthy-yielding the counts in Table~\ref{tab:disease-dist}.
@@ -192,7 +194,7 @@ We also train a shared six-head network for the four varieties plus red blotch a
 
 Every model uses the same five folds. Fold $k$ tests on vineyard row $k$, validates on row $k+1$, and trains on the other three rows. When varieties are pooled, a fold takes the same row number from every variety. 
 
-CNNs receive the whole masked leaf at its native size, centred on a $212\times212$ canvas with background pixels set to zero and excluded by the mask. Training uses batches of 8 leaves, random 90\textdegree{} rotations and flips, and up to 80 epochs with early stopping on the validation loss (patience 15). Each CNN is trained with five seeds. Logistic regression uses each leaf's mean normalised spectrum (204 or 3 features), standardised and with balanced class weights; its inverse regularisation strength $C\in\{10^{-5},10^{-4},\dots,10^{3}\}$ is chosen by the class-balanced log-loss on the validation row.
+CNNs receive the whole masked leaf at its native size, centred on a $212\times212$ canvas with background pixels set to zero and excluded by the mask. Training uses batches of 8 leaves, random 90\textdegree{} rotations and flips, and up to 80 epochs with early stopping on the validation loss (patience 15). Each CNN is trained with five seeds. Logistic regression uses each leaf's mean normalised spectrum (204 or 3 features), standardised and with balanced class weights. Its inverse regularisation strength $C\in\{10^{-5},10^{-4},\dots,10^{3}\}$ is chosen by the class-balanced log-loss on the validation row.
 
 Each single-task CNN is trained with AdamW over the $3\times3\times2=18$ settings in Table~\ref{tab:cnn-grid}.
 
@@ -203,8 +205,8 @@ Each single-task CNN is trained with AdamW over the $3\times3\times2=18$ setting
     \toprule
     Hyperparameter & Values \\
     \midrule
-    Learning rate & $\{3\times10^{-4},\,10^{-3},\,3\times10^{-3}\}$ \\
-    Weight decay & $\{10^{-4},\,10^{-2},\,10^{-1}\}$ \\
+    Learning rate & $\{3\times10^{-4},\,1\times10^{-3},\,3\times10^{-3}\}$ \\
+    Weight decay & $\{1\times10^{-4},\,1\times10^{-2},\,1\times10^{-1}\}$ \\
     Dropout & $\{0.25,\,0.5\}$ \\
     \botrule
   \end{tabular*}
@@ -216,7 +218,7 @@ We report two result sets:
   \item Set~2: Each fold picks its setting on its own validation row, so the chosen setting can differ from fold to fold.
 \end{itemize}
 
-We report balanced accuracy (BA) and the area under the precision-recall curve (AUPRC, computed as average precision; one-vs-rest and averaged for variety). A leaf is called positive for a disease when its predicted probability is at least 0.5. A leaf is assigned the variety with the highest probability. Each seed is scored on its own, with a single confusion matrix over all five test rows, and we report the mean $\pm$ standard deviation (SD) over the five seeds. Logistic regression is a single deterministic fit, so it has no SD.
+We report balanced accuracy (BA) and the area under the precision-recall curve (AUPRC), computed as average precision. For variety, AUPRC is computed one-vs-rest and averaged over varieties. A leaf is called positive for a disease when its predicted probability is at least 0.5. A leaf is assigned the variety with the highest probability. Each seed is scored on its own, with a single confusion matrix over all five test rows, and we report the mean $\pm$ standard deviation (SD) over the five seeds. Logistic regression is a single deterministic fit, so it has no SD.
 
 \subsubsection{Spectral analysis}\label{sec:methods-spectral}
 
@@ -242,7 +244,7 @@ The variety task assigns each of the 998 leaves to one of the four varieties (24
 
 \subsubsection{Disease classification}\label{sec:methods-disease}
 
-Red blotch and leafroll are separate binary tasks, and their scores are never averaged. Models are trained within a variety (Baco, Chardonnay and Vidal; Cabernet Franc has 9 leaves without red blotch and 1 with leafroll) and pooled over all 998 leaves. The networks and training settings match Table~\ref{tab:cnn-models}. Each disease model minimises class-balanced binary cross-entropy.
+Red blotch and leafroll are separate binary tasks, and their scores are never averaged. Models are trained within a variety (Baco, Chardonnay and Vidal, but not Cabernet Franc, which has 9 leaves without red blotch and 1 with leafroll) and pooled over all 998 leaves. The networks and training settings match Table~\ref{tab:cnn-models}. Each disease model minimises class-balanced binary cross-entropy.
 
 \subsubsection{Six-head classification}\label{sec:methods-six-heads}
 
@@ -250,7 +252,7 @@ The six-head network ends in six binary outputs (one per variety, red blotch, an
 
 \begin{table}[!t]
   \centering
-  \caption{Six-head networks (pooling fixed; $2\times2\times6=24$ configurations per band set).}\label{tab:six-head}
+  \caption{Six-head networks (pooling fixed, $2\times2\times6=24$ configurations per band set).}\label{tab:six-head}
   \begin{tabular*}{0.95\linewidth}{@{\extracolsep{\fill}}l@{\extracolsep{\fill}}l@{}}
     \toprule
     Factor & Choices \\
@@ -263,7 +265,7 @@ The six-head network ends in six binary outputs (one per variety, red blotch, an
   \end{tabular*}
 \end{table}
 
-With AdamW we fix weight decay at 0.1 and dropout at 0.25 and sweep the learning rate over $\{3\times10^{-4},10^{-3},3\times10^{-3}\}$; with SGD (momentum 0.9) we fix weight decay at 0.005 and dropout at 0.25 and sweep $\{10^{-3},3\times10^{-3},10^{-2},3\times10^{-2},10^{-1}\}$. The fixed values were chosen from an earlier full grid (18 AdamW and 30 SGD settings, one seed). One checkpoint serves every task: the epoch with the lowest validation loss summed over the six heads. Six-head models appear in both result sets, with the learning rate as the only setting chosen.
+With AdamW we fix weight decay at 0.1 and dropout at 0.25 and sweep the learning rate over $\{3\times10^{-4},1\times10^{-3},3\times10^{-3}\}$. With SGD (momentum 0.9) we fix weight decay at 0.005 and dropout at 0.25 and sweep $\{1\times10^{-3},3\times10^{-3},1\times10^{-2},3\times10^{-2},1\times10^{-1}\}$. The fixed values were chosen from an earlier full grid (18 AdamW and 30 SGD settings, one seed). One checkpoint serves every task: the epoch with the lowest validation loss summed over the six heads. Six-head models appear in both result sets, with the learning rate as the only setting chosen.
 
 \section{Results}\label{sec:results}
 
@@ -271,7 +273,7 @@ With AdamW we fix weight decay at 0.1 and dropout at 0.25 and sweep the learning
 
 \subsection{Spectral profiles}\label{sec:results-spectral}
 
-The leaf spectra differ far more by variety than by disease. Variety accounts for 51.0\% of the SNV spectral variance ($R^2=0.510$; permutation mean 0.003, $p=0.001$), and the first two principal components, which hold 47.9\% and 34.2\% of the variance, mostly separate varieties ($\eta^2=0.59$ and $0.51$). The four varieties share one spectral shape and differ mainly in the visible range (Fig.~\ref{fig:spectra-variety}).
+The leaf spectra differ far more by variety than by disease. Variety accounts for 51.0\% of the SNV spectral variance ($R^2=0.510$, permutation mean 0.003, $p=0.001$), and the first two principal components, which hold 47.9\% and 34.2\% of the variance, mostly separate varieties ($\eta^2=0.59$ and $0.51$). The four varieties share one spectral shape and differ mainly in the visible range (Fig.~\ref{fig:spectra-variety}).
 
 \begin{figure}[!htb]
   \centering
@@ -284,7 +286,7 @@ The leaf spectra differ far more by variety than by disease. Variety accounts fo
   \caption{SNV-normalised leaf-mean spectrum per variety, mean $\pm$ 1 SD.}\label{fig:spectra-variety}
 \end{figure}
 
-Disease status within a variety accounts for 1.1\%, less than field row within a variety (8.3\%; 6.3\% to 24.6\% per variety). Red blotch shifts the spectrum measurably in Chardonnay ($R^2=0.069$, $p=0.001$), with the largest difference near 703\,nm, and to a lesser extent in Vidal ($R^2=0.021$, $p=0.004$), but not in Baco ($p=0.085$) or Cabernet Franc ($p=0.80$, with only nine leaves without red blotch). Leafroll does not shift the spectrum in any variety ($p\ge0.14$) (Fig.~\ref{fig:spectra-disease}).
+Disease status within a variety accounts for 1.1\%, less than field row within a variety (8.3\% overall, 6.3\% to 24.6\% per variety). Red blotch shifts the spectrum measurably in Chardonnay ($R^2=0.069$, $p=0.001$), with the largest difference near 703\,nm, and to a lesser extent in Vidal ($R^2=0.021$, $p=0.004$), but not in Baco ($p=0.085$) or Cabernet Franc ($p=0.80$, with only nine leaves without red blotch). Leafroll does not shift the spectrum in any variety ($p\ge0.14$) (Fig.~\ref{fig:spectra-disease}).
 
 \begin{figure}[!htb]
   \centering
@@ -293,19 +295,14 @@ Disease status within a variety accounts for 1.1\%, less than field row within a
   % peaks near 700-720 nm for red blotch in Chardonnay and Vidal.
   \IfFileExists{Fig/spectra_disease.pdf}{\includegraphics[width=\columnwidth]{spectra_disease}}%
     {\includegraphics[width=\columnwidth,trim=172bp 0 0 0,clip]{mean_spectra}}
-  \caption{Difference between the mean SNV spectra of infected and not-infected leaves within each variety, for red blotch and leafroll, with 95\% confidence bands. Leaves infected/not infected: red blotch, Baco 135/113, Chardonnay 88/162, Cabernet Franc 241/9, Vidal 173/77; leafroll, Baco 107/141, Chardonnay 122/128, Vidal 26/224. Cabernet Franc leafroll is omitted (one infected leaf).}\label{fig:spectra-disease}
+  \caption{Difference between the mean SNV spectra of infected and not-infected leaves within each variety, for red blotch and leafroll, with 95\% confidence bands. Leaves infected/not infected for red blotch: Baco 135/113, Chardonnay 88/162, Cabernet Franc 241/9, Vidal 173/77. For leafroll: Baco 107/141, Chardonnay 122/128, Vidal 26/224. Cabernet Franc leafroll is omitted (one infected leaf).}\label{fig:spectra-disease}
 \end{figure}
 
 \subsection{Variety classification}\label{sec:results-variety}
 
-Variety was easy to predict from the 204-band spectra (Table~\ref{tab:variety}). Logistic regression on the mean leaf spectrum reached a BA of 0.885 (AUPRC 0.963). Averaged over five seeds, the 12 CNNs scored from 0.876 to 0.912 in set~1 and from 0.881 to 0.913 in set~2, and three CNNs in each set scored below logistic regression. Their AUPRC ranged from 0.932 to 0.972 and was above that of logistic regression for only 3 CNNs in set~1 and 4 in set~2. The SD over seeds was 0.009 to 0.023, about as large as the differences between CNN variants. The small CNN with CBAM and mean pooling scored highest in both sets ($0.912 \pm 0.016$ and $0.913 \pm 0.017$). The best and worst CNNs differ by 0.036 BA in set~1 and 0.032 in set~2, and neither block attention module nor pooling choice was best across the board. Gated-attention pooling scored higher than mean pooling for all three small ResNets in set~1 (by 0.009 to 0.019) and for the plain small CNN (by 0.007), but lower for the small CNN with ECA or CBAM. Choosing settings per fold (set~2) did not raise scores overall: it raised mean BA for 5 of the 12 CNNs, lowered it for 5, and left 2 unchanged to three decimals.
-
-With pseudo-RGB input, logistic regression fell to a BA of 0.675 (AUPRC 0.693), so three visible bands carry much less of the variety signal in the leaf-mean spectrum than all 204 bands do.
-% TODO: RGB CNN results (runs finish about 25 December 2026).
-
 \begin{table*}[!t]
   \centering
-  \caption{Variety classification on 204 bands (998 leaves, 5 held-out rows, 5 seeds). Balanced accuracy (BA) and AUPRC as mean $\pm$ SD over the 5 seeds, each seed scored on all 5 test rows; logistic regression is a single fit. Set~1: one setting per method on every fold; set~2: setting chosen per fold on its own validation row. Chance is 0.25 for both scores. Highest mean BA per set in bold.}\label{tab:variety}
+  \caption{Variety classification on 204 bands (998 leaves, 5 held-out rows, 5 seeds). Balanced accuracy (BA) and AUPRC as mean $\pm$ SD over the 5 seeds, each seed scored on all 5 test rows. Logistic regression is a single fit. Set~1: one setting per method on every fold. Set~2: setting chosen per fold on its own validation row. Chance is 0.25 for both scores. Highest mean BA per set in bold.}\label{tab:variety}
   \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lcccc@{}}
     \toprule
     & \multicolumn{2}{c}{Set 1} & \multicolumn{2}{c}{Set 2} \\
@@ -329,6 +326,36 @@ With pseudo-RGB input, logistic regression fell to a BA of 0.675 (AUPRC 0.693), 
   \end{tabular*}
 \end{table*}
 
+Variety was easy to predict from the 204-band spectra (Table~\ref{tab:variety}). Logistic regression on the mean leaf spectrum reached a BA of 0.885 (AUPRC 0.963). Averaged over five seeds, the 12 CNNs scored from 0.876 to 0.912 in set~1 and from 0.881 to 0.913 in set~2, and three CNNs in each set scored below logistic regression. Their AUPRC ranged from 0.932 to 0.972 and was above that of logistic regression for only 3 CNNs in set~1 and 4 in set~2. The SD over seeds was 0.009 to 0.023, about as large as the differences between CNN variants. The small CNN with CBAM and mean pooling scored highest in both sets ($0.912 \pm 0.016$ and $0.913 \pm 0.017$). The best and worst CNNs differ by 0.036 BA in set~1 and 0.032 in set~2, and neither block attention module nor pooling choice was best across the board. Gated-attention pooling scored higher than mean pooling for all three small ResNets in set~1 (by 0.009 to 0.019) and for the plain small CNN (by 0.007), but lower for the small CNN with ECA or CBAM. Choosing settings per fold (set~2) did not raise scores overall: it raised mean BA for 5 of the 12 CNNs, lowered it for 5, and left 2 unchanged to three decimals.
+
+\begin{table*}[!t]
+  \centering
+  \caption{Variety classification on pseudo-RGB (640.0, 548.5 and 461.0\,nm, 998 leaves, 5 held-out rows, 5 seeds). Scores and sets as in Table~\ref{tab:variety}. Chance is 0.25 for both scores. Highest mean BA per set in bold.}\label{tab:variety-rgb}
+  \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lcccc@{}}
+    \toprule
+    & \multicolumn{2}{c}{Set 1} & \multicolumn{2}{c}{Set 2} \\
+    Model (pooling) & BA & AUPRC & BA & AUPRC \\
+    \midrule
+    Logistic regression & 0.675 & 0.693 & 0.675 & 0.693 \\
+    \midrule
+    Small CNN, mean & 0.895 $\pm$ 0.017 & 0.962 $\pm$ 0.009 & 0.905 $\pm$ 0.014 & 0.965 $\pm$ 0.009 \\
+    Small CNN, attention & 0.882 $\pm$ 0.017 & 0.944 $\pm$ 0.010 & 0.877 $\pm$ 0.014 & 0.942 $\pm$ 0.010 \\
+    Small CNN + ECA, mean & \textbf{0.919} $\pm$ 0.017 & 0.968 $\pm$ 0.012 & \textbf{0.916} $\pm$ 0.013 & 0.969 $\pm$ 0.009 \\
+    Small CNN + ECA, attention & 0.888 $\pm$ 0.023 & 0.939 $\pm$ 0.016 & 0.898 $\pm$ 0.011 & 0.950 $\pm$ 0.013 \\
+    Small CNN + CBAM, mean & 0.915 $\pm$ 0.012 & 0.962 $\pm$ 0.011 & 0.915 $\pm$ 0.013 & 0.966 $\pm$ 0.008 \\
+    Small CNN + CBAM, attention & 0.905 $\pm$ 0.015 & 0.955 $\pm$ 0.007 & 0.913 $\pm$ 0.005 & 0.962 $\pm$ 0.010 \\
+    Small ResNet, mean & 0.903 $\pm$ 0.016 & 0.966 $\pm$ 0.010 & 0.912 $\pm$ 0.019 & 0.968 $\pm$ 0.010 \\
+    Small ResNet, attention & 0.893 $\pm$ 0.017 & 0.952 $\pm$ 0.013 & 0.889 $\pm$ 0.027 & 0.954 $\pm$ 0.015 \\
+    Small ResNet + ECA, mean & 0.908 $\pm$ 0.014 & 0.970 $\pm$ 0.008 & 0.902 $\pm$ 0.018 & 0.965 $\pm$ 0.011 \\
+    Small ResNet + ECA, attention & 0.887 $\pm$ 0.005 & 0.955 $\pm$ 0.004 & 0.890 $\pm$ 0.009 & 0.954 $\pm$ 0.009 \\
+    Small ResNet + CBAM, mean & 0.898 $\pm$ 0.020 & 0.964 $\pm$ 0.008 & 0.893 $\pm$ 0.013 & 0.959 $\pm$ 0.009 \\
+    Small ResNet + CBAM, attention & 0.908 $\pm$ 0.010 & 0.964 $\pm$ 0.003 & 0.907 $\pm$ 0.017 & 0.963 $\pm$ 0.006 \\
+    \botrule
+  \end{tabular*}
+\end{table*}
+
+With pseudo-RGB input, logistic regression fell to a BA of 0.675 (AUPRC 0.693), so three visible bands carry much less of the variety signal in the leaf-mean spectrum than all 204 bands do. The CNNs did not lose accuracy with pseudo-RGB input (Table~\ref{tab:variety-rgb}): they scored from 0.882 to 0.919 in set~1 and from 0.877 to 0.916 in set~2, with AUPRC from 0.939 to 0.970, all far above logistic regression. Their mean BA over the 12 CNNs was 0.900 in set~1 and 0.901 in set~2, against 0.893 and 0.896 on 204 bands. Pseudo-RGB scored higher than 204 bands for 9 of the 12 CNNs in set~1 and 8 in set~2, by up to 0.032 BA, differences of the same size as the SD over seeds (0.005 to 0.027). The small CNN with ECA and mean pooling scored highest in both sets ($0.919 \pm 0.017$ and $0.916 \pm 0.013$). Unlike logistic regression on the mean spectrum, the CNNs see the whole leaf, so leaf shape and texture are available to them. With these, three bands were enough to separate the varieties. Mean pooling scored higher than gated-attention pooling for 5 of the 6 backbones in set~1 (by 0.010 to 0.031), and choosing settings per fold again did not help overall: set~2 raised mean BA for 5 CNNs, lowered it for 6, and left 1 unchanged.
+
 \section{Conclusion and discussion}\label{sec:conclusion}
 
 % Interpretation, limitations, and future work.
@@ -337,7 +364,7 @@ With pseudo-RGB input, logistic regression fell to a BA of 0.675 (AUPRC 0.693), 
 
 % Data and code locations (stable URL/DOI). Note any access restrictions.
 % Large raw data should be deposited externally, not embedded in this PDF.
-Analysis code is available at \url{https://github.com/jayshah2005/Undergraduate-Thesis}; the leaf-segmentation tool is available at \url{https://github.com/jayshah2005/SegmentationApp}.
+Analysis code is available at \url{https://github.com/jayshah2005/Undergraduate-Thesis}, and the leaf-segmentation tool is available at \url{https://github.com/jayshah2005/SegmentationApp}.
 Hyperspectral data will be deposited at [repository URL or DOI] upon acceptance, subject to any partner-sharing restrictions.
 % If a supplement is used, cite it here and add a Supplementary Information line to the abstract.
 
