@@ -1,0 +1,19 @@
+{
+  "bands": "rgb",
+  "training": {
+    "batch": 8,
+    "lr": 0.001,
+    "weight_decay": 0.01,
+    "max_epochs": 3,
+    "patience": 3,
+    "dropout": 0.5,
+    "augment": true,
+    "backbone": "small_resnet_cbam",
+    "pooling": "attention"
+  },
+  "seeds": [
+    0
+  ],
+  "canvas": 212,
+  "pixel_norm": "chromaticity"
+}

@@ -1,0 +1,6 @@
+all998_rgb_dropout0.25_wd0.0001_small_cnn_cbam: 998 leaves, 3 bands, canvas 212
+Balanced accuracy of the 5-seed ensemble (mean P >= 0.5) over the held-out rows (0.5 = chance). CNN and baseline train on the same 3 rows; checkpoints are chosen on a fourth, and test scores choose nothing.
+leafroll (256 + / 742 −): baseline bal. acc. 0.637; R1 0.64 R2 0.66 R3 0.67 R4 0.64 R5 0.56; Baco 0.50 Cab Franc 0.40 Chardonnay 0.46 Vidal 0.51
+leafroll | mean pooling: bal. acc. 0.714 (+0.077 vs baseline); seeds 0.68 0.67 0.71 0.69 0.67; R1 0.72 R2 0.68 R3 0.74 R4 0.62 R5 0.75; Baco 0.47 Cab Franc 0.47 Chardonnay 0.51 Vidal 0.51; median best epoch 20; 2334 s
+leafroll | attention pooling: bal. acc. 0.722 (+0.084 vs baseline); seeds 0.72 0.70 0.68 0.69 0.70; R1 0.73 R2 0.69 R3 0.74 R4 0.62 R5 0.80; Baco 0.50 Cab Franc 0.47 Chardonnay 0.48 Vidal 0.57; median best epoch 20; 2714 s
+[done] results/all998_rgb_dropout0.25_wd0.0001_small_cnn_cbam. Reports: report_runs.py (repo root)

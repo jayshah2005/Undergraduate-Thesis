@@ -22,3 +22,6 @@ vine_hsi.h5
 
 # Paper LaTeX build products (sources stay under paper/)
 /paper/build/
+
+# Per-run prediction files (kept on disk and in the nightly bmds backup, not in git)
+*.npz

@@ -1,0 +1,2 @@
+[2026-12-17 12:15:23] small_resnet_adamw_rgb_all998 upgrad: 998 leaves, 3 bands, canvas 212, padding check 6.7e-16
+[2026-12-17 12:15:53] upgrad seed 0 fold 0: best epochs variety 2, red_blotch 2, leafroll 2, all 2 of 2, 30 s
