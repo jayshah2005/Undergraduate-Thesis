@@ -1,0 +1,3 @@
+all998_wd0.0001_small_cnn_eca: 998 leaves, 204 bands, canvas 212
+Balanced accuracy of the 5-seed ensemble (mean P >= 0.5) over the held-out rows (0.5 = chance). CNN and baseline train on the same 3 rows; checkpoints are chosen on a fourth, and test scores choose nothing.
+leafroll (256 + / 742 −): baseline bal. acc. 0.711; R1 0.74 R2 0.76 R3 0.73 R4 0.59 R5 0.71; Baco 0.49 Cab Franc 0.49 Chardonnay 0.45 Vidal 0.55
