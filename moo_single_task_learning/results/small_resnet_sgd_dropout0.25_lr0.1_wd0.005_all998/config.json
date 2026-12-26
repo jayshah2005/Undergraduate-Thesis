@@ -48,6 +48,15 @@
  "by_method": {
   "upgrad": {
    "sgd_lr": 0.1
+  },
+  "mgda_lgn": {
+   "sgd_lr": 0.1
+  },
+  "mgda_ln": {
+   "sgd_lr": 0.1
+  },
+  "mgda_gn": {
+   "sgd_lr": 0.1
   }
  }
 }

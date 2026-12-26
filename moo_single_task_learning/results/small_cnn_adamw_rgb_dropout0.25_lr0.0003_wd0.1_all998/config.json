@@ -60,6 +60,9 @@
   },
   "mgda_lgn": {
    "sgd_lr": null
+  },
+  "upgrad": {
+   "sgd_lr": null
   }
  }
 }
