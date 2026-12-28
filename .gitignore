@@ -25,3 +25,6 @@ vine_hsi.h5
 
 # Per-run prediction files (kept on disk and in the nightly bmds backup, not in git)
 *.npz
+
+# GLBIO paper draft: kept local for now (user, 2026-12-27)
+paper/
