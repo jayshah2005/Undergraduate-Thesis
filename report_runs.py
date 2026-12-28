@@ -938,9 +938,66 @@ def disease_tried_rows(ms: list[Model]) -> list[list[str]]:
     return rows
 
 
+def band_pairs(t: Task) -> list[tuple[str, Scored | None, Scored | None]]:
+    """A task's set-1 disease methods paired across band sets: (name, 204-band entry, RGB entry), by name.
+
+    A method is the network + pooling + training leaves; each band set keeps its own chosen setting (set 1),
+    so the pair compares the two inputs at their own best validation loss, never by test score.
+    """
+    pairs: dict = {}
+    for e in fixed_entries(t, "disease"):
+        pairs.setdefault((e.model.name, e.model.source), {})[e.model.bands] = e
+    out = []
+    for (name, source), d in sorted(pairs.items()):
+        if t.setting is not None and source != t.setting.source:
+            name += f", trained on {LEAF_SET.get(source, source)}"
+        out.append((name, d.get("all"), d.get("rgb")))
+    return out
+
+
+def delta_cell(a: float | None, b: float | None) -> str:
+    """204 bands minus RGB, signed, three decimals; blank when either is missing."""
+    return "" if a is None or b is None or a != a or b != b else f"{a - b:+.3f}"
+
+
+def band_compare_table(t: Task) -> list[str]:
+    """One task, set 1: each method's BA and AUPRC on 204 bands beside RGB, and the difference."""
+    def cells(s: Scored | None) -> tuple[str, str]:
+        return ("", "") if s is None else tuple(score_cells(s.score))
+
+    def num(s: Scored | None, k: str) -> float | None:
+        return None if s is None else getattr(s.score, k)
+
+    rows = [["*chance*", f"{t.chance_ba:.3f}", f"{t.chance_ba:.3f}", "", f"{t.chance_ap:.3f}", f"{t.chance_ap:.3f}", ""]]
+    rule = t.refs.get((MR.RULE, "all"))
+    if rule is not None:   # needs no spectra: the same on both inputs
+        ba, ap = cells(rule)
+        rows.append([f"*{rule.name}*", ba, ba, "", ap, ap, ""])
+    lr = (t.refs.get((MR.BASELINE, "all")), t.refs.get((MR.BASELINE, "rgb")))
+    if lr[0] is not None or lr[1] is not None:
+        rows.append(["*logistic regression*", cells(lr[0])[0], cells(lr[1])[0], delta_cell(num(lr[0], "ba"), num(lr[1], "ba")),
+                     cells(lr[0])[1], cells(lr[1])[1], delta_cell(num(lr[0], "ap"), num(lr[1], "ap"))])
+    for name, a, r in band_pairs(t):
+        rows.append([name, cells(a)[0], cells(r)[0], delta_cell(num(a, "ba"), num(r, "ba")),
+                     cells(a)[1], cells(r)[1], delta_cell(num(a, "ap"), num(r, "ap"))])
+    return table(["method", "BA, 204 bands", "BA, RGB", "Δ BA", "AUPRC, 204 bands", "AUPRC, RGB", "Δ AUPRC"], rows)
+
+
+def band_summary_row(t: Task) -> list[str]:
+    """One task: logistic regression and the CNNs' median BA on each input, and how many CNNs did better on 204."""
+    ps = [(a, r) for _, a, r in band_pairs(t) if a is not None and r is not None]
+    med = (lambda v: f"{np.median(v):.3f}" if v else "")
+    wins = sum(a.score.ba > r.score.ba for a, r in ps)
+    lr = (ref_cell(t, (MR.BASELINE, "all")).split(" · ")[0], ref_cell(t, (MR.BASELINE, "rgb")).split(" · ")[0])
+    return [f"[{t.title}](#{anchor(t.title)})", f"{t.chance_ba:.3f}", lr[0], lr[1],
+            med([a.score.ba for a, _ in ps]), med([r.score.ba for _, r in ps]),
+            f"{wins} of {len(ps)}" if ps else ""]
+
+
 def disease_results_markdown(tasks: list[Task], models: list[Model], meta998) -> str:
-    """disease_classification/RESULTS.md: what was tried, a summary, set 1 per task (one setting per method,
-    ranked by validation loss within each band set), set 2 (the grid tuned per fold), then every model."""
+    """disease_classification/RESULTS.md: set 1 first as the main result (204 bands vs RGB, one setting per
+    method), then set 1 in full (ranked by validation loss within each band set), set 2 (the grid tuned per fold,
+    kept for reference), what was tried, and every model. The 204-vs-RGB-first layout was asked for 2026-12-27."""
     on_pages = {(s.source, s.task) for s in MR.SETTINGS}   # not the 748-leaf or Baco + Chardonnay + Vidal runs
     ms = [m for m in models if m.kind == "disease" and complete(m) and (m.source, m.task) in on_pages]
     ts = [t for t in tasks if t.setting is not None]   # every disease task, with its references, even before models finish
@@ -973,8 +1030,7 @@ def disease_results_markdown(tasks: list[Task], models: list[Model], meta998) ->
                         top_cell(t, [e for e in s1 if e.model.bands == "all"]),
                         top_cell(t, [e for e in s1 if e.model.bands == "rgb"]),
                         set2[t.title][1]])
-    lines = [
-        "# Disease: results", "",
+    tried = [
         "## What was tried", "",
         *grid_settings_section(),
         "- **Networks:** the small CNN and the small ResNet (`helpers/backbones.py`), each plain, with ECA "
@@ -994,21 +1050,42 @@ def disease_results_markdown(tasks: list[Task], models: list[Model], meta998) ->
         "epochs, stopping early on the validation row's loss (patience 15); class-weighted cross-entropy; 5 seeds.",
         "- **Logistic regression:** the leaf's mean spectrum (204 numbers, or 3 on RGB), standardised, L2 with "
         "balanced class weights; C from 1e-5 to 1e3, chosen on each fold's validation row.", "",
-        *table(["CNN", "bands", "leaves trained on", "settings trained"], disease_tried_rows(ms)), "",
-        "## Summary", "",
+        *table(["CNN", "bands", "leaves trained on", "settings trained"], disease_tried_rows(ms)), ""]
+    lines = [
+        "# Disease: results", "",
+        "Main result: **set 1** (each method at one setting for every fold, the one with the lowest mean "
+        "validation loss), comparing **204 bands with RGB** (pseudo-RGB from the bands nearest 640, 550 and "
+        "460 nm). Each band set picks its own setting. Set 2 (tuned per fold) is further down, for reference.", "",
+        "Contents: [204 bands vs RGB](#main-result-set-1-204-bands-vs-rgb) · "
+        "[set 1 in full](#set-1-in-full-ranked-by-validation-loss) · "
+        "[set 2](#set-2-the-grid-tuned-per-fold-for-reference) · [what was tried](#what-was-tried) · "
+        "[all results](#all-results)", "",
+        "## Main result, set 1: 204 bands vs RGB", "",
+        "BA = balanced accuracy, mean ± SD over the 5 seeds. CNNs: the 12 CNNs (6 backbones × 2 poolings) trained "
+        "on that task's leaves. Δ = 204 bands − RGB.", "",
+        *table(["task", "chance", "logistic regression, 204 bands", "logistic regression, RGB",
+                "CNNs, median BA, 204 bands", "CNNs, median BA, RGB", "CNNs better on 204 bands"],
+               [band_summary_row(t) for t in ts]), ""]
+    for t in ts:
+        lines += [f"### {t.title}", "", *band_compare_table(t), "", *set1_pending_line(t, "disease")]
+    lines += [
+        "## Set 1 in full, ranked by validation loss", "",
+        "Each band set ranked by mean validation loss (never by test score), with the setting each method chose.", "",
         *table(["task", "chance", "variety-only rule", "logistic regression (204 bands)", "set 1, top (204 bands)",
-                "set 1, top (RGB)", "set 2, BA median (range)"], summary), "",
-        "## Set 1: one setting per method, the same on every fold", ""]
+                "set 1, top (RGB)", "set 2, BA median (range)"], summary), ""]
     for t in ts:
         es = fixed_entries(t, "disease")
         body = refs(t)
         for bands in ("all", "rgb"):
             body += [row(t, e, str(i + 1)) for i, e in enumerate(ranked([e for e in es if e.model.bands == bands]))]
-        lines += [f"### {t.title}", "", *table(head, body), "", *set1_pending_line(t, "disease")]
+        lines += [f"### {t.title} (set 1 in full)", "", *table(head, body), ""]
     lines += [
-        "## Set 2: the grid, tuned per fold", "",
+        "## Set 2: the grid, tuned per fold (for reference)", "",
+        "Kept in case it is needed: the setting is chosen on each fold's own validation row, so a method can use "
+        "a different setting on each fold.", "",
         *table(["task", "method", "bands", "setting chosen per fold (F = fold)", "bal. acc. (mean ± SD)", "AUPRC (mean ± SD)"],
                [r for t in ts for r in set2[t.title][0]]), "",
+        *tried,
         "## All results", ""]
     for t in ts:
         es = sorted((e for e in t.entries if e.model.kind == "disease"),
