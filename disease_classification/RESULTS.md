@@ -1,84 +1,194 @@
 # Disease: results
 
-## What was tried
+Main result: **set 1** (each method at one setting for every fold, the one with the lowest mean validation loss), comparing **204 bands with RGB** (pseudo-RGB from the bands nearest 640, 550 and 460 nm). Each band set picks its own setting. Set 2 (tuned per fold) is further down, for reference.
 
-### Settings
+Contents: [204 bands vs RGB](#main-result-set-1-204-bands-vs-rgb) · [set 1 in full](#set-1-in-full-ranked-by-validation-loss) · [set 2](#set-2-the-grid-tuned-per-fold-for-reference) · [what was tried](#what-was-tried) · [all results](#all-results)
 
-AdamW:
+## Main result, set 1: 204 bands vs RGB
 
-| setting | learning rate | weight decay | dropout |  |
-|---|---|---|---|---|
-| 1 | 0.001 | 0.01 | 0.5 | plan |
-| 2 | 0.0003 | 0.0001 | 0.25 |  |
-| 3 | 0.0003 | 0.0001 | 0.5 |  |
-| 4 | 0.0003 | 0.01 | 0.25 |  |
-| 5 | 0.0003 | 0.01 | 0.5 |  |
-| 6 | 0.0003 | 0.1 | 0.25 |  |
-| 7 | 0.0003 | 0.1 | 0.5 |  |
-| 8 | 0.001 | 0.0001 | 0.25 |  |
-| 9 | 0.001 | 0.0001 | 0.5 |  |
-| 10 | 0.001 | 0.01 | 0.25 |  |
-| 11 | 0.001 | 0.1 | 0.25 |  |
-| 12 | 0.001 | 0.1 | 0.5 |  |
-| 13 | 0.003 | 0.0001 | 0.25 |  |
-| 14 | 0.003 | 0.0001 | 0.5 |  |
-| 15 | 0.003 | 0.01 | 0.25 |  |
-| 16 | 0.003 | 0.01 | 0.5 |  |
-| 17 | 0.003 | 0.1 | 0.25 |  |
-| 18 | 0.003 | 0.1 | 0.5 |  |
+BA = balanced accuracy, mean ± SD over the 5 seeds. CNNs: the 12 CNNs (6 backbones × 2 poolings) trained on that task's leaves. Δ = 204 bands − RGB.
 
-- **Networks:** the small CNN and the small ResNet (`helpers/backbones.py`), each plain, with ECA (channel attention) or with CBAM (channel + spatial attention); 6 backbones.
-- **Pooling over the leaf:** mean pooling or attention pooling; 6 backbones × 2 = 12 CNNs.
-- **Bands:** all 204 bands (each pixel SNV-normalised) or RGB (the bands nearest 640, 550 and 460 nm, each pixel's r, g, b normalised).
-- **Leaves trained on:** one variety at a time (Baco, Chardonnay, Vidal; Cab Franc has too few positives), or pooled: all 998 leaves, trained and scored, for both diseases (pooled leafroll keeps Cab Franc, which has 1 leafroll leaf in 250).
-- **Plan setting** (setting 1; every CNN, every leaf set, 204 bands and RGB): AdamW, learning rate 0.001, weight decay 0.01, dropout 0.5.
-- **AdamW grid** (`tuning_grid/`; every CNN, both poolings, every leaf set, 204 bands and RGB): learning rate 0.0003 / 0.001 / 0.003 × weight decay 0.0001 / 0.01 / 0.1 × dropout 0.25 / 0.5, the 17 settings other than the plan's (settings 2–18).
-- **The same for every CNN:** whole leaf on a 212 × 212 canvas; batch 8; rotations and flips; up to 80 epochs, stopping early on the validation row's loss (patience 15); class-weighted cross-entropy; 5 seeds.
-- **Logistic regression:** the leaf's mean spectrum (204 numbers, or 3 on RGB), standardised, L2 with balanced class weights; C from 1e-5 to 1e3, chosen on each fold's validation row.
+| task | chance | logistic regression, 204 bands | logistic regression, RGB | CNNs, median BA, 204 bands | CNNs, median BA, RGB | CNNs better on 204 bands |
+|---|---|---|---|---|---|---|
+| [Leafroll, Baco](#leafroll-baco) | 0.500 | 0.438 | 0.427 | 0.552 | 0.525 | 10 of 12 |
+| [Leafroll, Chardonnay](#leafroll-chardonnay) | 0.500 | 0.533 | 0.491 | 0.544 | 0.551 | 5 of 12 |
+| [Leafroll, Vidal](#leafroll-vidal) | 0.500 | 0.457 | 0.422 | 0.447 | 0.455 | 6 of 12 |
+| [Leafroll, pooled, all 998 leaves](#leafroll-pooled-all-998-leaves) | 0.500 | 0.711 | 0.637 | 0.693 | 0.683 | 9 of 12 |
+| [Red blotch, Baco](#red-blotch-baco) | 0.500 | 0.548 | 0.559 | 0.505 | 0.527 | 2 of 12 |
+| [Red blotch, Chardonnay](#red-blotch-chardonnay) | 0.500 | 0.597 | 0.634 | 0.539 | 0.598 | 0 of 12 |
+| [Red blotch, Vidal](#red-blotch-vidal) | 0.500 | 0.538 | 0.528 | 0.514 | 0.513 | 5 of 12 |
+| [Red blotch, pooled, all 998 leaves](#red-blotch-pooled-all-998-leaves) | 0.500 | 0.663 | 0.641 | 0.676 | 0.660 | 12 of 12 |
 
-| CNN | bands | leaves trained on | settings trained |
-|---|---|---|---|
-| CNN + CBAM, attention pool | 204 bands | all 998, Baco only, Chardonnay only, Vidal only | 1–18 |
-| CNN + CBAM, mean pool | 204 bands | all 998, Baco only, Chardonnay only, Vidal only | 1–18 |
-| CNN + ECA, attention pool | 204 bands | all 998, Baco only, Chardonnay only, Vidal only | 1 on all 998; 1–18 on Baco only, Chardonnay only, Vidal only |
-| CNN + ECA, mean pool | 204 bands | all 998, Baco only, Chardonnay only, Vidal only | 1 on all 998; 1–18 on Baco only, Chardonnay only, Vidal only |
-| CNN, attention pool | 204 bands | all 998, Baco only, Chardonnay only, Vidal only | 1–18 |
-| CNN, mean pool | 204 bands | all 998, Baco only, Chardonnay only, Vidal only | 1–18 |
-| small ResNet + CBAM, attention pool | 204 bands | all 998, Baco only, Chardonnay only, Vidal only | 1–18 |
-| small ResNet + CBAM, mean pool | 204 bands | all 998, Baco only, Chardonnay only, Vidal only | 1–18 |
-| small ResNet + ECA, attention pool | 204 bands | all 998, Baco only, Chardonnay only, Vidal only | 1 on all 998; 1–18 on Baco only, Chardonnay only, Vidal only |
-| small ResNet + ECA, mean pool | 204 bands | all 998, Baco only, Chardonnay only, Vidal only | 1 on all 998; 1–18 on Baco only, Chardonnay only, Vidal only |
-| small ResNet, attention pool | 204 bands | all 998, Baco only, Chardonnay only, Vidal only | 1–18 |
-| small ResNet, mean pool | 204 bands | all 998, Baco only, Chardonnay only, Vidal only | 1–18 |
-| CNN + CBAM, attention pool | RGB | all 998, Baco only, Chardonnay only, Vidal only | 1 on all 998; 1–18 on Baco only, Chardonnay only, Vidal only |
-| CNN + CBAM, mean pool | RGB | all 998, Baco only, Chardonnay only, Vidal only | 1 on all 998; 1–18 on Baco only, Chardonnay only, Vidal only |
-| CNN + ECA, attention pool | RGB | all 998, Baco only, Chardonnay only, Vidal only | 1 on all 998; 1–18 on Baco only, Chardonnay only, Vidal only |
-| CNN + ECA, mean pool | RGB | all 998, Baco only, Chardonnay only, Vidal only | 1 on all 998; 1–18 on Baco only, Chardonnay only, Vidal only |
-| CNN, attention pool | RGB | all 998, Baco only, Chardonnay only, Vidal only | 1 on all 998; 1–18 on Baco only, Chardonnay only, Vidal only |
-| CNN, mean pool | RGB | all 998, Baco only, Chardonnay only, Vidal only | 1 on all 998; 1–18 on Baco only, Chardonnay only, Vidal only |
-| small ResNet + CBAM, attention pool | RGB | all 998, Baco only, Chardonnay only, Vidal only | 1 on all 998; 1–18 on Baco only, Chardonnay only, Vidal only |
-| small ResNet + CBAM, mean pool | RGB | all 998, Baco only, Chardonnay only, Vidal only | 1 on all 998; 1–18 on Baco only, Chardonnay only, Vidal only |
-| small ResNet + ECA, attention pool | RGB | all 998, Baco only, Chardonnay only, Vidal only | 1 on all 998; 1–18 on Baco only, Chardonnay only, Vidal only |
-| small ResNet + ECA, mean pool | RGB | all 998, Baco only, Chardonnay only, Vidal only | 1 on all 998; 1–18 on Baco only, Chardonnay only, Vidal only |
-| small ResNet, attention pool | RGB | all 998, Baco only, Chardonnay only, Vidal only | 1 on all 998; 1–18 on Baco only, Chardonnay only, Vidal only |
-| small ResNet, mean pool | RGB | all 998, Baco only, Chardonnay only, Vidal only | 1 on all 998; 1–18 on Baco only, Chardonnay only, Vidal only |
+### Leafroll, Baco
 
-## Summary
+| method | BA, 204 bands | BA, RGB | Δ BA | AUPRC, 204 bands | AUPRC, RGB | Δ AUPRC |
+|---|---|---|---|---|---|---|
+| *chance* | 0.500 | 0.500 |  | 0.431 | 0.431 |  |
+| *logistic regression* | 0.438 | 0.427 | +0.010 | 0.424 | 0.406 | +0.018 |
+| CNN + CBAM, attention pool | 0.569 ± 0.024 | 0.499 ± 0.055 | +0.070 | 0.510 ± 0.032 | 0.437 ± 0.037 | +0.073 |
+| CNN + CBAM, mean pool | 0.557 ± 0.043 | 0.505 ± 0.058 | +0.051 | 0.492 ± 0.043 | 0.439 ± 0.049 | +0.054 |
+| CNN + ECA, attention pool | 0.534 ± 0.047 | 0.482 ± 0.069 | +0.052 | 0.483 ± 0.019 | 0.429 ± 0.056 | +0.054 |
+| CNN + ECA, mean pool | 0.548 ± 0.053 | 0.512 ± 0.034 | +0.036 | 0.471 ± 0.023 | 0.447 ± 0.031 | +0.024 |
+| CNN, attention pool | 0.555 ± 0.041 | 0.525 ± 0.058 | +0.030 | 0.519 ± 0.030 | 0.476 ± 0.052 | +0.042 |
+| CNN, mean pool | 0.538 ± 0.026 | 0.532 ± 0.039 | +0.006 | 0.499 ± 0.017 | 0.469 ± 0.023 | +0.030 |
+| small ResNet + CBAM, attention pool | 0.561 ± 0.054 | 0.528 ± 0.043 | +0.033 | 0.506 ± 0.018 | 0.455 ± 0.020 | +0.051 |
+| small ResNet + CBAM, mean pool | 0.541 ± 0.040 | 0.523 ± 0.034 | +0.019 | 0.506 ± 0.009 | 0.465 ± 0.015 | +0.041 |
+| small ResNet + ECA, attention pool | 0.562 ± 0.047 | 0.570 ± 0.024 | -0.008 | 0.494 ± 0.027 | 0.493 ± 0.055 | +0.002 |
+| small ResNet + ECA, mean pool | 0.536 ± 0.041 | 0.555 ± 0.053 | -0.019 | 0.473 ± 0.024 | 0.486 ± 0.029 | -0.013 |
+| small ResNet, attention pool | 0.574 ± 0.026 | 0.544 ± 0.059 | +0.030 | 0.495 ± 0.017 | 0.463 ± 0.045 | +0.032 |
+| small ResNet, mean pool | 0.537 ± 0.053 | 0.525 ± 0.022 | +0.012 | 0.484 ± 0.045 | 0.458 ± 0.039 | +0.026 |
+
+### Leafroll, Chardonnay
+
+| method | BA, 204 bands | BA, RGB | Δ BA | AUPRC, 204 bands | AUPRC, RGB | Δ AUPRC |
+|---|---|---|---|---|---|---|
+| *chance* | 0.500 | 0.500 |  | 0.488 | 0.488 |  |
+| *logistic regression* | 0.533 | 0.491 | +0.042 | 0.482 | 0.498 | -0.016 |
+| CNN + CBAM, attention pool | 0.525 ± 0.016 | 0.527 ± 0.026 | -0.001 | 0.526 ± 0.038 | 0.526 ± 0.024 | -0.000 |
+| CNN + CBAM, mean pool | 0.539 ± 0.022 | 0.551 ± 0.007 | -0.012 | 0.549 ± 0.018 | 0.529 ± 0.028 | +0.020 |
+| CNN + ECA, attention pool | 0.543 ± 0.026 | 0.546 ± 0.022 | -0.003 | 0.564 ± 0.017 | 0.536 ± 0.041 | +0.028 |
+| CNN + ECA, mean pool | 0.540 ± 0.016 | 0.560 ± 0.026 | -0.020 | 0.555 ± 0.015 | 0.541 ± 0.014 | +0.014 |
+| CNN, attention pool | 0.554 ± 0.017 | 0.553 ± 0.009 | +0.001 | 0.557 ± 0.017 | 0.558 ± 0.025 | -0.002 |
+| CNN, mean pool | 0.538 ± 0.033 | 0.561 ± 0.021 | -0.023 | 0.557 ± 0.064 | 0.537 ± 0.028 | +0.020 |
+| small ResNet + CBAM, attention pool | 0.545 ± 0.027 | 0.557 ± 0.029 | -0.011 | 0.562 ± 0.017 | 0.540 ± 0.029 | +0.022 |
+| small ResNet + CBAM, mean pool | 0.553 ± 0.013 | 0.549 ± 0.030 | +0.003 | 0.545 ± 0.028 | 0.542 ± 0.029 | +0.002 |
+| small ResNet + ECA, attention pool | 0.557 ± 0.019 | 0.550 ± 0.030 | +0.007 | 0.560 ± 0.014 | 0.533 ± 0.041 | +0.027 |
+| small ResNet + ECA, mean pool | 0.546 ± 0.027 | 0.545 ± 0.016 | +0.001 | 0.552 ± 0.015 | 0.559 ± 0.038 | -0.007 |
+| small ResNet, attention pool | 0.553 ± 0.028 | 0.550 ± 0.025 | +0.002 | 0.565 ± 0.027 | 0.554 ± 0.032 | +0.011 |
+| small ResNet, mean pool | 0.540 ± 0.014 | 0.557 ± 0.020 | -0.017 | 0.561 ± 0.035 | 0.550 ± 0.047 | +0.011 |
+
+### Leafroll, Vidal
+
+| method | BA, 204 bands | BA, RGB | Δ BA | AUPRC, 204 bands | AUPRC, RGB | Δ AUPRC |
+|---|---|---|---|---|---|---|
+| *chance* | 0.500 | 0.500 |  | 0.104 | 0.104 |  |
+| *logistic regression* | 0.457 | 0.422 | +0.035 | 0.115 | 0.100 | +0.015 |
+| CNN + CBAM, attention pool | 0.418 ± 0.029 | 0.477 ± 0.063 | -0.059 | 0.114 ± 0.033 | 0.112 ± 0.024 | +0.002 |
+| CNN + CBAM, mean pool | 0.429 ± 0.024 | 0.474 ± 0.029 | -0.045 | 0.110 ± 0.019 | 0.112 ± 0.034 | -0.002 |
+| CNN + ECA, attention pool | 0.452 ± 0.026 | 0.426 ± 0.038 | +0.026 | 0.088 ± 0.007 | 0.099 ± 0.025 | -0.011 |
+| CNN + ECA, mean pool | 0.497 ± 0.033 | 0.442 ± 0.012 | +0.055 | 0.119 ± 0.012 | 0.102 ± 0.014 | +0.017 |
+| CNN, attention pool | 0.451 ± 0.061 | 0.430 ± 0.033 | +0.021 | 0.109 ± 0.030 | 0.087 ± 0.005 | +0.022 |
+| CNN, mean pool | 0.455 ± 0.006 | 0.450 ± 0.030 | +0.005 | 0.107 ± 0.014 | 0.091 ± 0.012 | +0.016 |
+| small ResNet + CBAM, attention pool | 0.443 ± 0.021 | 0.477 ± 0.043 | -0.034 | 0.104 ± 0.011 | 0.128 ± 0.051 | -0.024 |
+| small ResNet + CBAM, mean pool | 0.438 ± 0.038 | 0.462 ± 0.037 | -0.024 | 0.116 ± 0.025 | 0.106 ± 0.021 | +0.010 |
+| small ResNet + ECA, attention pool | 0.474 ± 0.035 | 0.433 ± 0.044 | +0.041 | 0.106 ± 0.006 | 0.091 ± 0.009 | +0.015 |
+| small ResNet + ECA, mean pool | 0.460 ± 0.032 | 0.442 ± 0.040 | +0.018 | 0.103 ± 0.014 | 0.111 ± 0.033 | -0.008 |
+| small ResNet, attention pool | 0.441 ± 0.014 | 0.464 ± 0.032 | -0.023 | 0.103 ± 0.022 | 0.113 ± 0.027 | -0.010 |
+| small ResNet, mean pool | 0.431 ± 0.028 | 0.461 ± 0.050 | -0.030 | 0.097 ± 0.019 | 0.090 ± 0.006 | +0.007 |
+
+### Leafroll, pooled, all 998 leaves
+
+| method | BA, 204 bands | BA, RGB | Δ BA | AUPRC, 204 bands | AUPRC, RGB | Δ AUPRC |
+|---|---|---|---|---|---|---|
+| *chance* | 0.500 | 0.500 |  | 0.257 | 0.257 |  |
+| *variety-only rule* | 0.766 | 0.766 |  | 0.416 | 0.416 |  |
+| *logistic regression* | 0.711 | 0.637 | +0.074 | 0.377 | 0.365 | +0.013 |
+| CNN + CBAM, attention pool | 0.688 ± 0.021 | 0.681 ± 0.013 | +0.007 | 0.423 ± 0.025 | 0.387 ± 0.021 | +0.036 |
+| CNN + CBAM, mean pool | 0.700 ± 0.019 | 0.676 ± 0.015 | +0.024 | 0.426 ± 0.030 | 0.389 ± 0.011 | +0.037 |
+| CNN + ECA, attention pool | 0.693 ± 0.021 | 0.675 ± 0.004 | +0.018 | 0.425 ± 0.059 | 0.386 ± 0.024 | +0.039 |
+| CNN + ECA, mean pool | 0.690 ± 0.013 | 0.689 ± 0.004 | +0.001 | 0.450 ± 0.023 | 0.408 ± 0.013 | +0.041 |
+| CNN, attention pool | 0.719 ± 0.017 | 0.676 ± 0.028 | +0.043 | 0.439 ± 0.024 | 0.393 ± 0.028 | +0.047 |
+| CNN, mean pool | 0.699 ± 0.031 | 0.672 ± 0.016 | +0.027 | 0.433 ± 0.034 | 0.422 ± 0.020 | +0.011 |
+| small ResNet + CBAM, attention pool | 0.686 ± 0.012 | 0.698 ± 0.005 | -0.012 | 0.427 ± 0.039 | 0.399 ± 0.020 | +0.028 |
+| small ResNet + CBAM, mean pool | 0.689 ± 0.018 | 0.692 ± 0.004 | -0.003 | 0.437 ± 0.032 | 0.403 ± 0.032 | +0.034 |
+| small ResNet + ECA, attention pool | 0.707 ± 0.023 | 0.686 ± 0.013 | +0.020 | 0.422 ± 0.026 | 0.411 ± 0.021 | +0.011 |
+| small ResNet + ECA, mean pool | 0.668 ± 0.017 | 0.692 ± 0.013 | -0.024 | 0.427 ± 0.043 | 0.408 ± 0.020 | +0.019 |
+| small ResNet, attention pool | 0.713 ± 0.012 | 0.683 ± 0.004 | +0.030 | 0.445 ± 0.013 | 0.411 ± 0.030 | +0.033 |
+| small ResNet, mean pool | 0.693 ± 0.019 | 0.684 ± 0.016 | +0.009 | 0.421 ± 0.036 | 0.414 ± 0.016 | +0.007 |
+
+### Red blotch, Baco
+
+| method | BA, 204 bands | BA, RGB | Δ BA | AUPRC, 204 bands | AUPRC, RGB | Δ AUPRC |
+|---|---|---|---|---|---|---|
+| *chance* | 0.500 | 0.500 |  | 0.544 | 0.544 |  |
+| *logistic regression* | 0.548 | 0.559 | -0.011 | 0.547 | 0.548 | -0.001 |
+| CNN + CBAM, attention pool | 0.511 ± 0.030 | 0.506 ± 0.010 | +0.006 | 0.551 ± 0.015 | 0.583 ± 0.015 | -0.032 |
+| CNN + CBAM, mean pool | 0.505 ± 0.029 | 0.527 ± 0.017 | -0.021 | 0.545 ± 0.039 | 0.603 ± 0.038 | -0.058 |
+| CNN + ECA, attention pool | 0.515 ± 0.024 | 0.515 ± 0.013 | +0.001 | 0.551 ± 0.018 | 0.579 ± 0.015 | -0.028 |
+| CNN + ECA, mean pool | 0.490 ± 0.019 | 0.514 ± 0.018 | -0.023 | 0.548 ± 0.035 | 0.589 ± 0.019 | -0.041 |
+| CNN, attention pool | 0.514 ± 0.019 | 0.528 ± 0.016 | -0.014 | 0.571 ± 0.026 | 0.592 ± 0.019 | -0.021 |
+| CNN, mean pool | 0.505 ± 0.024 | 0.527 ± 0.021 | -0.022 | 0.571 ± 0.022 | 0.608 ± 0.032 | -0.037 |
+| small ResNet + CBAM, attention pool | 0.493 ± 0.016 | 0.528 ± 0.020 | -0.035 | 0.540 ± 0.012 | 0.614 ± 0.036 | -0.074 |
+| small ResNet + CBAM, mean pool | 0.500 ± 0.008 | 0.552 ± 0.027 | -0.052 | 0.549 ± 0.016 | 0.614 ± 0.019 | -0.065 |
+| small ResNet + ECA, attention pool | 0.505 ± 0.024 | 0.533 ± 0.022 | -0.028 | 0.561 ± 0.014 | 0.583 ± 0.017 | -0.022 |
+| small ResNet + ECA, mean pool | 0.507 ± 0.039 | 0.523 ± 0.014 | -0.016 | 0.548 ± 0.031 | 0.599 ± 0.008 | -0.051 |
+| small ResNet, attention pool | 0.507 ± 0.020 | 0.547 ± 0.006 | -0.041 | 0.557 ± 0.020 | 0.611 ± 0.032 | -0.054 |
+| small ResNet, mean pool | 0.493 ± 0.029 | 0.529 ± 0.008 | -0.036 | 0.539 ± 0.019 | 0.605 ± 0.022 | -0.066 |
+
+### Red blotch, Chardonnay
+
+| method | BA, 204 bands | BA, RGB | Δ BA | AUPRC, 204 bands | AUPRC, RGB | Δ AUPRC |
+|---|---|---|---|---|---|---|
+| *chance* | 0.500 | 0.500 |  | 0.352 | 0.352 |  |
+| *logistic regression* | 0.597 | 0.634 | -0.037 | 0.467 | 0.484 | -0.018 |
+| CNN + CBAM, attention pool | 0.554 ± 0.037 | 0.602 ± 0.039 | -0.048 | 0.512 ± 0.023 | 0.491 ± 0.030 | +0.021 |
+| CNN + CBAM, mean pool | 0.555 ± 0.031 | 0.572 ± 0.054 | -0.017 | 0.480 ± 0.031 | 0.460 ± 0.032 | +0.020 |
+| CNN + ECA, attention pool | 0.524 ± 0.049 | 0.601 ± 0.031 | -0.078 | 0.449 ± 0.010 | 0.495 ± 0.015 | -0.046 |
+| CNN + ECA, mean pool | 0.514 ± 0.025 | 0.611 ± 0.028 | -0.097 | 0.465 ± 0.040 | 0.504 ± 0.019 | -0.039 |
+| CNN, attention pool | 0.515 ± 0.033 | 0.600 ± 0.021 | -0.085 | 0.462 ± 0.019 | 0.493 ± 0.021 | -0.031 |
+| CNN, mean pool | 0.547 ± 0.050 | 0.606 ± 0.040 | -0.059 | 0.464 ± 0.038 | 0.503 ± 0.024 | -0.038 |
+| small ResNet + CBAM, attention pool | 0.532 ± 0.029 | 0.596 ± 0.014 | -0.065 | 0.470 ± 0.038 | 0.502 ± 0.009 | -0.032 |
+| small ResNet + CBAM, mean pool | 0.526 ± 0.034 | 0.576 ± 0.016 | -0.050 | 0.467 ± 0.020 | 0.500 ± 0.017 | -0.033 |
+| small ResNet + ECA, attention pool | 0.521 ± 0.048 | 0.580 ± 0.047 | -0.060 | 0.455 ± 0.025 | 0.458 ± 0.031 | -0.003 |
+| small ResNet + ECA, mean pool | 0.547 ± 0.069 | 0.599 ± 0.016 | -0.052 | 0.469 ± 0.025 | 0.482 ± 0.035 | -0.014 |
+| small ResNet, attention pool | 0.591 ± 0.028 | 0.595 ± 0.016 | -0.003 | 0.480 ± 0.027 | 0.484 ± 0.028 | -0.004 |
+| small ResNet, mean pool | 0.561 ± 0.019 | 0.576 ± 0.014 | -0.015 | 0.479 ± 0.023 | 0.482 ± 0.042 | -0.003 |
+
+### Red blotch, Vidal
+
+| method | BA, 204 bands | BA, RGB | Δ BA | AUPRC, 204 bands | AUPRC, RGB | Δ AUPRC |
+|---|---|---|---|---|---|---|
+| *chance* | 0.500 | 0.500 |  | 0.692 | 0.692 |  |
+| *logistic regression* | 0.538 | 0.528 | +0.010 | 0.745 | 0.793 | -0.048 |
+| CNN + CBAM, attention pool | 0.523 ± 0.035 | 0.525 ± 0.028 | -0.002 | 0.718 ± 0.009 | 0.748 ± 0.020 | -0.030 |
+| CNN + CBAM, mean pool | 0.499 ± 0.024 | 0.523 ± 0.017 | -0.024 | 0.719 ± 0.019 | 0.734 ± 0.004 | -0.015 |
+| CNN + ECA, attention pool | 0.507 ± 0.025 | 0.512 ± 0.010 | -0.005 | 0.720 ± 0.012 | 0.741 ± 0.008 | -0.021 |
+| CNN + ECA, mean pool | 0.521 ± 0.025 | 0.504 ± 0.013 | +0.017 | 0.718 ± 0.015 | 0.740 ± 0.010 | -0.021 |
+| CNN, attention pool | 0.497 ± 0.017 | 0.512 ± 0.022 | -0.016 | 0.709 ± 0.008 | 0.740 ± 0.014 | -0.031 |
+| CNN, mean pool | 0.525 ± 0.051 | 0.517 ± 0.025 | +0.008 | 0.722 ± 0.027 | 0.736 ± 0.013 | -0.014 |
+| small ResNet + CBAM, attention pool | 0.512 ± 0.011 | 0.518 ± 0.016 | -0.006 | 0.721 ± 0.010 | 0.738 ± 0.005 | -0.017 |
+| small ResNet + CBAM, mean pool | 0.512 ± 0.028 | 0.513 ± 0.007 | -0.001 | 0.725 ± 0.009 | 0.745 ± 0.007 | -0.020 |
+| small ResNet + ECA, attention pool | 0.493 ± 0.018 | 0.503 ± 0.014 | -0.010 | 0.712 ± 0.023 | 0.737 ± 0.013 | -0.025 |
+| small ResNet + ECA, mean pool | 0.530 ± 0.036 | 0.518 ± 0.016 | +0.013 | 0.743 ± 0.021 | 0.739 ± 0.010 | +0.004 |
+| small ResNet, attention pool | 0.522 ± 0.015 | 0.504 ± 0.039 | +0.018 | 0.716 ± 0.014 | 0.737 ± 0.009 | -0.021 |
+| small ResNet, mean pool | 0.517 ± 0.051 | 0.497 ± 0.018 | +0.020 | 0.728 ± 0.017 | 0.727 ± 0.002 | +0.001 |
+
+### Red blotch, pooled, all 998 leaves
+
+| method | BA, 204 bands | BA, RGB | Δ BA | AUPRC, 204 bands | AUPRC, RGB | Δ AUPRC |
+|---|---|---|---|---|---|---|
+| *chance* | 0.500 | 0.500 |  | 0.638 | 0.638 |  |
+| *variety-only rule* | 0.706 | 0.706 |  | 0.853 | 0.853 |  |
+| *logistic regression* | 0.663 | 0.641 | +0.022 | 0.808 | 0.792 | +0.016 |
+| CNN + CBAM, attention pool | 0.678 ± 0.016 | 0.677 ± 0.011 | +0.001 | 0.834 ± 0.008 | 0.838 ± 0.007 | -0.004 |
+| CNN + CBAM, mean pool | 0.669 ± 0.014 | 0.650 ± 0.009 | +0.018 | 0.830 ± 0.010 | 0.815 ± 0.014 | +0.015 |
+| CNN + ECA, attention pool | 0.677 ± 0.010 | 0.673 ± 0.009 | +0.003 | 0.826 ± 0.012 | 0.833 ± 0.007 | -0.007 |
+| CNN + ECA, mean pool | 0.678 ± 0.007 | 0.666 ± 0.010 | +0.012 | 0.831 ± 0.006 | 0.831 ± 0.006 | +0.000 |
+| CNN, attention pool | 0.671 ± 0.013 | 0.665 ± 0.005 | +0.006 | 0.827 ± 0.012 | 0.827 ± 0.007 | +0.000 |
+| CNN, mean pool | 0.676 ± 0.012 | 0.658 ± 0.009 | +0.018 | 0.821 ± 0.008 | 0.823 ± 0.007 | -0.002 |
+| small ResNet + CBAM, attention pool | 0.676 ± 0.011 | 0.674 ± 0.008 | +0.002 | 0.830 ± 0.010 | 0.831 ± 0.004 | -0.001 |
+| small ResNet + CBAM, mean pool | 0.676 ± 0.005 | 0.660 ± 0.008 | +0.016 | 0.835 ± 0.003 | 0.824 ± 0.011 | +0.011 |
+| small ResNet + ECA, attention pool | 0.672 ± 0.009 | 0.658 ± 0.008 | +0.014 | 0.827 ± 0.005 | 0.824 ± 0.009 | +0.004 |
+| small ResNet + ECA, mean pool | 0.675 ± 0.016 | 0.660 ± 0.011 | +0.015 | 0.823 ± 0.006 | 0.825 ± 0.008 | -0.002 |
+| small ResNet, attention pool | 0.678 ± 0.013 | 0.659 ± 0.013 | +0.019 | 0.822 ± 0.010 | 0.822 ± 0.008 | +0.001 |
+| small ResNet, mean pool | 0.673 ± 0.008 | 0.653 ± 0.017 | +0.021 | 0.817 ± 0.010 | 0.816 ± 0.012 | +0.001 |
+
+## Set 1 in full, ranked by validation loss
+
+Each band set ranked by mean validation loss (never by test score), with the setting each method chose.
 
 | task | chance | variety-only rule | logistic regression (204 bands) | set 1, top (204 bands) | set 1, top (RGB) | set 2, BA median (range) |
 |---|---|---|---|---|---|---|
 | Leafroll, Baco | 0.500 · 0.431 |  | 0.438 · 0.424 | CNN + ECA, mean pool: 0.548 · 0.471 | small ResNet + ECA, mean pool: 0.555 · 0.486 | 0.536 (0.469–0.584), 24 of 24 ready |
 | Leafroll, Chardonnay | 0.500 · 0.488 |  | 0.533 · 0.482 | CNN + ECA, mean pool: 0.540 · 0.555 | small ResNet + ECA, mean pool: 0.545 · 0.559 | 0.546 (0.533–0.572), 24 of 24 ready |
 | Leafroll, Vidal | 0.500 · 0.104 |  | 0.457 · 0.115 | CNN + CBAM, attention pool: 0.418 · 0.114 | CNN + CBAM, attention pool: 0.477 · 0.112 | 0.444 (0.397–0.477), 24 of 24 ready |
-| Leafroll, pooled, all 998 leaves | 0.500 · 0.257 | 0.766 · 0.416 | 0.711 · 0.377 | small ResNet, mean pool: 0.693 · 0.421 |  | 0.701 (0.692–0.715), 4 of 24 ready |
+| Leafroll, pooled, all 998 leaves | 0.500 · 0.257 | 0.766 · 0.416 | 0.711 · 0.377 | CNN + CBAM, mean pool: 0.700 · 0.426 | CNN + CBAM, attention pool: 0.681 · 0.387 | 0.694 (0.677–0.715), 24 of 24 ready |
 | Red blotch, Baco | 0.500 · 0.544 |  | 0.548 · 0.547 | small ResNet + ECA, mean pool: 0.507 · 0.548 | small ResNet + CBAM, mean pool: 0.552 · 0.614 | 0.519 (0.489–0.542), 24 of 24 ready |
 | Red blotch, Chardonnay | 0.500 · 0.352 |  | 0.597 · 0.467 | small ResNet + CBAM, mean pool: 0.526 · 0.467 | small ResNet + ECA, mean pool: 0.599 · 0.482 | 0.574 (0.519–0.614), 24 of 24 ready |
 | Red blotch, Vidal | 0.500 · 0.692 |  | 0.538 · 0.745 | CNN + CBAM, attention pool: 0.523 · 0.718 | CNN + ECA, attention pool: 0.512 · 0.741 | 0.511 (0.498–0.539), 24 of 24 ready |
-| Red blotch, pooled, all 998 leaves | 0.500 · 0.638 | 0.706 · 0.853 | 0.663 · 0.808 | CNN + CBAM, attention pool: 0.678 · 0.834 |  | 0.675 (0.670–0.683), 8 of 24 ready |
+| Red blotch, pooled, all 998 leaves | 0.500 · 0.638 | 0.706 · 0.853 | 0.663 · 0.808 | CNN + CBAM, attention pool: 0.678 · 0.834 | CNN + CBAM, attention pool: 0.677 · 0.838 | 0.673 (0.663–0.684), 24 of 24 ready |
 
-## Set 1: one setting per method, the same on every fold
-
-### Leafroll, Baco
+### Leafroll, Baco (set 1 in full)
 
 | # | method | bands | setting | seeds | mean val. loss | bal. acc. (mean ± SD) | AUPRC (mean ± SD) |
 |---|---|---|---|---|---|---|---|
@@ -110,7 +220,7 @@ AdamW:
 | 11 | [CNN + ECA, mean pool](../disease_classification/within_variety_disease_cnn/results/baco_rgb_lr0.003_wd0.1_small_cnn_eca/final_report.md) | RGB | AdamW lr 0.003, weight decay 0.1, dropout 0.5 | 5 seeds × 5 folds | 0.8089 | 0.512 ± 0.034 | 0.447 ± 0.031 |
 | 12 | [small ResNet + CBAM, mean pool](../disease_classification/within_variety_disease_cnn/results/baco_rgb_dropout0.25_lr0.0003_wd0.1_small_resnet_cbam/final_report.md) | RGB | AdamW lr 0.0003, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 0.8197 | 0.523 ± 0.034 | 0.465 ± 0.015 |
 
-### Leafroll, Chardonnay
+### Leafroll, Chardonnay (set 1 in full)
 
 | # | method | bands | setting | seeds | mean val. loss | bal. acc. (mean ± SD) | AUPRC (mean ± SD) |
 |---|---|---|---|---|---|---|---|
@@ -142,7 +252,7 @@ AdamW:
 | 11 | [CNN + ECA, attention pool](../disease_classification/within_variety_disease_cnn/results/chardonnay_rgb_dropout0.25_lr0.003_small_cnn_eca/final_report.md) | RGB | AdamW lr 0.003, weight decay 0.01, dropout 0.25 | 5 seeds × 5 folds | 0.6922 | 0.546 ± 0.022 | 0.536 ± 0.041 |
 | 12 | [CNN + ECA, mean pool](../disease_classification/within_variety_disease_cnn/results/chardonnay_rgb_dropout0.25_lr0.003_wd0.0001_small_cnn_eca/final_report.md) | RGB | AdamW lr 0.003, weight decay 0.0001, dropout 0.25 | 5 seeds × 5 folds | 0.6941 | 0.560 ± 0.026 | 0.541 ± 0.014 |
 
-### Leafroll, Vidal
+### Leafroll, Vidal (set 1 in full)
 
 | # | method | bands | setting | seeds | mean val. loss | bal. acc. (mean ± SD) | AUPRC (mean ± SD) |
 |---|---|---|---|---|---|---|---|
@@ -174,7 +284,7 @@ AdamW:
 | 11 | [CNN, attention pool](../disease_classification/within_variety_disease_cnn/results/vidal_rgb_dropout0.25_lr0.003/final_report.md) | RGB | AdamW lr 0.003, weight decay 0.01, dropout 0.25 | 5 seeds × 5 folds | 1.2094 | 0.430 ± 0.033 | 0.087 ± 0.005 |
 | 12 | [small ResNet + ECA, attention pool](../disease_classification/within_variety_disease_cnn/results/vidal_rgb_lr0.003_wd0.1_small_resnet_eca/final_report.md) | RGB | AdamW lr 0.003, weight decay 0.1, dropout 0.5 | 5 seeds × 5 folds | 1.2095 | 0.433 ± 0.044 | 0.091 ± 0.009 |
 
-### Leafroll, pooled, all 998 leaves
+### Leafroll, pooled, all 998 leaves (set 1 in full)
 
 | # | method | bands | setting | seeds | mean val. loss | bal. acc. (mean ± SD) | AUPRC (mean ± SD) |
 |---|---|---|---|---|---|---|---|
@@ -182,14 +292,32 @@ AdamW:
 |  | *logistic regression* | 204 bands |  |  |  | 0.711 | 0.377 |
 |  | *logistic regression* | RGB |  |  |  | 0.637 | 0.365 |
 |  | *variety-only rule* |  |  |  |  | 0.766 | 0.416 |
-| 1 | [small ResNet, mean pool](../disease_classification/cnn/results/all998_dropout0.25_wd0.1_small_resnet/final_report.md) | 204 bands | AdamW lr 0.001, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 0.8092 | 0.693 ± 0.019 | 0.421 ± 0.036 |
-| 2 | [CNN, attention pool](../disease_classification/cnn/results/all998_dropout0.25_wd0.1/final_report.md) | 204 bands | AdamW lr 0.001, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 0.8093 | 0.719 ± 0.017 | 0.439 ± 0.024 |
-| 3 | [small ResNet, attention pool](../disease_classification/cnn/results/all998_lr0.0003_wd0.1_small_resnet/final_report.md) | 204 bands | AdamW lr 0.0003, weight decay 0.1, dropout 0.5 | 5 seeds × 5 folds | 0.8145 | 0.713 ± 0.012 | 0.445 ± 0.013 |
-| 4 | [CNN, mean pool](../disease_classification/cnn/results/all998_dropout0.25_lr0.0003_wd0.0001/final_report.md) | 204 bands | AdamW lr 0.0003, weight decay 0.0001, dropout 0.25 | 5 seeds × 5 folds | 0.8176 | 0.699 ± 0.031 | 0.433 ± 0.034 |
+| 1 | [CNN + CBAM, mean pool](../disease_classification/cnn/results/all998_dropout0.25_wd0.1_small_cnn_cbam/final_report.md) | 204 bands | AdamW lr 0.001, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 0.8050 | 0.700 ± 0.019 | 0.426 ± 0.030 |
+| 2 | [CNN + CBAM, attention pool](../disease_classification/cnn/results/all998_dropout0.25_small_cnn_cbam/final_report.md) | 204 bands | AdamW lr 0.001, weight decay 0.01, dropout 0.25 | 5 seeds × 5 folds | 0.8054 | 0.688 ± 0.021 | 0.423 ± 0.025 |
+| 3 | [small ResNet + CBAM, attention pool](../disease_classification/cnn/results/all998_dropout0.25_lr0.003_wd0.0001_small_resnet_cbam/final_report.md) | 204 bands | AdamW lr 0.003, weight decay 0.0001, dropout 0.25 | 5 seeds × 5 folds | 0.8077 | 0.686 ± 0.012 | 0.427 ± 0.039 |
+| 4 | [CNN + ECA, attention pool](../disease_classification/cnn/results/all998_dropout0.25_small_cnn_eca/final_report.md) | 204 bands | AdamW lr 0.001, weight decay 0.01, dropout 0.25 | 5 seeds × 5 folds | 0.8088 | 0.693 ± 0.021 | 0.425 ± 0.059 |
+| 5 | [small ResNet, mean pool](../disease_classification/cnn/results/all998_dropout0.25_wd0.1_small_resnet/final_report.md) | 204 bands | AdamW lr 0.001, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 0.8092 | 0.693 ± 0.019 | 0.421 ± 0.036 |
+| 6 | [CNN, attention pool](../disease_classification/cnn/results/all998_dropout0.25_wd0.1/final_report.md) | 204 bands | AdamW lr 0.001, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 0.8093 | 0.719 ± 0.017 | 0.439 ± 0.024 |
+| 7 | [CNN + ECA, mean pool](../disease_classification/cnn/results/all998_dropout0.25_lr0.0003_wd0.0001_small_cnn_eca/final_report.md) | 204 bands | AdamW lr 0.0003, weight decay 0.0001, dropout 0.25 | 5 seeds × 5 folds | 0.8094 | 0.690 ± 0.013 | 0.450 ± 0.023 |
+| 8 | [small ResNet + CBAM, mean pool](../disease_classification/cnn/results/all998_lr0.003_wd0.1_small_resnet_cbam/final_report.md) | 204 bands | AdamW lr 0.003, weight decay 0.1, dropout 0.5 | 5 seeds × 5 folds | 0.8121 | 0.689 ± 0.018 | 0.437 ± 0.032 |
+| 9 | [small ResNet + ECA, mean pool](../disease_classification/cnn/results/all998_dropout0.25_lr0.003_small_resnet_eca/final_report.md) | 204 bands | AdamW lr 0.003, weight decay 0.01, dropout 0.25 | 5 seeds × 5 folds | 0.8139 | 0.668 ± 0.017 | 0.427 ± 0.043 |
+| 10 | [small ResNet + ECA, attention pool](../disease_classification/cnn/results/all998_lr0.0003_wd0.0001_small_resnet_eca/final_report.md) | 204 bands | AdamW lr 0.0003, weight decay 0.0001, dropout 0.5 | 5 seeds × 5 folds | 0.8141 | 0.707 ± 0.023 | 0.422 ± 0.026 |
+| 11 | [small ResNet, attention pool](../disease_classification/cnn/results/all998_lr0.0003_wd0.1_small_resnet/final_report.md) | 204 bands | AdamW lr 0.0003, weight decay 0.1, dropout 0.5 | 5 seeds × 5 folds | 0.8145 | 0.713 ± 0.012 | 0.445 ± 0.013 |
+| 12 | [CNN, mean pool](../disease_classification/cnn/results/all998_dropout0.25_lr0.0003_wd0.0001/final_report.md) | 204 bands | AdamW lr 0.0003, weight decay 0.0001, dropout 0.25 | 5 seeds × 5 folds | 0.8176 | 0.699 ± 0.031 | 0.433 ± 0.034 |
+| 1 | [CNN + CBAM, attention pool](../disease_classification/cnn/results/all998_rgb_dropout0.25_wd0.1_small_cnn_cbam/final_report.md) | RGB | AdamW lr 0.001, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 0.8507 | 0.681 ± 0.013 | 0.387 ± 0.021 |
+| 2 | [CNN + CBAM, mean pool](../disease_classification/cnn/results/all998_rgb_dropout0.25_lr0.003_small_cnn_cbam/final_report.md) | RGB | AdamW lr 0.003, weight decay 0.01, dropout 0.25 | 5 seeds × 5 folds | 0.8527 | 0.676 ± 0.015 | 0.389 ± 0.011 |
+| 3 | [small ResNet, attention pool](../disease_classification/cnn/results/all998_rgb_dropout0.25_lr0.003_wd0.1_small_resnet/final_report.md) | RGB | AdamW lr 0.003, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 0.8532 | 0.683 ± 0.004 | 0.411 ± 0.030 |
+| 4 | [small ResNet + CBAM, attention pool](../disease_classification/cnn/results/all998_rgb_dropout0.25_lr0.0003_small_resnet_cbam/final_report.md) | RGB | AdamW lr 0.0003, weight decay 0.01, dropout 0.25 | 5 seeds × 5 folds | 0.8583 | 0.698 ± 0.005 | 0.399 ± 0.020 |
+| 5 | [small ResNet + ECA, attention pool](../disease_classification/cnn/results/all998_rgb_dropout0.25_lr0.003_small_resnet_eca/final_report.md) | RGB | AdamW lr 0.003, weight decay 0.01, dropout 0.25 | 5 seeds × 5 folds | 0.8584 | 0.686 ± 0.013 | 0.411 ± 0.021 |
+| 6 | [small ResNet + ECA, mean pool](../disease_classification/cnn/results/all998_rgb_lr0.003_wd0.0001_small_resnet_eca/final_report.md) | RGB | AdamW lr 0.003, weight decay 0.0001, dropout 0.5 | 5 seeds × 5 folds | 0.8588 | 0.692 ± 0.013 | 0.408 ± 0.020 |
+| 7 | [CNN, attention pool](../disease_classification/cnn/results/all998_rgb_dropout0.25_lr0.003_wd0.1/final_report.md) | RGB | AdamW lr 0.003, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 0.8592 | 0.676 ± 0.028 | 0.393 ± 0.028 |
+| 8 | [small ResNet, mean pool](../disease_classification/cnn/results/all998_rgb_lr0.003_wd0.1_small_resnet/final_report.md) | RGB | AdamW lr 0.003, weight decay 0.1, dropout 0.5 | 5 seeds × 5 folds | 0.8619 | 0.684 ± 0.016 | 0.414 ± 0.016 |
+| 9 | [small ResNet + CBAM, mean pool](../disease_classification/cnn/results/all998_rgb_lr0.003_small_resnet_cbam/final_report.md) | RGB | AdamW lr 0.003, weight decay 0.01, dropout 0.5 | 5 seeds × 5 folds | 0.8664 | 0.692 ± 0.004 | 0.403 ± 0.032 |
+| 10 | [CNN, mean pool](../disease_classification/cnn/results/all998_rgb_dropout0.25_lr0.003_wd0.1/final_report.md) | RGB | AdamW lr 0.003, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 0.8706 | 0.672 ± 0.016 | 0.422 ± 0.020 |
+| 11 | [CNN + ECA, mean pool](../disease_classification/cnn/results/all998_rgb_dropout0.25_wd0.0001_small_cnn_eca/final_report.md) | RGB | AdamW lr 0.001, weight decay 0.0001, dropout 0.25 | 5 seeds × 5 folds | 0.8719 | 0.689 ± 0.004 | 0.408 ± 0.013 |
+| 12 | [CNN + ECA, attention pool](../disease_classification/cnn/results/all998_rgb_dropout0.25_lr0.003_wd0.1_small_cnn_eca/final_report.md) | RGB | AdamW lr 0.003, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 0.8724 | 0.675 ± 0.004 | 0.386 ± 0.024 |
 
-*Not shown yet: 8 more methods, waiting for their settings to finish (23 of 144 settings done). Methods with no finished setting are not counted.*
-
-### Red blotch, Baco
+### Red blotch, Baco (set 1 in full)
 
 | # | method | bands | setting | seeds | mean val. loss | bal. acc. (mean ± SD) | AUPRC (mean ± SD) |
 |---|---|---|---|---|---|---|---|
@@ -221,7 +349,7 @@ AdamW:
 | 11 | [CNN + ECA, mean pool](../disease_classification/within_variety_disease_cnn/results/baco_rgb_dropout0.25_wd0.0001_small_cnn_eca/final_report.md) | RGB | AdamW lr 0.001, weight decay 0.0001, dropout 0.25 | 5 seeds × 5 folds | 0.5985 | 0.514 ± 0.018 | 0.589 ± 0.019 |
 | 12 | [CNN + ECA, attention pool](../disease_classification/within_variety_disease_cnn/results/baco_rgb_dropout0.25_lr0.003_wd0.1_small_cnn_eca/final_report.md) | RGB | AdamW lr 0.003, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 0.6009 | 0.515 ± 0.013 | 0.579 ± 0.015 |
 
-### Red blotch, Chardonnay
+### Red blotch, Chardonnay (set 1 in full)
 
 | # | method | bands | setting | seeds | mean val. loss | bal. acc. (mean ± SD) | AUPRC (mean ± SD) |
 |---|---|---|---|---|---|---|---|
@@ -253,7 +381,7 @@ AdamW:
 | 11 | [CNN + ECA, mean pool](../disease_classification/within_variety_disease_cnn/results/chardonnay_rgb_dropout0.25_lr0.003_wd0.1_small_cnn_eca/final_report.md) | RGB | AdamW lr 0.003, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 0.8381 | 0.611 ± 0.028 | 0.504 ± 0.019 |
 | 12 | [small ResNet + CBAM, mean pool](../disease_classification/within_variety_disease_cnn/results/chardonnay_rgb_lr0.003_small_resnet_cbam/final_report.md) | RGB | AdamW lr 0.003, weight decay 0.01, dropout 0.5 | 5 seeds × 5 folds | 0.8419 | 0.576 ± 0.016 | 0.500 ± 0.017 |
 
-### Red blotch, Vidal
+### Red blotch, Vidal (set 1 in full)
 
 | # | method | bands | setting | seeds | mean val. loss | bal. acc. (mean ± SD) | AUPRC (mean ± SD) |
 |---|---|---|---|---|---|---|---|
@@ -285,7 +413,7 @@ AdamW:
 | 11 | [small ResNet + CBAM, attention pool](../disease_classification/within_variety_disease_cnn/results/vidal_rgb_dropout0.25_lr0.003_wd0.0001_small_resnet_cbam/final_report.md) | RGB | AdamW lr 0.003, weight decay 0.0001, dropout 0.25 | 5 seeds × 5 folds | 0.3978 | 0.518 ± 0.016 | 0.738 ± 0.005 |
 | 12 | [small ResNet + CBAM, mean pool](../disease_classification/within_variety_disease_cnn/results/vidal_rgb_dropout0.25_lr0.003_small_resnet_cbam/final_report.md) | RGB | AdamW lr 0.003, weight decay 0.01, dropout 0.25 | 5 seeds × 5 folds | 0.3987 | 0.513 ± 0.007 | 0.745 ± 0.007 |
 
-### Red blotch, pooled, all 998 leaves
+### Red blotch, pooled, all 998 leaves (set 1 in full)
 
 | # | method | bands | setting | seeds | mean val. loss | bal. acc. (mean ± SD) | AUPRC (mean ± SD) |
 |---|---|---|---|---|---|---|---|
@@ -297,14 +425,30 @@ AdamW:
 | 2 | [CNN + CBAM, mean pool](../disease_classification/cnn/results/all_dropout0.25_small_cnn_cbam/final_report.md) | 204 bands | AdamW lr 0.001, weight decay 0.01, dropout 0.25 | 5 seeds × 5 folds | 0.4166 | 0.669 ± 0.014 | 0.830 ± 0.010 |
 | 3 | [small ResNet + CBAM, attention pool](../disease_classification/cnn/results/all_dropout0.25_lr0.003_wd0.1_small_resnet_cbam/final_report.md) | 204 bands | AdamW lr 0.003, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 0.4187 | 0.676 ± 0.011 | 0.830 ± 0.010 |
 | 4 | [small ResNet, mean pool](../disease_classification/cnn/results/all_dropout0.25_wd0.0001_small_resnet/final_report.md) | 204 bands | AdamW lr 0.001, weight decay 0.0001, dropout 0.25 | 5 seeds × 5 folds | 0.4195 | 0.673 ± 0.008 | 0.817 ± 0.010 |
-| 5 | [small ResNet + CBAM, mean pool](../disease_classification/cnn/results/all_lr0.0003_small_resnet_cbam/final_report.md) | 204 bands | AdamW lr 0.0003, weight decay 0.01, dropout 0.5 | 5 seeds × 5 folds | 0.4208 | 0.676 ± 0.005 | 0.835 ± 0.003 |
-| 6 | [small ResNet, attention pool](../disease_classification/cnn/results/all_dropout0.25_lr0.003_wd0.0001_small_resnet/final_report.md) | 204 bands | AdamW lr 0.003, weight decay 0.0001, dropout 0.25 | 5 seeds × 5 folds | 0.4214 | 0.678 ± 0.013 | 0.822 ± 0.010 |
-| 7 | [CNN, attention pool](../disease_classification/cnn/results/all_dropout0.25_lr0.0003_wd0.0001/final_report.md) | 204 bands | AdamW lr 0.0003, weight decay 0.0001, dropout 0.25 | 5 seeds × 5 folds | 0.4242 | 0.671 ± 0.013 | 0.827 ± 0.012 |
-| 8 | [CNN, mean pool](../disease_classification/cnn/results/all_lr0.003_wd0.0001/final_report.md) | 204 bands | AdamW lr 0.003, weight decay 0.0001, dropout 0.5 | 5 seeds × 5 folds | 0.4261 | 0.676 ± 0.012 | 0.821 ± 0.008 |
+| 5 | [small ResNet + ECA, attention pool](../disease_classification/cnn/results/all_dropout0.25_lr0.003_wd0.1_small_resnet_eca/final_report.md) | 204 bands | AdamW lr 0.003, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 0.4199 | 0.672 ± 0.009 | 0.827 ± 0.005 |
+| 6 | [small ResNet + CBAM, mean pool](../disease_classification/cnn/results/all_lr0.0003_small_resnet_cbam/final_report.md) | 204 bands | AdamW lr 0.0003, weight decay 0.01, dropout 0.5 | 5 seeds × 5 folds | 0.4208 | 0.676 ± 0.005 | 0.835 ± 0.003 |
+| 7 | [small ResNet, attention pool](../disease_classification/cnn/results/all_dropout0.25_lr0.003_wd0.0001_small_resnet/final_report.md) | 204 bands | AdamW lr 0.003, weight decay 0.0001, dropout 0.25 | 5 seeds × 5 folds | 0.4214 | 0.678 ± 0.013 | 0.822 ± 0.010 |
+| 8 | [CNN + ECA, mean pool](../disease_classification/cnn/results/all_dropout0.25_lr0.0003_wd0.1_small_cnn_eca/final_report.md) | 204 bands | AdamW lr 0.0003, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 0.4226 | 0.678 ± 0.007 | 0.831 ± 0.006 |
+| 9 | [small ResNet + ECA, mean pool](../disease_classification/cnn/results/all_lr0.003_wd0.0001_small_resnet_eca/final_report.md) | 204 bands | AdamW lr 0.003, weight decay 0.0001, dropout 0.5 | 5 seeds × 5 folds | 0.4236 | 0.675 ± 0.016 | 0.823 ± 0.006 |
+| 10 | [CNN + ECA, attention pool](../disease_classification/cnn/results/all_dropout0.25_lr0.0003_wd0.1_small_cnn_eca/final_report.md) | 204 bands | AdamW lr 0.0003, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 0.4237 | 0.677 ± 0.010 | 0.826 ± 0.012 |
+| 11 | [CNN, attention pool](../disease_classification/cnn/results/all_dropout0.25_lr0.0003_wd0.0001/final_report.md) | 204 bands | AdamW lr 0.0003, weight decay 0.0001, dropout 0.25 | 5 seeds × 5 folds | 0.4242 | 0.671 ± 0.013 | 0.827 ± 0.012 |
+| 12 | [CNN, mean pool](../disease_classification/cnn/results/all_lr0.003_wd0.0001/final_report.md) | 204 bands | AdamW lr 0.003, weight decay 0.0001, dropout 0.5 | 5 seeds × 5 folds | 0.4261 | 0.676 ± 0.012 | 0.821 ± 0.008 |
+| 1 | [CNN + CBAM, attention pool](../disease_classification/cnn/results/all_rgb_lr0.0003_wd0.1_small_cnn_cbam/final_report.md) | RGB | AdamW lr 0.0003, weight decay 0.1, dropout 0.5 | 5 seeds × 5 folds | 0.4083 | 0.677 ± 0.011 | 0.838 ± 0.007 |
+| 2 | [CNN + CBAM, mean pool](../disease_classification/cnn/results/all_rgb_dropout0.25_lr0.003_wd0.0001_small_cnn_cbam/final_report.md) | RGB | AdamW lr 0.003, weight decay 0.0001, dropout 0.25 | 5 seeds × 5 folds | 0.4091 | 0.650 ± 0.009 | 0.815 ± 0.014 |
+| 3 | [small ResNet, mean pool](../disease_classification/cnn/results/all_rgb_dropout0.25_small_resnet/final_report.md) | RGB | AdamW lr 0.001, weight decay 0.01, dropout 0.25 | 5 seeds × 5 folds | 0.4119 | 0.653 ± 0.017 | 0.816 ± 0.012 |
+| 4 | [CNN, mean pool](../disease_classification/cnn/results/all_rgb_dropout0.25_lr0.003/final_report.md) | RGB | AdamW lr 0.003, weight decay 0.01, dropout 0.25 | 5 seeds × 5 folds | 0.4139 | 0.658 ± 0.009 | 0.823 ± 0.007 |
+| 5 | [CNN + ECA, attention pool](../disease_classification/cnn/results/all_rgb_dropout0.25_lr0.0003_wd0.1_small_cnn_eca/final_report.md) | RGB | AdamW lr 0.0003, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 0.4171 | 0.673 ± 0.009 | 0.833 ± 0.007 |
+| 6 | [small ResNet + CBAM, mean pool](../disease_classification/cnn/results/all_rgb_lr0.003_wd0.0001_small_resnet_cbam/final_report.md) | RGB | AdamW lr 0.003, weight decay 0.0001, dropout 0.5 | 5 seeds × 5 folds | 0.4191 | 0.660 ± 0.008 | 0.824 ± 0.011 |
+| 7 | [CNN, attention pool](../disease_classification/cnn/results/all_rgb_lr0.003_wd0.1/final_report.md) | RGB | AdamW lr 0.003, weight decay 0.1, dropout 0.5 | 5 seeds × 5 folds | 0.4194 | 0.665 ± 0.005 | 0.827 ± 0.007 |
+| 8 | [CNN + ECA, mean pool](../disease_classification/cnn/results/all_rgb_lr0.003_small_cnn_eca/final_report.md) | RGB | AdamW lr 0.003, weight decay 0.01, dropout 0.5 | 5 seeds × 5 folds | 0.4200 | 0.666 ± 0.010 | 0.831 ± 0.006 |
+| 9 | [small ResNet + CBAM, attention pool](../disease_classification/cnn/results/all_rgb_dropout0.25_lr0.003_wd0.1_small_resnet_cbam/final_report.md) | RGB | AdamW lr 0.003, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 0.4207 | 0.674 ± 0.008 | 0.831 ± 0.004 |
+| 10 | [small ResNet + ECA, mean pool](../disease_classification/cnn/results/all_rgb_lr0.003_wd0.1_small_resnet_eca/final_report.md) | RGB | AdamW lr 0.003, weight decay 0.1, dropout 0.5 | 5 seeds × 5 folds | 0.4219 | 0.660 ± 0.011 | 0.825 ± 0.008 |
+| 11 | [small ResNet, attention pool](../disease_classification/cnn/results/all_rgb_dropout0.25_lr0.003_wd0.0001_small_resnet/final_report.md) | RGB | AdamW lr 0.003, weight decay 0.0001, dropout 0.25 | 5 seeds × 5 folds | 0.4224 | 0.659 ± 0.013 | 0.822 ± 0.008 |
+| 12 | [small ResNet + ECA, attention pool](../disease_classification/cnn/results/all_rgb_dropout0.25_lr0.003_wd0.1_small_resnet_eca/final_report.md) | RGB | AdamW lr 0.003, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 0.4239 | 0.658 ± 0.008 | 0.824 ± 0.009 |
 
-*Not shown yet: 16 more methods, waiting for their settings to finish (16 of 288 settings done). Methods with no finished setting are not counted.*
+## Set 2: the grid, tuned per fold (for reference)
 
-## Set 2: the grid, tuned per fold
+Kept in case it is needed: the setting is chosen on each fold's own validation row, so a method can use a different setting on each fold.
 
 | task | method | bands | setting chosen per fold (F = fold) | bal. acc. (mean ± SD) | AUPRC (mean ± SD) |
 |---|---|---|---|---|---|
@@ -384,26 +528,26 @@ AdamW:
 | Leafroll, pooled, all 998 leaves | CNN, attention pool | 204 bands | F1 18; F2 11; F3 18; F4 7; F5 4 | 0.715 ± 0.031 | 0.419 ± 0.012 |
 | Leafroll, pooled, all 998 leaves | small ResNet, mean pool | 204 bands | F1 11; F2 8; F3 14; F4 7; F5 11 | 0.692 ± 0.012 | 0.416 ± 0.030 |
 | Leafroll, pooled, all 998 leaves | small ResNet, attention pool | 204 bands | F1 15; F2 18; F3 17; F4 7; F5 9 | 0.698 ± 0.012 | 0.429 ± 0.028 |
-| Leafroll, pooled, all 998 leaves | CNN + ECA, mean pool | 204 bands | pending (1 of 18 settings) |  |  |
-| Leafroll, pooled, all 998 leaves | CNN + ECA, attention pool | 204 bands | pending (1 of 18 settings) |  |  |
-| Leafroll, pooled, all 998 leaves | CNN + CBAM, mean pool | 204 bands | pending (9 of 18 settings) |  |  |
-| Leafroll, pooled, all 998 leaves | CNN + CBAM, attention pool | 204 bands | pending (9 of 18 settings) |  |  |
-| Leafroll, pooled, all 998 leaves | small ResNet + ECA, mean pool | 204 bands | pending (1 of 18 settings) |  |  |
-| Leafroll, pooled, all 998 leaves | small ResNet + ECA, attention pool | 204 bands | pending (1 of 18 settings) |  |  |
-| Leafroll, pooled, all 998 leaves | small ResNet + CBAM, mean pool | 204 bands | pending (1 of 18 settings) |  |  |
-| Leafroll, pooled, all 998 leaves | small ResNet + CBAM, attention pool | 204 bands | pending (1 of 18 settings) |  |  |
-| Leafroll, pooled, all 998 leaves | CNN, mean pool | RGB | pending (0 of 18 settings) |  |  |
-| Leafroll, pooled, all 998 leaves | CNN, attention pool | RGB | pending (0 of 18 settings) |  |  |
-| Leafroll, pooled, all 998 leaves | small ResNet, mean pool | RGB | pending (0 of 18 settings) |  |  |
-| Leafroll, pooled, all 998 leaves | small ResNet, attention pool | RGB | pending (0 of 18 settings) |  |  |
-| Leafroll, pooled, all 998 leaves | CNN + ECA, mean pool | RGB | pending (0 of 18 settings) |  |  |
-| Leafroll, pooled, all 998 leaves | CNN + ECA, attention pool | RGB | pending (0 of 18 settings) |  |  |
-| Leafroll, pooled, all 998 leaves | CNN + CBAM, mean pool | RGB | pending (0 of 18 settings) |  |  |
-| Leafroll, pooled, all 998 leaves | CNN + CBAM, attention pool | RGB | pending (0 of 18 settings) |  |  |
-| Leafroll, pooled, all 998 leaves | small ResNet + ECA, mean pool | RGB | pending (0 of 18 settings) |  |  |
-| Leafroll, pooled, all 998 leaves | small ResNet + ECA, attention pool | RGB | pending (0 of 18 settings) |  |  |
-| Leafroll, pooled, all 998 leaves | small ResNet + CBAM, mean pool | RGB | pending (0 of 18 settings) |  |  |
-| Leafroll, pooled, all 998 leaves | small ResNet + CBAM, attention pool | RGB | pending (0 of 18 settings) |  |  |
+| Leafroll, pooled, all 998 leaves | CNN + ECA, mean pool | 204 bands | F1 16; F2 17; F3 11; F4 4; F5 2 | 0.700 ± 0.022 | 0.442 ± 0.019 |
+| Leafroll, pooled, all 998 leaves | CNN + ECA, attention pool | 204 bands | F1 10; F2 13; F3 14; F4 4; F5 2 | 0.700 ± 0.007 | 0.424 ± 0.042 |
+| Leafroll, pooled, all 998 leaves | CNN + CBAM, mean pool | 204 bands | F1 18; F2 13; F3 4; F4 7; F5 11 | 0.712 ± 0.030 | 0.435 ± 0.022 |
+| Leafroll, pooled, all 998 leaves | CNN + CBAM, attention pool | 204 bands | F1 14; F2 15; F3 17; F4 6; F5 8 | 0.712 ± 0.039 | 0.433 ± 0.048 |
+| Leafroll, pooled, all 998 leaves | small ResNet + ECA, mean pool | 204 bands | F1 17; F2 13; F3 14; F4 5; F5 5 | 0.678 ± 0.026 | 0.423 ± 0.029 |
+| Leafroll, pooled, all 998 leaves | small ResNet + ECA, attention pool | 204 bands | F1 10; F2 17; F3 13; F4 7; F5 1 | 0.706 ± 0.017 | 0.449 ± 0.041 |
+| Leafroll, pooled, all 998 leaves | small ResNet + CBAM, mean pool | 204 bands | F1 14; F2 7; F3 10; F4 9; F5 7 | 0.701 ± 0.020 | 0.433 ± 0.027 |
+| Leafroll, pooled, all 998 leaves | small ResNet + CBAM, attention pool | 204 bands | F1 5; F2 17; F3 17; F4 1; F5 8 | 0.693 ± 0.016 | 0.435 ± 0.024 |
+| Leafroll, pooled, all 998 leaves | CNN, mean pool | RGB | F1 17; F2 17; F3 17; F4 3; F5 4 | 0.682 ± 0.015 | 0.408 ± 0.014 |
+| Leafroll, pooled, all 998 leaves | CNN, attention pool | RGB | F1 8; F2 11; F3 18; F4 17; F5 5 | 0.691 ± 0.017 | 0.395 ± 0.027 |
+| Leafroll, pooled, all 998 leaves | small ResNet, mean pool | RGB | F1 7; F2 11; F3 16; F4 2; F5 2 | 0.686 ± 0.008 | 0.400 ± 0.024 |
+| Leafroll, pooled, all 998 leaves | small ResNet, attention pool | RGB | F1 15; F2 17; F3 14; F4 16; F5 6 | 0.677 ± 0.018 | 0.405 ± 0.024 |
+| Leafroll, pooled, all 998 leaves | CNN + ECA, mean pool | RGB | F1 8; F2 11; F3 16; F4 2; F5 8 | 0.678 ± 0.010 | 0.402 ± 0.006 |
+| Leafroll, pooled, all 998 leaves | CNN + ECA, attention pool | RGB | F1 14; F2 6; F3 18; F4 1; F5 2 | 0.679 ± 0.024 | 0.366 ± 0.010 |
+| Leafroll, pooled, all 998 leaves | CNN + CBAM, mean pool | RGB | F1 17; F2 15; F3 15; F4 8; F5 7 | 0.694 ± 0.019 | 0.404 ± 0.029 |
+| Leafroll, pooled, all 998 leaves | CNN + CBAM, attention pool | RGB | F1 15; F2 1; F3 16; F4 11; F5 2 | 0.697 ± 0.018 | 0.390 ± 0.029 |
+| Leafroll, pooled, all 998 leaves | small ResNet + ECA, mean pool | RGB | F1 14; F2 16; F3 18; F4 7; F5 8 | 0.694 ± 0.013 | 0.402 ± 0.010 |
+| Leafroll, pooled, all 998 leaves | small ResNet + ECA, attention pool | RGB | F1 15; F2 18; F3 13; F4 13; F5 4 | 0.694 ± 0.008 | 0.398 ± 0.010 |
+| Leafroll, pooled, all 998 leaves | small ResNet + CBAM, mean pool | RGB | F1 8; F2 17; F3 13; F4 17; F5 2 | 0.694 ± 0.010 | 0.392 ± 0.015 |
+| Leafroll, pooled, all 998 leaves | small ResNet + CBAM, attention pool | RGB | F1 4; F2 11; F3 16; F4 1; F5 4 | 0.702 ± 0.008 | 0.395 ± 0.038 |
 | Red blotch, Baco | CNN, mean pool | 204 bands | F1 15; F2 18; F3 12; F4 1; F5 5 | 0.497 ± 0.024 | 0.541 ± 0.012 |
 | Red blotch, Baco | CNN, attention pool | 204 bands | F1 11; F2 16; F3 18; F4 18; F5 2 | 0.519 ± 0.016 | 0.560 ± 0.012 |
 | Red blotch, Baco | small ResNet, mean pool | 204 bands | F1 16; F2 18; F3 3; F4 7; F5 9 | 0.512 ± 0.015 | 0.538 ± 0.017 |
@@ -480,26 +624,89 @@ AdamW:
 | Red blotch, pooled, all 998 leaves | CNN, attention pool | 204 bands | F1 13; F2 6; F3 2; F4 3; F5 3 | 0.672 ± 0.013 | 0.832 ± 0.009 |
 | Red blotch, pooled, all 998 leaves | small ResNet, mean pool | 204 bands | F1 18; F2 4; F3 8; F4 6; F5 9 | 0.675 ± 0.014 | 0.829 ± 0.010 |
 | Red blotch, pooled, all 998 leaves | small ResNet, attention pool | 204 bands | F1 15; F2 4; F3 13; F4 12; F5 3 | 0.674 ± 0.011 | 0.825 ± 0.004 |
-| Red blotch, pooled, all 998 leaves | CNN + ECA, mean pool | 204 bands | pending (1 of 18 settings) |  |  |
-| Red blotch, pooled, all 998 leaves | CNN + ECA, attention pool | 204 bands | pending (1 of 18 settings) |  |  |
+| Red blotch, pooled, all 998 leaves | CNN + ECA, mean pool | 204 bands | F1 17; F2 17; F3 6; F4 14; F5 6 | 0.678 ± 0.016 | 0.826 ± 0.012 |
+| Red blotch, pooled, all 998 leaves | CNN + ECA, attention pool | 204 bands | F1 16; F2 17; F3 12; F4 14; F5 3 | 0.677 ± 0.019 | 0.825 ± 0.011 |
 | Red blotch, pooled, all 998 leaves | CNN + CBAM, mean pool | 204 bands | F1 15; F2 14; F3 12; F4 2; F5 4 | 0.678 ± 0.007 | 0.834 ± 0.012 |
 | Red blotch, pooled, all 998 leaves | CNN + CBAM, attention pool | 204 bands | F1 11; F2 18; F3 12; F4 6; F5 10 | 0.683 ± 0.007 | 0.839 ± 0.003 |
-| Red blotch, pooled, all 998 leaves | small ResNet + ECA, mean pool | 204 bands | pending (1 of 18 settings) |  |  |
-| Red blotch, pooled, all 998 leaves | small ResNet + ECA, attention pool | 204 bands | pending (1 of 18 settings) |  |  |
+| Red blotch, pooled, all 998 leaves | small ResNet + ECA, mean pool | 204 bands | F1 18; F2 1; F3 14; F4 13; F5 2 | 0.676 ± 0.012 | 0.832 ± 0.007 |
+| Red blotch, pooled, all 998 leaves | small ResNet + ECA, attention pool | 204 bands | F1 17; F2 9; F3 17; F4 11; F5 3 | 0.673 ± 0.010 | 0.833 ± 0.004 |
 | Red blotch, pooled, all 998 leaves | small ResNet + CBAM, mean pool | 204 bands | F1 14; F2 9; F3 2; F4 2; F5 5 | 0.682 ± 0.016 | 0.839 ± 0.008 |
 | Red blotch, pooled, all 998 leaves | small ResNet + CBAM, attention pool | 204 bands | F1 14; F2 15; F3 17; F4 7; F5 3 | 0.674 ± 0.011 | 0.827 ± 0.009 |
-| Red blotch, pooled, all 998 leaves | CNN, mean pool | RGB | pending (1 of 18 settings) |  |  |
-| Red blotch, pooled, all 998 leaves | CNN, attention pool | RGB | pending (1 of 18 settings) |  |  |
-| Red blotch, pooled, all 998 leaves | small ResNet, mean pool | RGB | pending (1 of 18 settings) |  |  |
-| Red blotch, pooled, all 998 leaves | small ResNet, attention pool | RGB | pending (1 of 18 settings) |  |  |
-| Red blotch, pooled, all 998 leaves | CNN + ECA, mean pool | RGB | pending (1 of 18 settings) |  |  |
-| Red blotch, pooled, all 998 leaves | CNN + ECA, attention pool | RGB | pending (1 of 18 settings) |  |  |
-| Red blotch, pooled, all 998 leaves | CNN + CBAM, mean pool | RGB | pending (1 of 18 settings) |  |  |
-| Red blotch, pooled, all 998 leaves | CNN + CBAM, attention pool | RGB | pending (1 of 18 settings) |  |  |
-| Red blotch, pooled, all 998 leaves | small ResNet + ECA, mean pool | RGB | pending (1 of 18 settings) |  |  |
-| Red blotch, pooled, all 998 leaves | small ResNet + ECA, attention pool | RGB | pending (1 of 18 settings) |  |  |
-| Red blotch, pooled, all 998 leaves | small ResNet + CBAM, mean pool | RGB | pending (1 of 18 settings) |  |  |
-| Red blotch, pooled, all 998 leaves | small ResNet + CBAM, attention pool | RGB | pending (1 of 18 settings) |  |  |
+| Red blotch, pooled, all 998 leaves | CNN, mean pool | RGB | F1 15; F2 2; F3 17; F4 16; F5 4 | 0.664 ± 0.006 | 0.831 ± 0.006 |
+| Red blotch, pooled, all 998 leaves | CNN, attention pool | RGB | F1 12; F2 8; F3 17; F4 18; F5 10 | 0.671 ± 0.005 | 0.831 ± 0.004 |
+| Red blotch, pooled, all 998 leaves | small ResNet, mean pool | RGB | F1 14; F2 10; F3 9; F4 16; F5 2 | 0.663 ± 0.008 | 0.822 ± 0.010 |
+| Red blotch, pooled, all 998 leaves | small ResNet, attention pool | RGB | F1 1; F2 10; F3 13; F4 17; F5 2 | 0.673 ± 0.003 | 0.829 ± 0.004 |
+| Red blotch, pooled, all 998 leaves | CNN + ECA, mean pool | RGB | F1 12; F2 7; F3 8; F4 16; F5 6 | 0.671 ± 0.009 | 0.834 ± 0.007 |
+| Red blotch, pooled, all 998 leaves | CNN + ECA, attention pool | RGB | F1 10; F2 5; F3 8; F4 17; F5 6 | 0.663 ± 0.009 | 0.835 ± 0.008 |
+| Red blotch, pooled, all 998 leaves | CNN + CBAM, mean pool | RGB | F1 13; F2 16; F3 6; F4 18; F5 2 | 0.672 ± 0.018 | 0.830 ± 0.006 |
+| Red blotch, pooled, all 998 leaves | CNN + CBAM, attention pool | RGB | F1 10; F2 3; F3 7; F4 18; F5 2 | 0.684 ± 0.005 | 0.842 ± 0.007 |
+| Red blotch, pooled, all 998 leaves | small ResNet + ECA, mean pool | RGB | F1 13; F2 7; F3 18; F4 18; F5 5 | 0.671 ± 0.020 | 0.832 ± 0.011 |
+| Red blotch, pooled, all 998 leaves | small ResNet + ECA, attention pool | RGB | F1 2; F2 17; F3 18; F4 18; F5 6 | 0.673 ± 0.012 | 0.833 ± 0.011 |
+| Red blotch, pooled, all 998 leaves | small ResNet + CBAM, mean pool | RGB | F1 7; F2 5; F3 14; F4 16; F5 2 | 0.674 ± 0.014 | 0.835 ± 0.008 |
+| Red blotch, pooled, all 998 leaves | small ResNet + CBAM, attention pool | RGB | F1 4; F2 7; F3 17; F4 9; F5 5 | 0.675 ± 0.014 | 0.839 ± 0.005 |
+
+## What was tried
+
+### Settings
+
+AdamW:
+
+| setting | learning rate | weight decay | dropout |  |
+|---|---|---|---|---|
+| 1 | 0.001 | 0.01 | 0.5 | plan |
+| 2 | 0.0003 | 0.0001 | 0.25 |  |
+| 3 | 0.0003 | 0.0001 | 0.5 |  |
+| 4 | 0.0003 | 0.01 | 0.25 |  |
+| 5 | 0.0003 | 0.01 | 0.5 |  |
+| 6 | 0.0003 | 0.1 | 0.25 |  |
+| 7 | 0.0003 | 0.1 | 0.5 |  |
+| 8 | 0.001 | 0.0001 | 0.25 |  |
+| 9 | 0.001 | 0.0001 | 0.5 |  |
+| 10 | 0.001 | 0.01 | 0.25 |  |
+| 11 | 0.001 | 0.1 | 0.25 |  |
+| 12 | 0.001 | 0.1 | 0.5 |  |
+| 13 | 0.003 | 0.0001 | 0.25 |  |
+| 14 | 0.003 | 0.0001 | 0.5 |  |
+| 15 | 0.003 | 0.01 | 0.25 |  |
+| 16 | 0.003 | 0.01 | 0.5 |  |
+| 17 | 0.003 | 0.1 | 0.25 |  |
+| 18 | 0.003 | 0.1 | 0.5 |  |
+
+- **Networks:** the small CNN and the small ResNet (`helpers/backbones.py`), each plain, with ECA (channel attention) or with CBAM (channel + spatial attention); 6 backbones.
+- **Pooling over the leaf:** mean pooling or attention pooling; 6 backbones × 2 = 12 CNNs.
+- **Bands:** all 204 bands (each pixel SNV-normalised) or RGB (the bands nearest 640, 550 and 460 nm, each pixel's r, g, b normalised).
+- **Leaves trained on:** one variety at a time (Baco, Chardonnay, Vidal; Cab Franc has too few positives), or pooled: all 998 leaves, trained and scored, for both diseases (pooled leafroll keeps Cab Franc, which has 1 leafroll leaf in 250).
+- **Plan setting** (setting 1; every CNN, every leaf set, 204 bands and RGB): AdamW, learning rate 0.001, weight decay 0.01, dropout 0.5.
+- **AdamW grid** (`tuning_grid/`; every CNN, both poolings, every leaf set, 204 bands and RGB): learning rate 0.0003 / 0.001 / 0.003 × weight decay 0.0001 / 0.01 / 0.1 × dropout 0.25 / 0.5, the 17 settings other than the plan's (settings 2–18).
+- **The same for every CNN:** whole leaf on a 212 × 212 canvas; batch 8; rotations and flips; up to 80 epochs, stopping early on the validation row's loss (patience 15); class-weighted cross-entropy; 5 seeds.
+- **Logistic regression:** the leaf's mean spectrum (204 numbers, or 3 on RGB), standardised, L2 with balanced class weights; C from 1e-5 to 1e3, chosen on each fold's validation row.
+
+| CNN | bands | leaves trained on | settings trained |
+|---|---|---|---|
+| CNN + CBAM, attention pool | 204 bands | all 998, Baco only, Chardonnay only, Vidal only | 1–18 |
+| CNN + CBAM, mean pool | 204 bands | all 998, Baco only, Chardonnay only, Vidal only | 1–18 |
+| CNN + ECA, attention pool | 204 bands | all 998, Baco only, Chardonnay only, Vidal only | 1–18 |
+| CNN + ECA, mean pool | 204 bands | all 998, Baco only, Chardonnay only, Vidal only | 1–18 |
+| CNN, attention pool | 204 bands | all 998, Baco only, Chardonnay only, Vidal only | 1–18 |
+| CNN, mean pool | 204 bands | all 998, Baco only, Chardonnay only, Vidal only | 1–18 |
+| small ResNet + CBAM, attention pool | 204 bands | all 998, Baco only, Chardonnay only, Vidal only | 1–18 |
+| small ResNet + CBAM, mean pool | 204 bands | all 998, Baco only, Chardonnay only, Vidal only | 1–18 |
+| small ResNet + ECA, attention pool | 204 bands | all 998, Baco only, Chardonnay only, Vidal only | 1–18 |
+| small ResNet + ECA, mean pool | 204 bands | all 998, Baco only, Chardonnay only, Vidal only | 1–18 |
+| small ResNet, attention pool | 204 bands | all 998, Baco only, Chardonnay only, Vidal only | 1–18 |
+| small ResNet, mean pool | 204 bands | all 998, Baco only, Chardonnay only, Vidal only | 1–18 |
+| CNN + CBAM, attention pool | RGB | all 998, Baco only, Chardonnay only, Vidal only | 1–18 |
+| CNN + CBAM, mean pool | RGB | all 998, Baco only, Chardonnay only, Vidal only | 1–18 |
+| CNN + ECA, attention pool | RGB | all 998, Baco only, Chardonnay only, Vidal only | 1–18 |
+| CNN + ECA, mean pool | RGB | all 998, Baco only, Chardonnay only, Vidal only | 1–18 |
+| CNN, attention pool | RGB | all 998, Baco only, Chardonnay only, Vidal only | 1–18 |
+| CNN, mean pool | RGB | all 998, Baco only, Chardonnay only, Vidal only | 1–18 |
+| small ResNet + CBAM, attention pool | RGB | all 998, Baco only, Chardonnay only, Vidal only | 1–18 |
+| small ResNet + CBAM, mean pool | RGB | all 998, Baco only, Chardonnay only, Vidal only | 1–18 |
+| small ResNet + ECA, attention pool | RGB | all 998, Baco only, Chardonnay only, Vidal only | 1–18 |
+| small ResNet + ECA, mean pool | RGB | all 998, Baco only, Chardonnay only, Vidal only | 1–18 |
+| small ResNet, attention pool | RGB | all 998, Baco only, Chardonnay only, Vidal only | 1–18 |
+| small ResNet, mean pool | RGB | all 998, Baco only, Chardonnay only, Vidal only | 1–18 |
 
 ## All results
 
@@ -1831,25 +2038,78 @@ AdamW:
 | *logistic regression* | 204 bands |  |  |  | 0.711 | 0.377 |
 | *logistic regression* | RGB |  |  |  | 0.637 | 0.365 |
 | *variety-only rule* |  |  |  |  | 0.766 | 0.416 |
+| [CNN + CBAM, attention pool](../disease_classification/cnn/results/all998_dropout0.25_small_cnn_cbam/final_report.md) | 204 bands | AdamW lr 0.001, weight decay 0.01, dropout 0.25 | 5 seeds × 5 folds | 0.8054 | 0.688 ± 0.021 | 0.423 ± 0.025 |
+| [CNN + CBAM, attention pool](../disease_classification/cnn/results/all998_lr0.003_wd0.0001_small_cnn_cbam/final_report.md) | 204 bands | AdamW lr 0.003, weight decay 0.0001, dropout 0.5 | 5 seeds × 5 folds | 0.8088 | 0.697 ± 0.028 | 0.428 ± 0.032 |
+| [CNN + CBAM, attention pool](../disease_classification/cnn/results/all998_wd0.1_small_cnn_cbam/final_report.md) | 204 bands | AdamW lr 0.001, weight decay 0.1, dropout 0.5 | 5 seeds × 5 folds | 0.8090 | 0.692 ± 0.024 | 0.422 ± 0.008 |
+| [CNN + CBAM, attention pool](../disease_classification/cnn/results/all998_dropout0.25_lr0.003_small_cnn_cbam/final_report.md) | 204 bands | AdamW lr 0.003, weight decay 0.01, dropout 0.25 | 5 seeds × 5 folds | 0.8120 | 0.708 ± 0.025 | 0.443 ± 0.017 |
 | [CNN + CBAM, attention pool](../disease_classification/cnn/results/all998_dropout0.25_wd0.0001_small_cnn_cbam/final_report.md) | 204 bands | AdamW lr 0.001, weight decay 0.0001, dropout 0.25 | 5 seeds × 5 folds | 0.8122 | 0.700 ± 0.014 | 0.428 ± 0.026 |
+| [CNN + CBAM, attention pool](../disease_classification/cnn/results/all998_dropout0.25_lr0.003_wd0.0001_small_cnn_cbam/final_report.md) | 204 bands | AdamW lr 0.003, weight decay 0.0001, dropout 0.25 | 5 seeds × 5 folds | 0.8149 | 0.705 ± 0.015 | 0.436 ± 0.008 |
+| [CNN + CBAM, attention pool](../disease_classification/cnn/results/all998_dropout0.25_lr0.003_wd0.1_small_cnn_cbam/final_report.md) | 204 bands | AdamW lr 0.003, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 0.8162 | 0.691 ± 0.032 | 0.433 ± 0.023 |
 | [CNN + CBAM, attention pool](../disease_classification/cnn/results/all998_lr0.0003_wd0.1_small_cnn_cbam/final_report.md) | 204 bands | AdamW lr 0.0003, weight decay 0.1, dropout 0.5 | 5 seeds × 5 folds | 0.8168 | 0.712 ± 0.019 | 0.427 ± 0.033 |
+| [CNN + CBAM, attention pool](../disease_classification/cnn/results/all998_lr0.003_wd0.1_small_cnn_cbam/final_report.md) | 204 bands | AdamW lr 0.003, weight decay 0.1, dropout 0.5 | 5 seeds × 5 folds | 0.8170 | 0.703 ± 0.018 | 0.424 ± 0.030 |
 | [CNN + CBAM, attention pool](../disease_classification/cnn/results/all998_small_cnn_cbam/final_report.md) | 204 bands | AdamW lr 0.001, weight decay 0.01, dropout 0.5 | 5 seeds × 5 folds | 0.8183 | 0.685 ± 0.017 | 0.394 ± 0.011 |
 | [CNN + CBAM, attention pool](../disease_classification/cnn/results/all998_dropout0.25_lr0.0003_wd0.1_small_cnn_cbam/final_report.md) | 204 bands | AdamW lr 0.0003, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 0.8193 | 0.685 ± 0.020 | 0.409 ± 0.037 |
+| [CNN + CBAM, attention pool](../disease_classification/cnn/results/all998_dropout0.25_wd0.1_small_cnn_cbam/final_report.md) | 204 bands | AdamW lr 0.001, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 0.8198 | 0.696 ± 0.016 | 0.419 ± 0.032 |
 | [CNN + CBAM, attention pool](../disease_classification/cnn/results/all998_dropout0.25_lr0.0003_small_cnn_cbam/final_report.md) | 204 bands | AdamW lr 0.0003, weight decay 0.01, dropout 0.25 | 5 seeds × 5 folds | 0.8199 | 0.699 ± 0.024 | 0.430 ± 0.028 |
+| [CNN + CBAM, attention pool](../disease_classification/cnn/results/all998_wd0.0001_small_cnn_cbam/final_report.md) | 204 bands | AdamW lr 0.001, weight decay 0.0001, dropout 0.5 | 5 seeds × 5 folds | 0.8209 | 0.697 ± 0.013 | 0.396 ± 0.010 |
 | [CNN + CBAM, attention pool](../disease_classification/cnn/results/all998_lr0.0003_small_cnn_cbam/final_report.md) | 204 bands | AdamW lr 0.0003, weight decay 0.01, dropout 0.5 | 5 seeds × 5 folds | 0.8215 | 0.698 ± 0.027 | 0.419 ± 0.038 |
 | [CNN + CBAM, attention pool](../disease_classification/cnn/results/all998_lr0.0003_wd0.0001_small_cnn_cbam/final_report.md) | 204 bands | AdamW lr 0.0003, weight decay 0.0001, dropout 0.5 | 5 seeds × 5 folds | 0.8224 | 0.701 ± 0.020 | 0.433 ± 0.027 |
+| [CNN + CBAM, attention pool](../disease_classification/cnn/results/all998_lr0.003_small_cnn_cbam/final_report.md) | 204 bands | AdamW lr 0.003, weight decay 0.01, dropout 0.5 | 5 seeds × 5 folds | 0.8226 | 0.706 ± 0.024 | 0.403 ± 0.019 |
 | [CNN + CBAM, attention pool](../disease_classification/cnn/results/all998_dropout0.25_lr0.0003_wd0.0001_small_cnn_cbam/final_report.md) | 204 bands | AdamW lr 0.0003, weight decay 0.0001, dropout 0.25 | 5 seeds × 5 folds | 0.8327 | 0.708 ± 0.021 | 0.421 ± 0.018 |
+| [CNN + CBAM, mean pool](../disease_classification/cnn/results/all998_dropout0.25_wd0.1_small_cnn_cbam/final_report.md) | 204 bands | AdamW lr 0.001, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 0.8050 | 0.700 ± 0.019 | 0.426 ± 0.030 |
+| [CNN + CBAM, mean pool](../disease_classification/cnn/results/all998_dropout0.25_lr0.003_wd0.1_small_cnn_cbam/final_report.md) | 204 bands | AdamW lr 0.003, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 0.8106 | 0.681 ± 0.021 | 0.410 ± 0.023 |
+| [CNN + CBAM, mean pool](../disease_classification/cnn/results/all998_dropout0.25_small_cnn_cbam/final_report.md) | 204 bands | AdamW lr 0.001, weight decay 0.01, dropout 0.25 | 5 seeds × 5 folds | 0.8123 | 0.691 ± 0.025 | 0.411 ± 0.018 |
+| [CNN + CBAM, mean pool](../disease_classification/cnn/results/all998_dropout0.25_lr0.003_wd0.0001_small_cnn_cbam/final_report.md) | 204 bands | AdamW lr 0.003, weight decay 0.0001, dropout 0.25 | 5 seeds × 5 folds | 0.8131 | 0.712 ± 0.036 | 0.421 ± 0.041 |
 | [CNN + CBAM, mean pool](../disease_classification/cnn/results/all998_dropout0.25_lr0.0003_small_cnn_cbam/final_report.md) | 204 bands | AdamW lr 0.0003, weight decay 0.01, dropout 0.25 | 5 seeds × 5 folds | 0.8131 | 0.702 ± 0.024 | 0.428 ± 0.027 |
 | [CNN + CBAM, mean pool](../disease_classification/cnn/results/all998_lr0.0003_wd0.1_small_cnn_cbam/final_report.md) | 204 bands | AdamW lr 0.0003, weight decay 0.1, dropout 0.5 | 5 seeds × 5 folds | 0.8140 | 0.709 ± 0.035 | 0.429 ± 0.025 |
+| [CNN + CBAM, mean pool](../disease_classification/cnn/results/all998_lr0.003_small_cnn_cbam/final_report.md) | 204 bands | AdamW lr 0.003, weight decay 0.01, dropout 0.5 | 5 seeds × 5 folds | 0.8147 | 0.693 ± 0.008 | 0.414 ± 0.029 |
 | [CNN + CBAM, mean pool](../disease_classification/cnn/results/all998_small_cnn_cbam/final_report.md) | 204 bands | AdamW lr 0.001, weight decay 0.01, dropout 0.5 | 5 seeds × 5 folds | 0.8151 | 0.690 ± 0.030 | 0.415 ± 0.022 |
+| [CNN + CBAM, mean pool](../disease_classification/cnn/results/all998_lr0.003_wd0.1_small_cnn_cbam/final_report.md) | 204 bands | AdamW lr 0.003, weight decay 0.1, dropout 0.5 | 5 seeds × 5 folds | 0.8158 | 0.674 ± 0.024 | 0.422 ± 0.023 |
 | [CNN + CBAM, mean pool](../disease_classification/cnn/results/all998_lr0.0003_small_cnn_cbam/final_report.md) | 204 bands | AdamW lr 0.0003, weight decay 0.01, dropout 0.5 | 5 seeds × 5 folds | 0.8170 | 0.690 ± 0.025 | 0.424 ± 0.029 |
 | [CNN + CBAM, mean pool](../disease_classification/cnn/results/all998_dropout0.25_wd0.0001_small_cnn_cbam/final_report.md) | 204 bands | AdamW lr 0.001, weight decay 0.0001, dropout 0.25 | 5 seeds × 5 folds | 0.8178 | 0.692 ± 0.029 | 0.413 ± 0.015 |
+| [CNN + CBAM, mean pool](../disease_classification/cnn/results/all998_dropout0.25_lr0.003_small_cnn_cbam/final_report.md) | 204 bands | AdamW lr 0.003, weight decay 0.01, dropout 0.25 | 5 seeds × 5 folds | 0.8179 | 0.686 ± 0.032 | 0.413 ± 0.023 |
 | [CNN + CBAM, mean pool](../disease_classification/cnn/results/all998_lr0.0003_wd0.0001_small_cnn_cbam/final_report.md) | 204 bands | AdamW lr 0.0003, weight decay 0.0001, dropout 0.5 | 5 seeds × 5 folds | 0.8206 | 0.691 ± 0.020 | 0.398 ± 0.020 |
 | [CNN + CBAM, mean pool](../disease_classification/cnn/results/all998_dropout0.25_lr0.0003_wd0.1_small_cnn_cbam/final_report.md) | 204 bands | AdamW lr 0.0003, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 0.8236 | 0.700 ± 0.021 | 0.428 ± 0.011 |
+| [CNN + CBAM, mean pool](../disease_classification/cnn/results/all998_wd0.1_small_cnn_cbam/final_report.md) | 204 bands | AdamW lr 0.001, weight decay 0.1, dropout 0.5 | 5 seeds × 5 folds | 0.8279 | 0.698 ± 0.035 | 0.414 ± 0.033 |
 | [CNN + CBAM, mean pool](../disease_classification/cnn/results/all998_wd0.0001_small_cnn_cbam/final_report.md) | 204 bands | AdamW lr 0.001, weight decay 0.0001, dropout 0.5 | 5 seeds × 5 folds | 0.8283 | 0.681 ± 0.023 | 0.414 ± 0.022 |
 | [CNN + CBAM, mean pool](../disease_classification/cnn/results/all998_dropout0.25_lr0.0003_wd0.0001_small_cnn_cbam/final_report.md) | 204 bands | AdamW lr 0.0003, weight decay 0.0001, dropout 0.25 | 5 seeds × 5 folds | 0.8296 | 0.695 ± 0.025 | 0.428 ± 0.030 |
+| [CNN + CBAM, mean pool](../disease_classification/cnn/results/all998_lr0.003_wd0.0001_small_cnn_cbam/final_report.md) | 204 bands | AdamW lr 0.003, weight decay 0.0001, dropout 0.5 | 5 seeds × 5 folds | 0.8321 | 0.712 ± 0.040 | 0.447 ± 0.036 |
+| [CNN + ECA, attention pool](../disease_classification/cnn/results/all998_dropout0.25_small_cnn_eca/final_report.md) | 204 bands | AdamW lr 0.001, weight decay 0.01, dropout 0.25 | 5 seeds × 5 folds | 0.8088 | 0.693 ± 0.021 | 0.425 ± 0.059 |
+| [CNN + ECA, attention pool](../disease_classification/cnn/results/all998_lr0.003_small_cnn_eca/final_report.md) | 204 bands | AdamW lr 0.003, weight decay 0.01, dropout 0.5 | 5 seeds × 5 folds | 0.8101 | 0.698 ± 0.025 | 0.403 ± 0.035 |
+| [CNN + ECA, attention pool](../disease_classification/cnn/results/all998_lr0.003_wd0.0001_small_cnn_eca/final_report.md) | 204 bands | AdamW lr 0.003, weight decay 0.0001, dropout 0.5 | 5 seeds × 5 folds | 0.8102 | 0.692 ± 0.016 | 0.413 ± 0.009 |
+| [CNN + ECA, attention pool](../disease_classification/cnn/results/all998_dropout0.25_lr0.003_wd0.0001_small_cnn_eca/final_report.md) | 204 bands | AdamW lr 0.003, weight decay 0.0001, dropout 0.25 | 5 seeds × 5 folds | 0.8104 | 0.694 ± 0.023 | 0.400 ± 0.038 |
+| [CNN + ECA, attention pool](../disease_classification/cnn/results/all998_dropout0.25_lr0.003_wd0.1_small_cnn_eca/final_report.md) | 204 bands | AdamW lr 0.003, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 0.8115 | 0.701 ± 0.030 | 0.447 ± 0.032 |
+| [CNN + ECA, attention pool](../disease_classification/cnn/results/all998_wd0.0001_small_cnn_eca/final_report.md) | 204 bands | AdamW lr 0.001, weight decay 0.0001, dropout 0.5 | 5 seeds × 5 folds | 0.8121 | 0.673 ± 0.009 | 0.392 ± 0.022 |
+| [CNN + ECA, attention pool](../disease_classification/cnn/results/all998_lr0.0003_small_cnn_eca/final_report.md) | 204 bands | AdamW lr 0.0003, weight decay 0.01, dropout 0.5 | 5 seeds × 5 folds | 0.8132 | 0.703 ± 0.021 | 0.422 ± 0.018 |
+| [CNN + ECA, attention pool](../disease_classification/cnn/results/all998_dropout0.25_wd0.1_small_cnn_eca/final_report.md) | 204 bands | AdamW lr 0.001, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 0.8134 | 0.705 ± 0.012 | 0.411 ± 0.020 |
+| [CNN + ECA, attention pool](../disease_classification/cnn/results/all998_lr0.003_wd0.1_small_cnn_eca/final_report.md) | 204 bands | AdamW lr 0.003, weight decay 0.1, dropout 0.5 | 5 seeds × 5 folds | 0.8144 | 0.675 ± 0.024 | 0.427 ± 0.039 |
+| [CNN + ECA, attention pool](../disease_classification/cnn/results/all998_wd0.1_small_cnn_eca/final_report.md) | 204 bands | AdamW lr 0.001, weight decay 0.1, dropout 0.5 | 5 seeds × 5 folds | 0.8158 | 0.694 ± 0.013 | 0.403 ± 0.018 |
+| [CNN + ECA, attention pool](../disease_classification/cnn/results/all998_dropout0.25_wd0.0001_small_cnn_eca/final_report.md) | 204 bands | AdamW lr 0.001, weight decay 0.0001, dropout 0.25 | 5 seeds × 5 folds | 0.8167 | 0.699 ± 0.026 | 0.412 ± 0.031 |
+| [CNN + ECA, attention pool](../disease_classification/cnn/results/all998_lr0.0003_wd0.0001_small_cnn_eca/final_report.md) | 204 bands | AdamW lr 0.0003, weight decay 0.0001, dropout 0.5 | 5 seeds × 5 folds | 0.8174 | 0.702 ± 0.017 | 0.423 ± 0.031 |
+| [CNN + ECA, attention pool](../disease_classification/cnn/results/all998_dropout0.25_lr0.0003_small_cnn_eca/final_report.md) | 204 bands | AdamW lr 0.0003, weight decay 0.01, dropout 0.25 | 5 seeds × 5 folds | 0.8179 | 0.697 ± 0.023 | 0.415 ± 0.014 |
+| [CNN + ECA, attention pool](../disease_classification/cnn/results/all998_dropout0.25_lr0.003_small_cnn_eca/final_report.md) | 204 bands | AdamW lr 0.003, weight decay 0.01, dropout 0.25 | 5 seeds × 5 folds | 0.8202 | 0.685 ± 0.013 | 0.397 ± 0.038 |
+| [CNN + ECA, attention pool](../disease_classification/cnn/results/all998_dropout0.25_lr0.0003_wd0.0001_small_cnn_eca/final_report.md) | 204 bands | AdamW lr 0.0003, weight decay 0.0001, dropout 0.25 | 5 seeds × 5 folds | 0.8207 | 0.688 ± 0.019 | 0.423 ± 0.023 |
+| [CNN + ECA, attention pool](../disease_classification/cnn/results/all998_dropout0.25_lr0.0003_wd0.1_small_cnn_eca/final_report.md) | 204 bands | AdamW lr 0.0003, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 0.8220 | 0.693 ± 0.023 | 0.408 ± 0.028 |
 | [CNN + ECA, attention pool](../disease_classification/cnn/results/all998_small_cnn_eca/final_report.md) | 204 bands | AdamW lr 0.001, weight decay 0.01, dropout 0.5 | 5 seeds × 5 folds | 0.8221 | 0.693 ± 0.024 | 0.421 ± 0.027 |
+| [CNN + ECA, attention pool](../disease_classification/cnn/results/all998_lr0.0003_wd0.1_small_cnn_eca/final_report.md) | 204 bands | AdamW lr 0.0003, weight decay 0.1, dropout 0.5 | 5 seeds × 5 folds | 0.8254 | 0.702 ± 0.019 | 0.417 ± 0.020 |
+| [CNN + ECA, mean pool](../disease_classification/cnn/results/all998_dropout0.25_lr0.0003_wd0.0001_small_cnn_eca/final_report.md) | 204 bands | AdamW lr 0.0003, weight decay 0.0001, dropout 0.25 | 5 seeds × 5 folds | 0.8094 | 0.690 ± 0.013 | 0.450 ± 0.023 |
+| [CNN + ECA, mean pool](../disease_classification/cnn/results/all998_dropout0.25_small_cnn_eca/final_report.md) | 204 bands | AdamW lr 0.001, weight decay 0.01, dropout 0.25 | 5 seeds × 5 folds | 0.8153 | 0.682 ± 0.014 | 0.416 ± 0.021 |
+| [CNN + ECA, mean pool](../disease_classification/cnn/results/all998_lr0.0003_small_cnn_eca/final_report.md) | 204 bands | AdamW lr 0.0003, weight decay 0.01, dropout 0.5 | 5 seeds × 5 folds | 0.8156 | 0.705 ± 0.021 | 0.431 ± 0.042 |
+| [CNN + ECA, mean pool](../disease_classification/cnn/results/all998_dropout0.25_lr0.0003_wd0.1_small_cnn_eca/final_report.md) | 204 bands | AdamW lr 0.0003, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 0.8165 | 0.694 ± 0.023 | 0.429 ± 0.031 |
+| [CNN + ECA, mean pool](../disease_classification/cnn/results/all998_dropout0.25_lr0.0003_small_cnn_eca/final_report.md) | 204 bands | AdamW lr 0.0003, weight decay 0.01, dropout 0.25 | 5 seeds × 5 folds | 0.8168 | 0.687 ± 0.020 | 0.453 ± 0.029 |
+| [CNN + ECA, mean pool](../disease_classification/cnn/results/all998_lr0.0003_wd0.1_small_cnn_eca/final_report.md) | 204 bands | AdamW lr 0.0003, weight decay 0.1, dropout 0.5 | 5 seeds × 5 folds | 0.8185 | 0.686 ± 0.029 | 0.419 ± 0.029 |
+| [CNN + ECA, mean pool](../disease_classification/cnn/results/all998_dropout0.25_lr0.003_wd0.1_small_cnn_eca/final_report.md) | 204 bands | AdamW lr 0.003, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 0.8187 | 0.705 ± 0.011 | 0.402 ± 0.022 |
+| [CNN + ECA, mean pool](../disease_classification/cnn/results/all998_lr0.0003_wd0.0001_small_cnn_eca/final_report.md) | 204 bands | AdamW lr 0.0003, weight decay 0.0001, dropout 0.5 | 5 seeds × 5 folds | 0.8199 | 0.695 ± 0.019 | 0.418 ± 0.012 |
 | [CNN + ECA, mean pool](../disease_classification/cnn/results/all998_small_cnn_eca/final_report.md) | 204 bands | AdamW lr 0.001, weight decay 0.01, dropout 0.5 | 5 seeds × 5 folds | 0.8201 | 0.702 ± 0.022 | 0.409 ± 0.009 |
+| [CNN + ECA, mean pool](../disease_classification/cnn/results/all998_wd0.0001_small_cnn_eca/final_report.md) | 204 bands | AdamW lr 0.001, weight decay 0.0001, dropout 0.5 | 5 seeds × 5 folds | 0.8222 | 0.704 ± 0.022 | 0.414 ± 0.016 |
+| [CNN + ECA, mean pool](../disease_classification/cnn/results/all998_dropout0.25_wd0.1_small_cnn_eca/final_report.md) | 204 bands | AdamW lr 0.001, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 0.8223 | 0.688 ± 0.032 | 0.420 ± 0.014 |
+| [CNN + ECA, mean pool](../disease_classification/cnn/results/all998_dropout0.25_lr0.003_small_cnn_eca/final_report.md) | 204 bands | AdamW lr 0.003, weight decay 0.01, dropout 0.25 | 5 seeds × 5 folds | 0.8225 | 0.692 ± 0.028 | 0.422 ± 0.020 |
+| [CNN + ECA, mean pool](../disease_classification/cnn/results/all998_lr0.003_small_cnn_eca/final_report.md) | 204 bands | AdamW lr 0.003, weight decay 0.01, dropout 0.5 | 5 seeds × 5 folds | 0.8242 | 0.686 ± 0.028 | 0.431 ± 0.017 |
+| [CNN + ECA, mean pool](../disease_classification/cnn/results/all998_dropout0.25_wd0.0001_small_cnn_eca/final_report.md) | 204 bands | AdamW lr 0.001, weight decay 0.0001, dropout 0.25 | 5 seeds × 5 folds | 0.8245 | 0.687 ± 0.015 | 0.405 ± 0.030 |
+| [CNN + ECA, mean pool](../disease_classification/cnn/results/all998_lr0.003_wd0.1_small_cnn_eca/final_report.md) | 204 bands | AdamW lr 0.003, weight decay 0.1, dropout 0.5 | 5 seeds × 5 folds | 0.8250 | 0.689 ± 0.019 | 0.409 ± 0.009 |
+| [CNN + ECA, mean pool](../disease_classification/cnn/results/all998_dropout0.25_lr0.003_wd0.0001_small_cnn_eca/final_report.md) | 204 bands | AdamW lr 0.003, weight decay 0.0001, dropout 0.25 | 5 seeds × 5 folds | 0.8268 | 0.685 ± 0.023 | 0.432 ± 0.036 |
+| [CNN + ECA, mean pool](../disease_classification/cnn/results/all998_wd0.1_small_cnn_eca/final_report.md) | 204 bands | AdamW lr 0.001, weight decay 0.1, dropout 0.5 | 5 seeds × 5 folds | 0.8323 | 0.688 ± 0.016 | 0.405 ± 0.014 |
+| [CNN + ECA, mean pool](../disease_classification/cnn/results/all998_lr0.003_wd0.0001_small_cnn_eca/final_report.md) | 204 bands | AdamW lr 0.003, weight decay 0.0001, dropout 0.5 | 5 seeds × 5 folds | 0.8330 | 0.703 ± 0.023 | 0.436 ± 0.012 |
 | [CNN, attention pool](../disease_classification/cnn/results/all998_dropout0.25_wd0.1/final_report.md) | 204 bands | AdamW lr 0.001, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 0.8093 | 0.719 ± 0.017 | 0.439 ± 0.024 |
 | [CNN, attention pool](../disease_classification/cnn/results/all998_wd0.1/final_report.md) | 204 bands | AdamW lr 0.001, weight decay 0.1, dropout 0.5 | 5 seeds × 5 folds | 0.8137 | 0.701 ± 0.024 | 0.415 ± 0.021 |
 | [CNN, attention pool](../disease_classification/cnn/results/all998_lr0.003_wd0.1/final_report.md) | 204 bands | AdamW lr 0.003, weight decay 0.1, dropout 0.5 | 5 seeds × 5 folds | 0.8147 | 0.692 ± 0.025 | 0.422 ± 0.025 |
@@ -1886,10 +2146,78 @@ AdamW:
 | [CNN, mean pool](../disease_classification/cnn/results/all998_wd0.1/final_report.md) | 204 bands | AdamW lr 0.001, weight decay 0.1, dropout 0.5 | 5 seeds × 5 folds | 0.8310 | 0.686 ± 0.016 | 0.423 ± 0.028 |
 | [CNN, mean pool](../disease_classification/cnn/results/all998_lr0.003_wd0.1/final_report.md) | 204 bands | AdamW lr 0.003, weight decay 0.1, dropout 0.5 | 5 seeds × 5 folds | 0.8354 | 0.689 ± 0.031 | 0.399 ± 0.020 |
 | [CNN, mean pool](../disease_classification/cnn/results/all998_wd0.0001/final_report.md) | 204 bands | AdamW lr 0.001, weight decay 0.0001, dropout 0.5 | 5 seeds × 5 folds | 0.8392 | 0.688 ± 0.011 | 0.401 ± 0.021 |
+| [small ResNet + CBAM, attention pool](../disease_classification/cnn/results/all998_dropout0.25_lr0.003_wd0.0001_small_resnet_cbam/final_report.md) | 204 bands | AdamW lr 0.003, weight decay 0.0001, dropout 0.25 | 5 seeds × 5 folds | 0.8077 | 0.686 ± 0.012 | 0.427 ± 0.039 |
+| [small ResNet + CBAM, attention pool](../disease_classification/cnn/results/all998_dropout0.25_lr0.003_small_resnet_cbam/final_report.md) | 204 bands | AdamW lr 0.003, weight decay 0.01, dropout 0.25 | 5 seeds × 5 folds | 0.8085 | 0.694 ± 0.013 | 0.438 ± 0.023 |
+| [small ResNet + CBAM, attention pool](../disease_classification/cnn/results/all998_dropout0.25_lr0.003_wd0.1_small_resnet_cbam/final_report.md) | 204 bands | AdamW lr 0.003, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 0.8099 | 0.681 ± 0.016 | 0.443 ± 0.034 |
+| [small ResNet + CBAM, attention pool](../disease_classification/cnn/results/all998_dropout0.25_small_resnet_cbam/final_report.md) | 204 bands | AdamW lr 0.001, weight decay 0.01, dropout 0.25 | 5 seeds × 5 folds | 0.8142 | 0.691 ± 0.018 | 0.437 ± 0.031 |
+| [small ResNet + CBAM, attention pool](../disease_classification/cnn/results/all998_lr0.0003_small_resnet_cbam/final_report.md) | 204 bands | AdamW lr 0.0003, weight decay 0.01, dropout 0.5 | 5 seeds × 5 folds | 0.8151 | 0.702 ± 0.016 | 0.436 ± 0.028 |
+| [small ResNet + CBAM, attention pool](../disease_classification/cnn/results/all998_dropout0.25_wd0.1_small_resnet_cbam/final_report.md) | 204 bands | AdamW lr 0.001, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 0.8159 | 0.683 ± 0.025 | 0.417 ± 0.033 |
+| [small ResNet + CBAM, attention pool](../disease_classification/cnn/results/all998_lr0.003_small_resnet_cbam/final_report.md) | 204 bands | AdamW lr 0.003, weight decay 0.01, dropout 0.5 | 5 seeds × 5 folds | 0.8163 | 0.708 ± 0.033 | 0.460 ± 0.021 |
+| [small ResNet + CBAM, attention pool](../disease_classification/cnn/results/all998_dropout0.25_wd0.0001_small_resnet_cbam/final_report.md) | 204 bands | AdamW lr 0.001, weight decay 0.0001, dropout 0.25 | 5 seeds × 5 folds | 0.8180 | 0.701 ± 0.024 | 0.434 ± 0.024 |
+| [small ResNet + CBAM, attention pool](../disease_classification/cnn/results/all998_lr0.0003_wd0.1_small_resnet_cbam/final_report.md) | 204 bands | AdamW lr 0.0003, weight decay 0.1, dropout 0.5 | 5 seeds × 5 folds | 0.8204 | 0.696 ± 0.027 | 0.440 ± 0.032 |
+| [small ResNet + CBAM, attention pool](../disease_classification/cnn/results/all998_dropout0.25_lr0.0003_small_resnet_cbam/final_report.md) | 204 bands | AdamW lr 0.0003, weight decay 0.01, dropout 0.25 | 5 seeds × 5 folds | 0.8215 | 0.702 ± 0.033 | 0.398 ± 0.019 |
+| [small ResNet + CBAM, attention pool](../disease_classification/cnn/results/all998_lr0.003_wd0.0001_small_resnet_cbam/final_report.md) | 204 bands | AdamW lr 0.003, weight decay 0.0001, dropout 0.5 | 5 seeds × 5 folds | 0.8217 | 0.688 ± 0.017 | 0.419 ± 0.025 |
 | [small ResNet + CBAM, attention pool](../disease_classification/cnn/results/all998_small_resnet_cbam/final_report.md) | 204 bands | AdamW lr 0.001, weight decay 0.01, dropout 0.5 | 5 seeds × 5 folds | 0.8231 | 0.705 ± 0.025 | 0.434 ± 0.028 |
+| [small ResNet + CBAM, attention pool](../disease_classification/cnn/results/all998_wd0.1_small_resnet_cbam/final_report.md) | 204 bands | AdamW lr 0.001, weight decay 0.1, dropout 0.5 | 5 seeds × 5 folds | 0.8236 | 0.680 ± 0.031 | 0.420 ± 0.031 |
+| [small ResNet + CBAM, attention pool](../disease_classification/cnn/results/all998_wd0.0001_small_resnet_cbam/final_report.md) | 204 bands | AdamW lr 0.001, weight decay 0.0001, dropout 0.5 | 5 seeds × 5 folds | 0.8256 | 0.694 ± 0.022 | 0.431 ± 0.023 |
+| [small ResNet + CBAM, attention pool](../disease_classification/cnn/results/all998_lr0.003_wd0.1_small_resnet_cbam/final_report.md) | 204 bands | AdamW lr 0.003, weight decay 0.1, dropout 0.5 | 5 seeds × 5 folds | 0.8260 | 0.710 ± 0.043 | 0.447 ± 0.010 |
+| [small ResNet + CBAM, attention pool](../disease_classification/cnn/results/all998_lr0.0003_wd0.0001_small_resnet_cbam/final_report.md) | 204 bands | AdamW lr 0.0003, weight decay 0.0001, dropout 0.5 | 5 seeds × 5 folds | 0.8280 | 0.701 ± 0.033 | 0.432 ± 0.045 |
+| [small ResNet + CBAM, attention pool](../disease_classification/cnn/results/all998_dropout0.25_lr0.0003_wd0.1_small_resnet_cbam/final_report.md) | 204 bands | AdamW lr 0.0003, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 0.8280 | 0.706 ± 0.030 | 0.423 ± 0.042 |
+| [small ResNet + CBAM, attention pool](../disease_classification/cnn/results/all998_dropout0.25_lr0.0003_wd0.0001_small_resnet_cbam/final_report.md) | 204 bands | AdamW lr 0.0003, weight decay 0.0001, dropout 0.25 | 5 seeds × 5 folds | 0.8301 | 0.693 ± 0.020 | 0.420 ± 0.041 |
+| [small ResNet + CBAM, mean pool](../disease_classification/cnn/results/all998_lr0.003_wd0.1_small_resnet_cbam/final_report.md) | 204 bands | AdamW lr 0.003, weight decay 0.1, dropout 0.5 | 5 seeds × 5 folds | 0.8121 | 0.689 ± 0.018 | 0.437 ± 0.032 |
+| [small ResNet + CBAM, mean pool](../disease_classification/cnn/results/all998_dropout0.25_lr0.003_wd0.0001_small_resnet_cbam/final_report.md) | 204 bands | AdamW lr 0.003, weight decay 0.0001, dropout 0.25 | 5 seeds × 5 folds | 0.8136 | 0.686 ± 0.025 | 0.439 ± 0.023 |
+| [small ResNet + CBAM, mean pool](../disease_classification/cnn/results/all998_lr0.003_wd0.0001_small_resnet_cbam/final_report.md) | 204 bands | AdamW lr 0.003, weight decay 0.0001, dropout 0.5 | 5 seeds × 5 folds | 0.8154 | 0.693 ± 0.011 | 0.442 ± 0.024 |
+| [small ResNet + CBAM, mean pool](../disease_classification/cnn/results/all998_wd0.0001_small_resnet_cbam/final_report.md) | 204 bands | AdamW lr 0.001, weight decay 0.0001, dropout 0.5 | 5 seeds × 5 folds | 0.8156 | 0.664 ± 0.033 | 0.428 ± 0.014 |
+| [small ResNet + CBAM, mean pool](../disease_classification/cnn/results/all998_wd0.1_small_resnet_cbam/final_report.md) | 204 bands | AdamW lr 0.001, weight decay 0.1, dropout 0.5 | 5 seeds × 5 folds | 0.8167 | 0.694 ± 0.021 | 0.399 ± 0.014 |
+| [small ResNet + CBAM, mean pool](../disease_classification/cnn/results/all998_dropout0.25_small_resnet_cbam/final_report.md) | 204 bands | AdamW lr 0.001, weight decay 0.01, dropout 0.25 | 5 seeds × 5 folds | 0.8175 | 0.691 ± 0.014 | 0.421 ± 0.025 |
+| [small ResNet + CBAM, mean pool](../disease_classification/cnn/results/all998_dropout0.25_wd0.0001_small_resnet_cbam/final_report.md) | 204 bands | AdamW lr 0.001, weight decay 0.0001, dropout 0.25 | 5 seeds × 5 folds | 0.8188 | 0.692 ± 0.022 | 0.419 ± 0.023 |
+| [small ResNet + CBAM, mean pool](../disease_classification/cnn/results/all998_dropout0.25_wd0.1_small_resnet_cbam/final_report.md) | 204 bands | AdamW lr 0.001, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 0.8200 | 0.695 ± 0.020 | 0.425 ± 0.017 |
 | [small ResNet + CBAM, mean pool](../disease_classification/cnn/results/all998_small_resnet_cbam/final_report.md) | 204 bands | AdamW lr 0.001, weight decay 0.01, dropout 0.5 | 5 seeds × 5 folds | 0.8207 | 0.681 ± 0.014 | 0.406 ± 0.019 |
+| [small ResNet + CBAM, mean pool](../disease_classification/cnn/results/all998_dropout0.25_lr0.003_small_resnet_cbam/final_report.md) | 204 bands | AdamW lr 0.003, weight decay 0.01, dropout 0.25 | 5 seeds × 5 folds | 0.8211 | 0.669 ± 0.016 | 0.447 ± 0.024 |
+| [small ResNet + CBAM, mean pool](../disease_classification/cnn/results/all998_lr0.0003_wd0.1_small_resnet_cbam/final_report.md) | 204 bands | AdamW lr 0.0003, weight decay 0.1, dropout 0.5 | 5 seeds × 5 folds | 0.8215 | 0.696 ± 0.033 | 0.423 ± 0.031 |
+| [small ResNet + CBAM, mean pool](../disease_classification/cnn/results/all998_lr0.003_small_resnet_cbam/final_report.md) | 204 bands | AdamW lr 0.003, weight decay 0.01, dropout 0.5 | 5 seeds × 5 folds | 0.8216 | 0.694 ± 0.021 | 0.444 ± 0.017 |
+| [small ResNet + CBAM, mean pool](../disease_classification/cnn/results/all998_lr0.0003_small_resnet_cbam/final_report.md) | 204 bands | AdamW lr 0.0003, weight decay 0.01, dropout 0.5 | 5 seeds × 5 folds | 0.8243 | 0.701 ± 0.029 | 0.422 ± 0.038 |
+| [small ResNet + CBAM, mean pool](../disease_classification/cnn/results/all998_dropout0.25_lr0.0003_wd0.0001_small_resnet_cbam/final_report.md) | 204 bands | AdamW lr 0.0003, weight decay 0.0001, dropout 0.25 | 5 seeds × 5 folds | 0.8252 | 0.704 ± 0.021 | 0.433 ± 0.045 |
+| [small ResNet + CBAM, mean pool](../disease_classification/cnn/results/all998_dropout0.25_lr0.0003_wd0.1_small_resnet_cbam/final_report.md) | 204 bands | AdamW lr 0.0003, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 0.8257 | 0.698 ± 0.011 | 0.431 ± 0.029 |
+| [small ResNet + CBAM, mean pool](../disease_classification/cnn/results/all998_dropout0.25_lr0.003_wd0.1_small_resnet_cbam/final_report.md) | 204 bands | AdamW lr 0.003, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 0.8274 | 0.681 ± 0.032 | 0.435 ± 0.019 |
+| [small ResNet + CBAM, mean pool](../disease_classification/cnn/results/all998_lr0.0003_wd0.0001_small_resnet_cbam/final_report.md) | 204 bands | AdamW lr 0.0003, weight decay 0.0001, dropout 0.5 | 5 seeds × 5 folds | 0.8286 | 0.696 ± 0.028 | 0.398 ± 0.039 |
+| [small ResNet + CBAM, mean pool](../disease_classification/cnn/results/all998_dropout0.25_lr0.0003_small_resnet_cbam/final_report.md) | 204 bands | AdamW lr 0.0003, weight decay 0.01, dropout 0.25 | 5 seeds × 5 folds | 0.8319 | 0.689 ± 0.015 | 0.414 ± 0.041 |
+| [small ResNet + ECA, attention pool](../disease_classification/cnn/results/all998_lr0.0003_wd0.0001_small_resnet_eca/final_report.md) | 204 bands | AdamW lr 0.0003, weight decay 0.0001, dropout 0.5 | 5 seeds × 5 folds | 0.8141 | 0.707 ± 0.023 | 0.422 ± 0.026 |
+| [small ResNet + ECA, attention pool](../disease_classification/cnn/results/all998_dropout0.25_lr0.003_wd0.1_small_resnet_eca/final_report.md) | 204 bands | AdamW lr 0.003, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 0.8143 | 0.696 ± 0.014 | 0.449 ± 0.017 |
+| [small ResNet + ECA, attention pool](../disease_classification/cnn/results/all998_wd0.1_small_resnet_eca/final_report.md) | 204 bands | AdamW lr 0.001, weight decay 0.1, dropout 0.5 | 5 seeds × 5 folds | 0.8157 | 0.699 ± 0.015 | 0.435 ± 0.037 |
+| [small ResNet + ECA, attention pool](../disease_classification/cnn/results/all998_wd0.0001_small_resnet_eca/final_report.md) | 204 bands | AdamW lr 0.001, weight decay 0.0001, dropout 0.5 | 5 seeds × 5 folds | 0.8160 | 0.700 ± 0.023 | 0.440 ± 0.045 |
+| [small ResNet + ECA, attention pool](../disease_classification/cnn/results/all998_dropout0.25_lr0.003_wd0.0001_small_resnet_eca/final_report.md) | 204 bands | AdamW lr 0.003, weight decay 0.0001, dropout 0.25 | 5 seeds × 5 folds | 0.8161 | 0.681 ± 0.013 | 0.437 ± 0.024 |
+| [small ResNet + ECA, attention pool](../disease_classification/cnn/results/all998_lr0.0003_wd0.1_small_resnet_eca/final_report.md) | 204 bands | AdamW lr 0.0003, weight decay 0.1, dropout 0.5 | 5 seeds × 5 folds | 0.8172 | 0.702 ± 0.026 | 0.428 ± 0.037 |
+| [small ResNet + ECA, attention pool](../disease_classification/cnn/results/all998_lr0.0003_small_resnet_eca/final_report.md) | 204 bands | AdamW lr 0.0003, weight decay 0.01, dropout 0.5 | 5 seeds × 5 folds | 0.8176 | 0.707 ± 0.028 | 0.434 ± 0.020 |
+| [small ResNet + ECA, attention pool](../disease_classification/cnn/results/all998_dropout0.25_small_resnet_eca/final_report.md) | 204 bands | AdamW lr 0.001, weight decay 0.01, dropout 0.25 | 5 seeds × 5 folds | 0.8180 | 0.689 ± 0.023 | 0.449 ± 0.022 |
 | [small ResNet + ECA, attention pool](../disease_classification/cnn/results/all998_small_resnet_eca/final_report.md) | 204 bands | AdamW lr 0.001, weight decay 0.01, dropout 0.5 | 5 seeds × 5 folds | 0.8184 | 0.701 ± 0.019 | 0.396 ± 0.020 |
+| [small ResNet + ECA, attention pool](../disease_classification/cnn/results/all998_dropout0.25_lr0.003_small_resnet_eca/final_report.md) | 204 bands | AdamW lr 0.003, weight decay 0.01, dropout 0.25 | 5 seeds × 5 folds | 0.8189 | 0.692 ± 0.020 | 0.425 ± 0.019 |
+| [small ResNet + ECA, attention pool](../disease_classification/cnn/results/all998_lr0.003_wd0.0001_small_resnet_eca/final_report.md) | 204 bands | AdamW lr 0.003, weight decay 0.0001, dropout 0.5 | 5 seeds × 5 folds | 0.8203 | 0.685 ± 0.023 | 0.430 ± 0.024 |
+| [small ResNet + ECA, attention pool](../disease_classification/cnn/results/all998_lr0.003_wd0.1_small_resnet_eca/final_report.md) | 204 bands | AdamW lr 0.003, weight decay 0.1, dropout 0.5 | 5 seeds × 5 folds | 0.8229 | 0.706 ± 0.026 | 0.435 ± 0.014 |
+| [small ResNet + ECA, attention pool](../disease_classification/cnn/results/all998_dropout0.25_wd0.1_small_resnet_eca/final_report.md) | 204 bands | AdamW lr 0.001, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 0.8252 | 0.687 ± 0.018 | 0.441 ± 0.007 |
+| [small ResNet + ECA, attention pool](../disease_classification/cnn/results/all998_dropout0.25_lr0.0003_wd0.1_small_resnet_eca/final_report.md) | 204 bands | AdamW lr 0.0003, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 0.8270 | 0.708 ± 0.018 | 0.443 ± 0.017 |
+| [small ResNet + ECA, attention pool](../disease_classification/cnn/results/all998_lr0.003_small_resnet_eca/final_report.md) | 204 bands | AdamW lr 0.003, weight decay 0.01, dropout 0.5 | 5 seeds × 5 folds | 0.8296 | 0.692 ± 0.013 | 0.428 ± 0.031 |
+| [small ResNet + ECA, attention pool](../disease_classification/cnn/results/all998_dropout0.25_lr0.0003_wd0.0001_small_resnet_eca/final_report.md) | 204 bands | AdamW lr 0.0003, weight decay 0.0001, dropout 0.25 | 5 seeds × 5 folds | 0.8298 | 0.705 ± 0.021 | 0.464 ± 0.014 |
+| [small ResNet + ECA, attention pool](../disease_classification/cnn/results/all998_dropout0.25_lr0.0003_small_resnet_eca/final_report.md) | 204 bands | AdamW lr 0.0003, weight decay 0.01, dropout 0.25 | 5 seeds × 5 folds | 0.8302 | 0.715 ± 0.008 | 0.445 ± 0.019 |
+| [small ResNet + ECA, attention pool](../disease_classification/cnn/results/all998_dropout0.25_wd0.0001_small_resnet_eca/final_report.md) | 204 bands | AdamW lr 0.001, weight decay 0.0001, dropout 0.25 | 5 seeds × 5 folds | 0.8334 | 0.693 ± 0.019 | 0.421 ± 0.011 |
+| [small ResNet + ECA, mean pool](../disease_classification/cnn/results/all998_dropout0.25_lr0.003_small_resnet_eca/final_report.md) | 204 bands | AdamW lr 0.003, weight decay 0.01, dropout 0.25 | 5 seeds × 5 folds | 0.8139 | 0.668 ± 0.017 | 0.427 ± 0.043 |
+| [small ResNet + ECA, mean pool](../disease_classification/cnn/results/all998_lr0.0003_small_resnet_eca/final_report.md) | 204 bands | AdamW lr 0.0003, weight decay 0.01, dropout 0.5 | 5 seeds × 5 folds | 0.8144 | 0.699 ± 0.017 | 0.420 ± 0.031 |
+| [small ResNet + ECA, mean pool](../disease_classification/cnn/results/all998_lr0.0003_wd0.0001_small_resnet_eca/final_report.md) | 204 bands | AdamW lr 0.0003, weight decay 0.0001, dropout 0.5 | 5 seeds × 5 folds | 0.8163 | 0.700 ± 0.010 | 0.419 ± 0.017 |
+| [small ResNet + ECA, mean pool](../disease_classification/cnn/results/all998_dropout0.25_small_resnet_eca/final_report.md) | 204 bands | AdamW lr 0.001, weight decay 0.01, dropout 0.25 | 5 seeds × 5 folds | 0.8166 | 0.705 ± 0.023 | 0.448 ± 0.024 |
+| [small ResNet + ECA, mean pool](../disease_classification/cnn/results/all998_dropout0.25_lr0.003_wd0.0001_small_resnet_eca/final_report.md) | 204 bands | AdamW lr 0.003, weight decay 0.0001, dropout 0.25 | 5 seeds × 5 folds | 0.8168 | 0.680 ± 0.019 | 0.408 ± 0.025 |
+| [small ResNet + ECA, mean pool](../disease_classification/cnn/results/all998_dropout0.25_wd0.0001_small_resnet_eca/final_report.md) | 204 bands | AdamW lr 0.001, weight decay 0.0001, dropout 0.25 | 5 seeds × 5 folds | 0.8178 | 0.713 ± 0.015 | 0.446 ± 0.015 |
+| [small ResNet + ECA, mean pool](../disease_classification/cnn/results/all998_wd0.1_small_resnet_eca/final_report.md) | 204 bands | AdamW lr 0.001, weight decay 0.1, dropout 0.5 | 5 seeds × 5 folds | 0.8179 | 0.689 ± 0.017 | 0.436 ± 0.024 |
+| [small ResNet + ECA, mean pool](../disease_classification/cnn/results/all998_lr0.0003_wd0.1_small_resnet_eca/final_report.md) | 204 bands | AdamW lr 0.0003, weight decay 0.1, dropout 0.5 | 5 seeds × 5 folds | 0.8185 | 0.706 ± 0.012 | 0.424 ± 0.015 |
+| [small ResNet + ECA, mean pool](../disease_classification/cnn/results/all998_dropout0.25_lr0.0003_small_resnet_eca/final_report.md) | 204 bands | AdamW lr 0.0003, weight decay 0.01, dropout 0.25 | 5 seeds × 5 folds | 0.8187 | 0.709 ± 0.020 | 0.440 ± 0.022 |
+| [small ResNet + ECA, mean pool](../disease_classification/cnn/results/all998_dropout0.25_lr0.0003_wd0.1_small_resnet_eca/final_report.md) | 204 bands | AdamW lr 0.0003, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 0.8201 | 0.701 ± 0.018 | 0.448 ± 0.006 |
+| [small ResNet + ECA, mean pool](../disease_classification/cnn/results/all998_dropout0.25_lr0.003_wd0.1_small_resnet_eca/final_report.md) | 204 bands | AdamW lr 0.003, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 0.8220 | 0.675 ± 0.028 | 0.430 ± 0.031 |
 | [small ResNet + ECA, mean pool](../disease_classification/cnn/results/all998_small_resnet_eca/final_report.md) | 204 bands | AdamW lr 0.001, weight decay 0.01, dropout 0.5 | 5 seeds × 5 folds | 0.8221 | 0.697 ± 0.018 | 0.432 ± 0.033 |
+| [small ResNet + ECA, mean pool](../disease_classification/cnn/results/all998_lr0.003_wd0.0001_small_resnet_eca/final_report.md) | 204 bands | AdamW lr 0.003, weight decay 0.0001, dropout 0.5 | 5 seeds × 5 folds | 0.8225 | 0.684 ± 0.015 | 0.418 ± 0.034 |
+| [small ResNet + ECA, mean pool](../disease_classification/cnn/results/all998_dropout0.25_wd0.1_small_resnet_eca/final_report.md) | 204 bands | AdamW lr 0.001, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 0.8232 | 0.706 ± 0.025 | 0.426 ± 0.028 |
+| [small ResNet + ECA, mean pool](../disease_classification/cnn/results/all998_dropout0.25_lr0.0003_wd0.0001_small_resnet_eca/final_report.md) | 204 bands | AdamW lr 0.0003, weight decay 0.0001, dropout 0.25 | 5 seeds × 5 folds | 0.8233 | 0.693 ± 0.013 | 0.435 ± 0.020 |
+| [small ResNet + ECA, mean pool](../disease_classification/cnn/results/all998_wd0.0001_small_resnet_eca/final_report.md) | 204 bands | AdamW lr 0.001, weight decay 0.0001, dropout 0.5 | 5 seeds × 5 folds | 0.8239 | 0.697 ± 0.016 | 0.433 ± 0.039 |
+| [small ResNet + ECA, mean pool](../disease_classification/cnn/results/all998_lr0.003_small_resnet_eca/final_report.md) | 204 bands | AdamW lr 0.003, weight decay 0.01, dropout 0.5 | 5 seeds × 5 folds | 0.8241 | 0.707 ± 0.013 | 0.422 ± 0.034 |
+| [small ResNet + ECA, mean pool](../disease_classification/cnn/results/all998_lr0.003_wd0.1_small_resnet_eca/final_report.md) | 204 bands | AdamW lr 0.003, weight decay 0.1, dropout 0.5 | 5 seeds × 5 folds | 0.8285 | 0.688 ± 0.031 | 0.414 ± 0.021 |
 | [small ResNet, attention pool](../disease_classification/cnn/results/all998_lr0.0003_wd0.1_small_resnet/final_report.md) | 204 bands | AdamW lr 0.0003, weight decay 0.1, dropout 0.5 | 5 seeds × 5 folds | 0.8145 | 0.713 ± 0.012 | 0.445 ± 0.013 |
 | [small ResNet, attention pool](../disease_classification/cnn/results/all998_dropout0.25_lr0.0003_wd0.0001_small_resnet/final_report.md) | 204 bands | AdamW lr 0.0003, weight decay 0.0001, dropout 0.25 | 5 seeds × 5 folds | 0.8161 | 0.699 ± 0.022 | 0.446 ± 0.012 |
 | [small ResNet, attention pool](../disease_classification/cnn/results/all998_dropout0.25_lr0.003_small_resnet/final_report.md) | 204 bands | AdamW lr 0.003, weight decay 0.01, dropout 0.25 | 5 seeds × 5 folds | 0.8162 | 0.694 ± 0.019 | 0.441 ± 0.017 |
@@ -1926,6 +2254,222 @@ AdamW:
 | [small ResNet, mean pool](../disease_classification/cnn/results/all998_lr0.003_wd0.1_small_resnet/final_report.md) | 204 bands | AdamW lr 0.003, weight decay 0.1, dropout 0.5 | 5 seeds × 5 folds | 0.8325 | 0.689 ± 0.015 | 0.430 ± 0.041 |
 | [small ResNet, mean pool](../disease_classification/cnn/results/all998_lr0.003_wd0.0001_small_resnet/final_report.md) | 204 bands | AdamW lr 0.003, weight decay 0.0001, dropout 0.5 | 5 seeds × 5 folds | 0.8325 | 0.670 ± 0.035 | 0.411 ± 0.033 |
 | [small ResNet, mean pool](../disease_classification/cnn/results/all998_dropout0.25_lr0.003_wd0.1_small_resnet/final_report.md) | 204 bands | AdamW lr 0.003, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 0.8328 | 0.677 ± 0.043 | 0.430 ± 0.032 |
+| [CNN + CBAM, attention pool](../disease_classification/cnn/results/all998_rgb_dropout0.25_wd0.1_small_cnn_cbam/final_report.md) | RGB | AdamW lr 0.001, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 0.8507 | 0.681 ± 0.013 | 0.387 ± 0.021 |
+| [CNN + CBAM, attention pool](../disease_classification/cnn/results/all998_rgb_wd0.0001_small_cnn_cbam/final_report.md) | RGB | AdamW lr 0.001, weight decay 0.0001, dropout 0.5 | 5 seeds × 5 folds | 0.8513 | 0.681 ± 0.014 | 0.392 ± 0.025 |
+| [CNN + CBAM, attention pool](../disease_classification/cnn/results/all998_rgb_dropout0.25_wd0.0001_small_cnn_cbam/final_report.md) | RGB | AdamW lr 0.001, weight decay 0.0001, dropout 0.25 | 5 seeds × 5 folds | 0.8527 | 0.698 ± 0.013 | 0.399 ± 0.026 |
+| [CNN + CBAM, attention pool](../disease_classification/cnn/results/all998_rgb_dropout0.25_lr0.0003_wd0.1_small_cnn_cbam/final_report.md) | RGB | AdamW lr 0.0003, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 0.8556 | 0.684 ± 0.016 | 0.389 ± 0.036 |
+| [CNN + CBAM, attention pool](../disease_classification/cnn/results/all998_rgb_small_cnn_cbam/final_report.md) | RGB | AdamW lr 0.001, weight decay 0.01, dropout 0.5 | 5 seeds × 5 folds | 0.8563 | 0.689 ± 0.016 | 0.385 ± 0.006 |
+| [CNN + CBAM, attention pool](../disease_classification/cnn/results/all998_rgb_dropout0.25_lr0.0003_wd0.0001_small_cnn_cbam/final_report.md) | RGB | AdamW lr 0.0003, weight decay 0.0001, dropout 0.25 | 5 seeds × 5 folds | 0.8564 | 0.694 ± 0.014 | 0.389 ± 0.025 |
+| [CNN + CBAM, attention pool](../disease_classification/cnn/results/all998_rgb_lr0.0003_small_cnn_cbam/final_report.md) | RGB | AdamW lr 0.0003, weight decay 0.01, dropout 0.5 | 5 seeds × 5 folds | 0.8581 | 0.697 ± 0.012 | 0.375 ± 0.023 |
+| [CNN + CBAM, attention pool](../disease_classification/cnn/results/all998_rgb_lr0.0003_wd0.1_small_cnn_cbam/final_report.md) | RGB | AdamW lr 0.0003, weight decay 0.1, dropout 0.5 | 5 seeds × 5 folds | 0.8583 | 0.704 ± 0.009 | 0.385 ± 0.018 |
+| [CNN + CBAM, attention pool](../disease_classification/cnn/results/all998_rgb_dropout0.25_lr0.0003_small_cnn_cbam/final_report.md) | RGB | AdamW lr 0.0003, weight decay 0.01, dropout 0.25 | 5 seeds × 5 folds | 0.8589 | 0.699 ± 0.006 | 0.373 ± 0.012 |
+| [CNN + CBAM, attention pool](../disease_classification/cnn/results/all998_rgb_dropout0.25_small_cnn_cbam/final_report.md) | RGB | AdamW lr 0.001, weight decay 0.01, dropout 0.25 | 5 seeds × 5 folds | 0.8592 | 0.693 ± 0.018 | 0.391 ± 0.032 |
+| [CNN + CBAM, attention pool](../disease_classification/cnn/results/all998_rgb_lr0.0003_wd0.0001_small_cnn_cbam/final_report.md) | RGB | AdamW lr 0.0003, weight decay 0.0001, dropout 0.5 | 5 seeds × 5 folds | 0.8596 | 0.706 ± 0.011 | 0.385 ± 0.007 |
+| [CNN + CBAM, attention pool](../disease_classification/cnn/results/all998_rgb_wd0.1_small_cnn_cbam/final_report.md) | RGB | AdamW lr 0.001, weight decay 0.1, dropout 0.5 | 5 seeds × 5 folds | 0.8603 | 0.681 ± 0.016 | 0.386 ± 0.013 |
+| [CNN + CBAM, attention pool](../disease_classification/cnn/results/all998_rgb_dropout0.25_lr0.003_wd0.1_small_cnn_cbam/final_report.md) | RGB | AdamW lr 0.003, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 0.8623 | 0.681 ± 0.013 | 0.396 ± 0.032 |
+| [CNN + CBAM, attention pool](../disease_classification/cnn/results/all998_rgb_lr0.003_wd0.1_small_cnn_cbam/final_report.md) | RGB | AdamW lr 0.003, weight decay 0.1, dropout 0.5 | 5 seeds × 5 folds | 0.8653 | 0.675 ± 0.025 | 0.388 ± 0.013 |
+| [CNN + CBAM, attention pool](../disease_classification/cnn/results/all998_rgb_lr0.003_small_cnn_cbam/final_report.md) | RGB | AdamW lr 0.003, weight decay 0.01, dropout 0.5 | 5 seeds × 5 folds | 0.8699 | 0.662 ± 0.009 | 0.397 ± 0.014 |
+| [CNN + CBAM, attention pool](../disease_classification/cnn/results/all998_rgb_dropout0.25_lr0.003_wd0.0001_small_cnn_cbam/final_report.md) | RGB | AdamW lr 0.003, weight decay 0.0001, dropout 0.25 | 5 seeds × 5 folds | 0.8703 | 0.680 ± 0.018 | 0.399 ± 0.027 |
+| [CNN + CBAM, attention pool](../disease_classification/cnn/results/all998_rgb_dropout0.25_lr0.003_small_cnn_cbam/final_report.md) | RGB | AdamW lr 0.003, weight decay 0.01, dropout 0.25 | 5 seeds × 5 folds | 0.8713 | 0.684 ± 0.013 | 0.399 ± 0.034 |
+| [CNN + CBAM, attention pool](../disease_classification/cnn/results/all998_rgb_lr0.003_wd0.0001_small_cnn_cbam/final_report.md) | RGB | AdamW lr 0.003, weight decay 0.0001, dropout 0.5 | 5 seeds × 5 folds | 0.8737 | 0.683 ± 0.024 | 0.406 ± 0.029 |
+| [CNN + CBAM, mean pool](../disease_classification/cnn/results/all998_rgb_dropout0.25_lr0.003_small_cnn_cbam/final_report.md) | RGB | AdamW lr 0.003, weight decay 0.01, dropout 0.25 | 5 seeds × 5 folds | 0.8527 | 0.676 ± 0.015 | 0.389 ± 0.011 |
+| [CNN + CBAM, mean pool](../disease_classification/cnn/results/all998_rgb_dropout0.25_lr0.003_wd0.1_small_cnn_cbam/final_report.md) | RGB | AdamW lr 0.003, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 0.8548 | 0.680 ± 0.010 | 0.411 ± 0.014 |
+| [CNN + CBAM, mean pool](../disease_classification/cnn/results/all998_rgb_dropout0.25_lr0.003_wd0.0001_small_cnn_cbam/final_report.md) | RGB | AdamW lr 0.003, weight decay 0.0001, dropout 0.25 | 5 seeds × 5 folds | 0.8592 | 0.682 ± 0.018 | 0.391 ± 0.013 |
+| [CNN + CBAM, mean pool](../disease_classification/cnn/results/all998_rgb_dropout0.25_wd0.0001_small_cnn_cbam/final_report.md) | RGB | AdamW lr 0.001, weight decay 0.0001, dropout 0.25 | 5 seeds × 5 folds | 0.8615 | 0.683 ± 0.018 | 0.390 ± 0.025 |
+| [CNN + CBAM, mean pool](../disease_classification/cnn/results/all998_rgb_lr0.0003_wd0.1_small_cnn_cbam/final_report.md) | RGB | AdamW lr 0.0003, weight decay 0.1, dropout 0.5 | 5 seeds × 5 folds | 0.8617 | 0.693 ± 0.012 | 0.396 ± 0.016 |
+| [CNN + CBAM, mean pool](../disease_classification/cnn/results/all998_rgb_dropout0.25_lr0.0003_small_cnn_cbam/final_report.md) | RGB | AdamW lr 0.0003, weight decay 0.01, dropout 0.25 | 5 seeds × 5 folds | 0.8621 | 0.701 ± 0.009 | 0.388 ± 0.014 |
+| [CNN + CBAM, mean pool](../disease_classification/cnn/results/all998_rgb_lr0.003_wd0.0001_small_cnn_cbam/final_report.md) | RGB | AdamW lr 0.003, weight decay 0.0001, dropout 0.5 | 5 seeds × 5 folds | 0.8624 | 0.676 ± 0.008 | 0.387 ± 0.028 |
+| [CNN + CBAM, mean pool](../disease_classification/cnn/results/all998_rgb_wd0.0001_small_cnn_cbam/final_report.md) | RGB | AdamW lr 0.001, weight decay 0.0001, dropout 0.5 | 5 seeds × 5 folds | 0.8646 | 0.687 ± 0.017 | 0.393 ± 0.028 |
+| [CNN + CBAM, mean pool](../disease_classification/cnn/results/all998_rgb_lr0.003_small_cnn_cbam/final_report.md) | RGB | AdamW lr 0.003, weight decay 0.01, dropout 0.5 | 5 seeds × 5 folds | 0.8649 | 0.677 ± 0.014 | 0.389 ± 0.015 |
+| [CNN + CBAM, mean pool](../disease_classification/cnn/results/all998_rgb_lr0.0003_small_cnn_cbam/final_report.md) | RGB | AdamW lr 0.0003, weight decay 0.01, dropout 0.5 | 5 seeds × 5 folds | 0.8651 | 0.698 ± 0.004 | 0.392 ± 0.011 |
+| [CNN + CBAM, mean pool](../disease_classification/cnn/results/all998_rgb_wd0.1_small_cnn_cbam/final_report.md) | RGB | AdamW lr 0.001, weight decay 0.1, dropout 0.5 | 5 seeds × 5 folds | 0.8664 | 0.680 ± 0.010 | 0.366 ± 0.013 |
+| [CNN + CBAM, mean pool](../disease_classification/cnn/results/all998_rgb_dropout0.25_lr0.0003_wd0.1_small_cnn_cbam/final_report.md) | RGB | AdamW lr 0.0003, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 0.8668 | 0.689 ± 0.010 | 0.389 ± 0.014 |
+| [CNN + CBAM, mean pool](../disease_classification/cnn/results/all998_rgb_lr0.003_wd0.1_small_cnn_cbam/final_report.md) | RGB | AdamW lr 0.003, weight decay 0.1, dropout 0.5 | 5 seeds × 5 folds | 0.8671 | 0.668 ± 0.020 | 0.393 ± 0.027 |
+| [CNN + CBAM, mean pool](../disease_classification/cnn/results/all998_rgb_dropout0.25_lr0.0003_wd0.0001_small_cnn_cbam/final_report.md) | RGB | AdamW lr 0.0003, weight decay 0.0001, dropout 0.25 | 5 seeds × 5 folds | 0.8671 | 0.695 ± 0.010 | 0.386 ± 0.017 |
+| [CNN + CBAM, mean pool](../disease_classification/cnn/results/all998_rgb_lr0.0003_wd0.0001_small_cnn_cbam/final_report.md) | RGB | AdamW lr 0.0003, weight decay 0.0001, dropout 0.5 | 5 seeds × 5 folds | 0.8677 | 0.702 ± 0.010 | 0.381 ± 0.015 |
+| [CNN + CBAM, mean pool](../disease_classification/cnn/results/all998_rgb_dropout0.25_wd0.1_small_cnn_cbam/final_report.md) | RGB | AdamW lr 0.001, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 0.8698 | 0.679 ± 0.013 | 0.394 ± 0.029 |
+| [CNN + CBAM, mean pool](../disease_classification/cnn/results/all998_rgb_small_cnn_cbam/final_report.md) | RGB | AdamW lr 0.001, weight decay 0.01, dropout 0.5 | 5 seeds × 5 folds | 0.8716 | 0.680 ± 0.012 | 0.387 ± 0.031 |
+| [CNN + CBAM, mean pool](../disease_classification/cnn/results/all998_rgb_dropout0.25_small_cnn_cbam/final_report.md) | RGB | AdamW lr 0.001, weight decay 0.01, dropout 0.25 | 5 seeds × 5 folds | 0.8719 | 0.677 ± 0.029 | 0.383 ± 0.033 |
+| [CNN + ECA, attention pool](../disease_classification/cnn/results/all998_rgb_dropout0.25_lr0.003_wd0.1_small_cnn_eca/final_report.md) | RGB | AdamW lr 0.003, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 0.8724 | 0.675 ± 0.004 | 0.386 ± 0.024 |
+| [CNN + ECA, attention pool](../disease_classification/cnn/results/all998_rgb_dropout0.25_lr0.003_wd0.0001_small_cnn_eca/final_report.md) | RGB | AdamW lr 0.003, weight decay 0.0001, dropout 0.25 | 5 seeds × 5 folds | 0.8725 | 0.672 ± 0.005 | 0.368 ± 0.022 |
+| [CNN + ECA, attention pool](../disease_classification/cnn/results/all998_rgb_dropout0.25_lr0.0003_wd0.0001_small_cnn_eca/final_report.md) | RGB | AdamW lr 0.0003, weight decay 0.0001, dropout 0.25 | 5 seeds × 5 folds | 0.8727 | 0.700 ± 0.015 | 0.387 ± 0.012 |
+| [CNN + ECA, attention pool](../disease_classification/cnn/results/all998_rgb_dropout0.25_lr0.0003_wd0.1_small_cnn_eca/final_report.md) | RGB | AdamW lr 0.0003, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 0.8729 | 0.693 ± 0.017 | 0.378 ± 0.023 |
+| [CNN + ECA, attention pool](../disease_classification/cnn/results/all998_rgb_lr0.003_wd0.0001_small_cnn_eca/final_report.md) | RGB | AdamW lr 0.003, weight decay 0.0001, dropout 0.5 | 5 seeds × 5 folds | 0.8733 | 0.667 ± 0.010 | 0.372 ± 0.020 |
+| [CNN + ECA, attention pool](../disease_classification/cnn/results/all998_rgb_dropout0.25_wd0.1_small_cnn_eca/final_report.md) | RGB | AdamW lr 0.001, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 0.8742 | 0.683 ± 0.015 | 0.380 ± 0.014 |
+| [CNN + ECA, attention pool](../disease_classification/cnn/results/all998_rgb_dropout0.25_lr0.0003_small_cnn_eca/final_report.md) | RGB | AdamW lr 0.0003, weight decay 0.01, dropout 0.25 | 5 seeds × 5 folds | 0.8749 | 0.698 ± 0.013 | 0.383 ± 0.011 |
+| [CNN + ECA, attention pool](../disease_classification/cnn/results/all998_rgb_dropout0.25_small_cnn_eca/final_report.md) | RGB | AdamW lr 0.001, weight decay 0.01, dropout 0.25 | 5 seeds × 5 folds | 0.8750 | 0.672 ± 0.019 | 0.374 ± 0.028 |
+| [CNN + ECA, attention pool](../disease_classification/cnn/results/all998_rgb_dropout0.25_wd0.0001_small_cnn_eca/final_report.md) | RGB | AdamW lr 0.001, weight decay 0.0001, dropout 0.25 | 5 seeds × 5 folds | 0.8752 | 0.676 ± 0.010 | 0.360 ± 0.015 |
+| [CNN + ECA, attention pool](../disease_classification/cnn/results/all998_rgb_lr0.0003_small_cnn_eca/final_report.md) | RGB | AdamW lr 0.0003, weight decay 0.01, dropout 0.5 | 5 seeds × 5 folds | 0.8756 | 0.697 ± 0.011 | 0.380 ± 0.019 |
+| [CNN + ECA, attention pool](../disease_classification/cnn/results/all998_rgb_small_cnn_eca/final_report.md) | RGB | AdamW lr 0.001, weight decay 0.01, dropout 0.5 | 5 seeds × 5 folds | 0.8760 | 0.674 ± 0.016 | 0.363 ± 0.013 |
+| [CNN + ECA, attention pool](../disease_classification/cnn/results/all998_rgb_wd0.0001_small_cnn_eca/final_report.md) | RGB | AdamW lr 0.001, weight decay 0.0001, dropout 0.5 | 5 seeds × 5 folds | 0.8760 | 0.682 ± 0.018 | 0.383 ± 0.025 |
+| [CNN + ECA, attention pool](../disease_classification/cnn/results/all998_rgb_lr0.003_small_cnn_eca/final_report.md) | RGB | AdamW lr 0.003, weight decay 0.01, dropout 0.5 | 5 seeds × 5 folds | 0.8762 | 0.678 ± 0.008 | 0.392 ± 0.027 |
+| [CNN + ECA, attention pool](../disease_classification/cnn/results/all998_rgb_lr0.003_wd0.1_small_cnn_eca/final_report.md) | RGB | AdamW lr 0.003, weight decay 0.1, dropout 0.5 | 5 seeds × 5 folds | 0.8763 | 0.670 ± 0.022 | 0.390 ± 0.028 |
+| [CNN + ECA, attention pool](../disease_classification/cnn/results/all998_rgb_dropout0.25_lr0.003_small_cnn_eca/final_report.md) | RGB | AdamW lr 0.003, weight decay 0.01, dropout 0.25 | 5 seeds × 5 folds | 0.8778 | 0.672 ± 0.033 | 0.384 ± 0.018 |
+| [CNN + ECA, attention pool](../disease_classification/cnn/results/all998_rgb_wd0.1_small_cnn_eca/final_report.md) | RGB | AdamW lr 0.001, weight decay 0.1, dropout 0.5 | 5 seeds × 5 folds | 0.8783 | 0.678 ± 0.017 | 0.391 ± 0.019 |
+| [CNN + ECA, attention pool](../disease_classification/cnn/results/all998_rgb_lr0.0003_wd0.0001_small_cnn_eca/final_report.md) | RGB | AdamW lr 0.0003, weight decay 0.0001, dropout 0.5 | 5 seeds × 5 folds | 0.8789 | 0.692 ± 0.007 | 0.383 ± 0.024 |
+| [CNN + ECA, attention pool](../disease_classification/cnn/results/all998_rgb_lr0.0003_wd0.1_small_cnn_eca/final_report.md) | RGB | AdamW lr 0.0003, weight decay 0.1, dropout 0.5 | 5 seeds × 5 folds | 0.8815 | 0.693 ± 0.005 | 0.392 ± 0.026 |
+| [CNN + ECA, mean pool](../disease_classification/cnn/results/all998_rgb_dropout0.25_wd0.0001_small_cnn_eca/final_report.md) | RGB | AdamW lr 0.001, weight decay 0.0001, dropout 0.25 | 5 seeds × 5 folds | 0.8719 | 0.689 ± 0.004 | 0.408 ± 0.013 |
+| [CNN + ECA, mean pool](../disease_classification/cnn/results/all998_rgb_dropout0.25_small_cnn_eca/final_report.md) | RGB | AdamW lr 0.001, weight decay 0.01, dropout 0.25 | 5 seeds × 5 folds | 0.8723 | 0.685 ± 0.017 | 0.404 ± 0.029 |
+| [CNN + ECA, mean pool](../disease_classification/cnn/results/all998_rgb_dropout0.25_lr0.0003_wd0.0001_small_cnn_eca/final_report.md) | RGB | AdamW lr 0.0003, weight decay 0.0001, dropout 0.25 | 5 seeds × 5 folds | 0.8736 | 0.702 ± 0.011 | 0.405 ± 0.017 |
+| [CNN + ECA, mean pool](../disease_classification/cnn/results/all998_rgb_lr0.0003_wd0.0001_small_cnn_eca/final_report.md) | RGB | AdamW lr 0.0003, weight decay 0.0001, dropout 0.5 | 5 seeds × 5 folds | 0.8749 | 0.704 ± 0.014 | 0.399 ± 0.009 |
+| [CNN + ECA, mean pool](../disease_classification/cnn/results/all998_rgb_lr0.003_small_cnn_eca/final_report.md) | RGB | AdamW lr 0.003, weight decay 0.01, dropout 0.5 | 5 seeds × 5 folds | 0.8755 | 0.671 ± 0.006 | 0.393 ± 0.011 |
+| [CNN + ECA, mean pool](../disease_classification/cnn/results/all998_rgb_dropout0.25_lr0.003_small_cnn_eca/final_report.md) | RGB | AdamW lr 0.003, weight decay 0.01, dropout 0.25 | 5 seeds × 5 folds | 0.8756 | 0.669 ± 0.020 | 0.399 ± 0.017 |
+| [CNN + ECA, mean pool](../disease_classification/cnn/results/all998_rgb_lr0.003_wd0.1_small_cnn_eca/final_report.md) | RGB | AdamW lr 0.003, weight decay 0.1, dropout 0.5 | 5 seeds × 5 folds | 0.8758 | 0.672 ± 0.015 | 0.406 ± 0.011 |
+| [CNN + ECA, mean pool](../disease_classification/cnn/results/all998_rgb_dropout0.25_wd0.1_small_cnn_eca/final_report.md) | RGB | AdamW lr 0.001, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 0.8759 | 0.682 ± 0.005 | 0.399 ± 0.022 |
+| [CNN + ECA, mean pool](../disease_classification/cnn/results/all998_rgb_small_cnn_eca/final_report.md) | RGB | AdamW lr 0.001, weight decay 0.01, dropout 0.5 | 5 seeds × 5 folds | 0.8762 | 0.685 ± 0.012 | 0.401 ± 0.024 |
+| [CNN + ECA, mean pool](../disease_classification/cnn/results/all998_rgb_dropout0.25_lr0.003_wd0.0001_small_cnn_eca/final_report.md) | RGB | AdamW lr 0.003, weight decay 0.0001, dropout 0.25 | 5 seeds × 5 folds | 0.8768 | 0.671 ± 0.022 | 0.397 ± 0.019 |
+| [CNN + ECA, mean pool](../disease_classification/cnn/results/all998_rgb_dropout0.25_lr0.0003_small_cnn_eca/final_report.md) | RGB | AdamW lr 0.0003, weight decay 0.01, dropout 0.25 | 5 seeds × 5 folds | 0.8770 | 0.699 ± 0.013 | 0.409 ± 0.016 |
+| [CNN + ECA, mean pool](../disease_classification/cnn/results/all998_rgb_lr0.003_wd0.0001_small_cnn_eca/final_report.md) | RGB | AdamW lr 0.003, weight decay 0.0001, dropout 0.5 | 5 seeds × 5 folds | 0.8776 | 0.668 ± 0.016 | 0.397 ± 0.021 |
+| [CNN + ECA, mean pool](../disease_classification/cnn/results/all998_rgb_lr0.0003_small_cnn_eca/final_report.md) | RGB | AdamW lr 0.0003, weight decay 0.01, dropout 0.5 | 5 seeds × 5 folds | 0.8776 | 0.702 ± 0.008 | 0.393 ± 0.009 |
+| [CNN + ECA, mean pool](../disease_classification/cnn/results/all998_rgb_dropout0.25_lr0.0003_wd0.1_small_cnn_eca/final_report.md) | RGB | AdamW lr 0.0003, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 0.8781 | 0.701 ± 0.011 | 0.403 ± 0.018 |
+| [CNN + ECA, mean pool](../disease_classification/cnn/results/all998_rgb_lr0.0003_wd0.1_small_cnn_eca/final_report.md) | RGB | AdamW lr 0.0003, weight decay 0.1, dropout 0.5 | 5 seeds × 5 folds | 0.8783 | 0.700 ± 0.008 | 0.394 ± 0.012 |
+| [CNN + ECA, mean pool](../disease_classification/cnn/results/all998_rgb_dropout0.25_lr0.003_wd0.1_small_cnn_eca/final_report.md) | RGB | AdamW lr 0.003, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 0.8790 | 0.682 ± 0.006 | 0.423 ± 0.014 |
+| [CNN + ECA, mean pool](../disease_classification/cnn/results/all998_rgb_wd0.0001_small_cnn_eca/final_report.md) | RGB | AdamW lr 0.001, weight decay 0.0001, dropout 0.5 | 5 seeds × 5 folds | 0.8805 | 0.681 ± 0.011 | 0.387 ± 0.025 |
+| [CNN + ECA, mean pool](../disease_classification/cnn/results/all998_rgb_wd0.1_small_cnn_eca/final_report.md) | RGB | AdamW lr 0.001, weight decay 0.1, dropout 0.5 | 5 seeds × 5 folds | 0.8807 | 0.688 ± 0.010 | 0.400 ± 0.024 |
+| [CNN, attention pool](../disease_classification/cnn/results/all998_rgb_dropout0.25_lr0.003_wd0.1/final_report.md) | RGB | AdamW lr 0.003, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 0.8592 | 0.676 ± 0.028 | 0.393 ± 0.028 |
+| [CNN, attention pool](../disease_classification/cnn/results/all998_rgb_dropout0.25_lr0.003_wd0.0001/final_report.md) | RGB | AdamW lr 0.003, weight decay 0.0001, dropout 0.25 | 5 seeds × 5 folds | 0.8705 | 0.668 ± 0.007 | 0.392 ± 0.020 |
+| [CNN, attention pool](../disease_classification/cnn/results/all998_rgb_lr0.003/final_report.md) | RGB | AdamW lr 0.003, weight decay 0.01, dropout 0.5 | 5 seeds × 5 folds | 0.8726 | 0.660 ± 0.013 | 0.382 ± 0.024 |
+| [CNN, attention pool](../disease_classification/cnn/results/all998_rgb_lr0.003_wd0.0001/final_report.md) | RGB | AdamW lr 0.003, weight decay 0.0001, dropout 0.5 | 5 seeds × 5 folds | 0.8729 | 0.663 ± 0.011 | 0.367 ± 0.021 |
+| [CNN, attention pool](../disease_classification/cnn/results/all998_rgb_dropout0.25_lr0.003/final_report.md) | RGB | AdamW lr 0.003, weight decay 0.01, dropout 0.25 | 5 seeds × 5 folds | 0.8730 | 0.665 ± 0.008 | 0.407 ± 0.023 |
+| [CNN, attention pool](../disease_classification/cnn/results/all998_rgb_dropout0.25_wd0.0001/final_report.md) | RGB | AdamW lr 0.001, weight decay 0.0001, dropout 0.25 | 5 seeds × 5 folds | 0.8758 | 0.683 ± 0.011 | 0.401 ± 0.021 |
+| [CNN, attention pool](../disease_classification/cnn/results/all998_rgb_lr0.003_wd0.1/final_report.md) | RGB | AdamW lr 0.003, weight decay 0.1, dropout 0.5 | 5 seeds × 5 folds | 0.8761 | 0.669 ± 0.010 | 0.410 ± 0.031 |
+| [CNN, attention pool](../disease_classification/cnn/results/all998_rgb_dropout0.25/final_report.md) | RGB | AdamW lr 0.001, weight decay 0.01, dropout 0.25 | 5 seeds × 5 folds | 0.8768 | 0.678 ± 0.006 | 0.382 ± 0.015 |
+| [CNN, attention pool](../disease_classification/cnn/results/all998_rgb_dropout0.25_lr0.0003/final_report.md) | RGB | AdamW lr 0.0003, weight decay 0.01, dropout 0.25 | 5 seeds × 5 folds | 0.8791 | 0.703 ± 0.007 | 0.400 ± 0.017 |
+| [CNN, attention pool](../disease_classification/cnn/results/all998_rgb_lr0.0003/final_report.md) | RGB | AdamW lr 0.0003, weight decay 0.01, dropout 0.5 | 5 seeds × 5 folds | 0.8793 | 0.703 ± 0.010 | 0.410 ± 0.021 |
+| [CNN, attention pool](../disease_classification/cnn/results/all998_rgb_lr0.0003_wd0.1/final_report.md) | RGB | AdamW lr 0.0003, weight decay 0.1, dropout 0.5 | 5 seeds × 5 folds | 0.8800 | 0.698 ± 0.008 | 0.419 ± 0.023 |
+| [CNN, attention pool](../disease_classification/cnn/results/all998_rgb_dropout0.25_lr0.0003_wd0.1/final_report.md) | RGB | AdamW lr 0.0003, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 0.8804 | 0.703 ± 0.010 | 0.393 ± 0.013 |
+| [CNN, attention pool](../disease_classification/cnn/results/all998_rgb_wd0.1/final_report.md) | RGB | AdamW lr 0.001, weight decay 0.1, dropout 0.5 | 5 seeds × 5 folds | 0.8804 | 0.673 ± 0.009 | 0.397 ± 0.025 |
+| [CNN, attention pool](../disease_classification/cnn/results/all998_rgb/final_report.md) | RGB | AdamW lr 0.001, weight decay 0.01, dropout 0.5 | 5 seeds × 5 folds | 0.8808 | 0.673 ± 0.016 | 0.407 ± 0.017 |
+| [CNN, attention pool](../disease_classification/cnn/results/all998_rgb_wd0.0001/final_report.md) | RGB | AdamW lr 0.001, weight decay 0.0001, dropout 0.5 | 5 seeds × 5 folds | 0.8814 | 0.670 ± 0.015 | 0.392 ± 0.034 |
+| [CNN, attention pool](../disease_classification/cnn/results/all998_rgb_dropout0.25_lr0.0003_wd0.0001/final_report.md) | RGB | AdamW lr 0.0003, weight decay 0.0001, dropout 0.25 | 5 seeds × 5 folds | 0.8817 | 0.698 ± 0.012 | 0.413 ± 0.017 |
+| [CNN, attention pool](../disease_classification/cnn/results/all998_rgb_lr0.0003_wd0.0001/final_report.md) | RGB | AdamW lr 0.0003, weight decay 0.0001, dropout 0.5 | 5 seeds × 5 folds | 0.8822 | 0.700 ± 0.004 | 0.406 ± 0.019 |
+| [CNN, attention pool](../disease_classification/cnn/results/all998_rgb_dropout0.25_wd0.1/final_report.md) | RGB | AdamW lr 0.001, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 0.8826 | 0.680 ± 0.013 | 0.421 ± 0.006 |
+| [CNN, mean pool](../disease_classification/cnn/results/all998_rgb_dropout0.25_lr0.003_wd0.1/final_report.md) | RGB | AdamW lr 0.003, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 0.8706 | 0.672 ± 0.016 | 0.422 ± 0.020 |
+| [CNN, mean pool](../disease_classification/cnn/results/all998_rgb_dropout0.25_lr0.003/final_report.md) | RGB | AdamW lr 0.003, weight decay 0.01, dropout 0.25 | 5 seeds × 5 folds | 0.8721 | 0.673 ± 0.011 | 0.420 ± 0.022 |
+| [CNN, mean pool](../disease_classification/cnn/results/all998_rgb_dropout0.25/final_report.md) | RGB | AdamW lr 0.001, weight decay 0.01, dropout 0.25 | 5 seeds × 5 folds | 0.8723 | 0.682 ± 0.007 | 0.398 ± 0.024 |
+| [CNN, mean pool](../disease_classification/cnn/results/all998_rgb_dropout0.25_lr0.003_wd0.0001/final_report.md) | RGB | AdamW lr 0.003, weight decay 0.0001, dropout 0.25 | 5 seeds × 5 folds | 0.8731 | 0.681 ± 0.010 | 0.415 ± 0.014 |
+| [CNN, mean pool](../disease_classification/cnn/results/all998_rgb_wd0.1/final_report.md) | RGB | AdamW lr 0.001, weight decay 0.1, dropout 0.5 | 5 seeds × 5 folds | 0.8736 | 0.674 ± 0.011 | 0.403 ± 0.022 |
+| [CNN, mean pool](../disease_classification/cnn/results/all998_rgb_dropout0.25_lr0.0003/final_report.md) | RGB | AdamW lr 0.0003, weight decay 0.01, dropout 0.25 | 5 seeds × 5 folds | 0.8741 | 0.699 ± 0.010 | 0.408 ± 0.020 |
+| [CNN, mean pool](../disease_classification/cnn/results/all998_rgb_wd0.0001/final_report.md) | RGB | AdamW lr 0.001, weight decay 0.0001, dropout 0.5 | 5 seeds × 5 folds | 0.8744 | 0.675 ± 0.009 | 0.398 ± 0.023 |
+| [CNN, mean pool](../disease_classification/cnn/results/all998_rgb_dropout0.25_wd0.1/final_report.md) | RGB | AdamW lr 0.001, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 0.8748 | 0.680 ± 0.013 | 0.403 ± 0.022 |
+| [CNN, mean pool](../disease_classification/cnn/results/all998_rgb_dropout0.25_wd0.0001/final_report.md) | RGB | AdamW lr 0.001, weight decay 0.0001, dropout 0.25 | 5 seeds × 5 folds | 0.8752 | 0.672 ± 0.016 | 0.399 ± 0.014 |
+| [CNN, mean pool](../disease_classification/cnn/results/all998_rgb_dropout0.25_lr0.0003_wd0.0001/final_report.md) | RGB | AdamW lr 0.0003, weight decay 0.0001, dropout 0.25 | 5 seeds × 5 folds | 0.8754 | 0.696 ± 0.014 | 0.405 ± 0.020 |
+| [CNN, mean pool](../disease_classification/cnn/results/all998_rgb_lr0.003_wd0.0001/final_report.md) | RGB | AdamW lr 0.003, weight decay 0.0001, dropout 0.5 | 5 seeds × 5 folds | 0.8756 | 0.666 ± 0.017 | 0.412 ± 0.021 |
+| [CNN, mean pool](../disease_classification/cnn/results/all998_rgb/final_report.md) | RGB | AdamW lr 0.001, weight decay 0.01, dropout 0.5 | 5 seeds × 5 folds | 0.8765 | 0.679 ± 0.011 | 0.400 ± 0.015 |
+| [CNN, mean pool](../disease_classification/cnn/results/all998_rgb_lr0.003_wd0.1/final_report.md) | RGB | AdamW lr 0.003, weight decay 0.1, dropout 0.5 | 5 seeds × 5 folds | 0.8768 | 0.671 ± 0.006 | 0.408 ± 0.024 |
+| [CNN, mean pool](../disease_classification/cnn/results/all998_rgb_lr0.003/final_report.md) | RGB | AdamW lr 0.003, weight decay 0.01, dropout 0.5 | 5 seeds × 5 folds | 0.8783 | 0.671 ± 0.009 | 0.403 ± 0.025 |
+| [CNN, mean pool](../disease_classification/cnn/results/all998_rgb_dropout0.25_lr0.0003_wd0.1/final_report.md) | RGB | AdamW lr 0.0003, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 0.8794 | 0.690 ± 0.014 | 0.405 ± 0.018 |
+| [CNN, mean pool](../disease_classification/cnn/results/all998_rgb_lr0.0003_wd0.0001/final_report.md) | RGB | AdamW lr 0.0003, weight decay 0.0001, dropout 0.5 | 5 seeds × 5 folds | 0.8810 | 0.702 ± 0.012 | 0.406 ± 0.022 |
+| [CNN, mean pool](../disease_classification/cnn/results/all998_rgb_lr0.0003/final_report.md) | RGB | AdamW lr 0.0003, weight decay 0.01, dropout 0.5 | 5 seeds × 5 folds | 0.8817 | 0.698 ± 0.007 | 0.404 ± 0.026 |
+| [CNN, mean pool](../disease_classification/cnn/results/all998_rgb_lr0.0003_wd0.1/final_report.md) | RGB | AdamW lr 0.0003, weight decay 0.1, dropout 0.5 | 5 seeds × 5 folds | 0.8819 | 0.701 ± 0.008 | 0.407 ± 0.018 |
+| [small ResNet + CBAM, attention pool](../disease_classification/cnn/results/all998_rgb_dropout0.25_lr0.0003_small_resnet_cbam/final_report.md) | RGB | AdamW lr 0.0003, weight decay 0.01, dropout 0.25 | 5 seeds × 5 folds | 0.8583 | 0.698 ± 0.005 | 0.399 ± 0.020 |
+| [small ResNet + CBAM, attention pool](../disease_classification/cnn/results/all998_rgb_dropout0.25_lr0.003_wd0.1_small_resnet_cbam/final_report.md) | RGB | AdamW lr 0.003, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 0.8601 | 0.696 ± 0.018 | 0.387 ± 0.015 |
+| [small ResNet + CBAM, attention pool](../disease_classification/cnn/results/all998_rgb_dropout0.25_small_resnet_cbam/final_report.md) | RGB | AdamW lr 0.001, weight decay 0.01, dropout 0.25 | 5 seeds × 5 folds | 0.8602 | 0.694 ± 0.009 | 0.395 ± 0.014 |
+| [small ResNet + CBAM, attention pool](../disease_classification/cnn/results/all998_rgb_dropout0.25_wd0.0001_small_resnet_cbam/final_report.md) | RGB | AdamW lr 0.001, weight decay 0.0001, dropout 0.25 | 5 seeds × 5 folds | 0.8629 | 0.694 ± 0.013 | 0.395 ± 0.023 |
+| [small ResNet + CBAM, attention pool](../disease_classification/cnn/results/all998_rgb_dropout0.25_wd0.1_small_resnet_cbam/final_report.md) | RGB | AdamW lr 0.001, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 0.8632 | 0.698 ± 0.010 | 0.390 ± 0.010 |
+| [small ResNet + CBAM, attention pool](../disease_classification/cnn/results/all998_rgb_small_resnet_cbam/final_report.md) | RGB | AdamW lr 0.001, weight decay 0.01, dropout 0.5 | 5 seeds × 5 folds | 0.8637 | 0.695 ± 0.013 | 0.394 ± 0.031 |
+| [small ResNet + CBAM, attention pool](../disease_classification/cnn/results/all998_rgb_lr0.0003_wd0.0001_small_resnet_cbam/final_report.md) | RGB | AdamW lr 0.0003, weight decay 0.0001, dropout 0.5 | 5 seeds × 5 folds | 0.8645 | 0.689 ± 0.007 | 0.383 ± 0.027 |
+| [small ResNet + CBAM, attention pool](../disease_classification/cnn/results/all998_rgb_dropout0.25_lr0.0003_wd0.0001_small_resnet_cbam/final_report.md) | RGB | AdamW lr 0.0003, weight decay 0.0001, dropout 0.25 | 5 seeds × 5 folds | 0.8654 | 0.701 ± 0.009 | 0.397 ± 0.021 |
+| [small ResNet + CBAM, attention pool](../disease_classification/cnn/results/all998_rgb_dropout0.25_lr0.0003_wd0.1_small_resnet_cbam/final_report.md) | RGB | AdamW lr 0.0003, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 0.8659 | 0.691 ± 0.004 | 0.381 ± 0.024 |
+| [small ResNet + CBAM, attention pool](../disease_classification/cnn/results/all998_rgb_lr0.0003_wd0.1_small_resnet_cbam/final_report.md) | RGB | AdamW lr 0.0003, weight decay 0.1, dropout 0.5 | 5 seeds × 5 folds | 0.8663 | 0.694 ± 0.010 | 0.381 ± 0.015 |
+| [small ResNet + CBAM, attention pool](../disease_classification/cnn/results/all998_rgb_wd0.1_small_resnet_cbam/final_report.md) | RGB | AdamW lr 0.001, weight decay 0.1, dropout 0.5 | 5 seeds × 5 folds | 0.8667 | 0.697 ± 0.009 | 0.392 ± 0.024 |
+| [small ResNet + CBAM, attention pool](../disease_classification/cnn/results/all998_rgb_wd0.0001_small_resnet_cbam/final_report.md) | RGB | AdamW lr 0.001, weight decay 0.0001, dropout 0.5 | 5 seeds × 5 folds | 0.8671 | 0.698 ± 0.014 | 0.395 ± 0.018 |
+| [small ResNet + CBAM, attention pool](../disease_classification/cnn/results/all998_rgb_lr0.003_wd0.1_small_resnet_cbam/final_report.md) | RGB | AdamW lr 0.003, weight decay 0.1, dropout 0.5 | 5 seeds × 5 folds | 0.8680 | 0.691 ± 0.022 | 0.397 ± 0.010 |
+| [small ResNet + CBAM, attention pool](../disease_classification/cnn/results/all998_rgb_lr0.003_small_resnet_cbam/final_report.md) | RGB | AdamW lr 0.003, weight decay 0.01, dropout 0.5 | 5 seeds × 5 folds | 0.8686 | 0.689 ± 0.015 | 0.406 ± 0.031 |
+| [small ResNet + CBAM, attention pool](../disease_classification/cnn/results/all998_rgb_dropout0.25_lr0.003_wd0.0001_small_resnet_cbam/final_report.md) | RGB | AdamW lr 0.003, weight decay 0.0001, dropout 0.25 | 5 seeds × 5 folds | 0.8691 | 0.697 ± 0.007 | 0.399 ± 0.025 |
+| [small ResNet + CBAM, attention pool](../disease_classification/cnn/results/all998_rgb_lr0.0003_small_resnet_cbam/final_report.md) | RGB | AdamW lr 0.0003, weight decay 0.01, dropout 0.5 | 5 seeds × 5 folds | 0.8705 | 0.697 ± 0.006 | 0.381 ± 0.024 |
+| [small ResNet + CBAM, attention pool](../disease_classification/cnn/results/all998_rgb_dropout0.25_lr0.003_small_resnet_cbam/final_report.md) | RGB | AdamW lr 0.003, weight decay 0.01, dropout 0.25 | 5 seeds × 5 folds | 0.8734 | 0.683 ± 0.022 | 0.397 ± 0.022 |
+| [small ResNet + CBAM, attention pool](../disease_classification/cnn/results/all998_rgb_lr0.003_wd0.0001_small_resnet_cbam/final_report.md) | RGB | AdamW lr 0.003, weight decay 0.0001, dropout 0.5 | 5 seeds × 5 folds | 0.8764 | 0.682 ± 0.018 | 0.395 ± 0.031 |
+| [small ResNet + CBAM, mean pool](../disease_classification/cnn/results/all998_rgb_lr0.003_small_resnet_cbam/final_report.md) | RGB | AdamW lr 0.003, weight decay 0.01, dropout 0.5 | 5 seeds × 5 folds | 0.8664 | 0.692 ± 0.004 | 0.403 ± 0.032 |
+| [small ResNet + CBAM, mean pool](../disease_classification/cnn/results/all998_rgb_dropout0.25_wd0.0001_small_resnet_cbam/final_report.md) | RGB | AdamW lr 0.001, weight decay 0.0001, dropout 0.25 | 5 seeds × 5 folds | 0.8665 | 0.692 ± 0.007 | 0.382 ± 0.025 |
+| [small ResNet + CBAM, mean pool](../disease_classification/cnn/results/all998_rgb_dropout0.25_lr0.003_wd0.1_small_resnet_cbam/final_report.md) | RGB | AdamW lr 0.003, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 0.8668 | 0.678 ± 0.018 | 0.390 ± 0.024 |
+| [small ResNet + CBAM, mean pool](../disease_classification/cnn/results/all998_rgb_dropout0.25_lr0.0003_wd0.0001_small_resnet_cbam/final_report.md) | RGB | AdamW lr 0.0003, weight decay 0.0001, dropout 0.25 | 5 seeds × 5 folds | 0.8678 | 0.692 ± 0.010 | 0.382 ± 0.016 |
+| [small ResNet + CBAM, mean pool](../disease_classification/cnn/results/all998_rgb_lr0.003_wd0.1_small_resnet_cbam/final_report.md) | RGB | AdamW lr 0.003, weight decay 0.1, dropout 0.5 | 5 seeds × 5 folds | 0.8683 | 0.685 ± 0.012 | 0.401 ± 0.017 |
+| [small ResNet + CBAM, mean pool](../disease_classification/cnn/results/all998_rgb_lr0.003_wd0.0001_small_resnet_cbam/final_report.md) | RGB | AdamW lr 0.003, weight decay 0.0001, dropout 0.5 | 5 seeds × 5 folds | 0.8683 | 0.691 ± 0.009 | 0.383 ± 0.008 |
+| [small ResNet + CBAM, mean pool](../disease_classification/cnn/results/all998_rgb_dropout0.25_small_resnet_cbam/final_report.md) | RGB | AdamW lr 0.001, weight decay 0.01, dropout 0.25 | 5 seeds × 5 folds | 0.8688 | 0.689 ± 0.015 | 0.392 ± 0.015 |
+| [small ResNet + CBAM, mean pool](../disease_classification/cnn/results/all998_rgb_wd0.1_small_resnet_cbam/final_report.md) | RGB | AdamW lr 0.001, weight decay 0.1, dropout 0.5 | 5 seeds × 5 folds | 0.8690 | 0.687 ± 0.008 | 0.377 ± 0.028 |
+| [small ResNet + CBAM, mean pool](../disease_classification/cnn/results/all998_rgb_dropout0.25_lr0.003_small_resnet_cbam/final_report.md) | RGB | AdamW lr 0.003, weight decay 0.01, dropout 0.25 | 5 seeds × 5 folds | 0.8701 | 0.685 ± 0.013 | 0.402 ± 0.030 |
+| [small ResNet + CBAM, mean pool](../disease_classification/cnn/results/all998_rgb_dropout0.25_lr0.003_wd0.0001_small_resnet_cbam/final_report.md) | RGB | AdamW lr 0.003, weight decay 0.0001, dropout 0.25 | 5 seeds × 5 folds | 0.8704 | 0.691 ± 0.005 | 0.396 ± 0.027 |
+| [small ResNet + CBAM, mean pool](../disease_classification/cnn/results/all998_rgb_dropout0.25_lr0.0003_small_resnet_cbam/final_report.md) | RGB | AdamW lr 0.0003, weight decay 0.01, dropout 0.25 | 5 seeds × 5 folds | 0.8718 | 0.695 ± 0.010 | 0.396 ± 0.019 |
+| [small ResNet + CBAM, mean pool](../disease_classification/cnn/results/all998_rgb_wd0.0001_small_resnet_cbam/final_report.md) | RGB | AdamW lr 0.001, weight decay 0.0001, dropout 0.5 | 5 seeds × 5 folds | 0.8741 | 0.697 ± 0.009 | 0.385 ± 0.015 |
+| [small ResNet + CBAM, mean pool](../disease_classification/cnn/results/all998_rgb_dropout0.25_wd0.1_small_resnet_cbam/final_report.md) | RGB | AdamW lr 0.001, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 0.8742 | 0.682 ± 0.009 | 0.393 ± 0.030 |
+| [small ResNet + CBAM, mean pool](../disease_classification/cnn/results/all998_rgb_small_resnet_cbam/final_report.md) | RGB | AdamW lr 0.001, weight decay 0.01, dropout 0.5 | 5 seeds × 5 folds | 0.8747 | 0.691 ± 0.014 | 0.394 ± 0.020 |
+| [small ResNet + CBAM, mean pool](../disease_classification/cnn/results/all998_rgb_dropout0.25_lr0.0003_wd0.1_small_resnet_cbam/final_report.md) | RGB | AdamW lr 0.0003, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 0.8750 | 0.694 ± 0.008 | 0.382 ± 0.013 |
+| [small ResNet + CBAM, mean pool](../disease_classification/cnn/results/all998_rgb_lr0.0003_wd0.0001_small_resnet_cbam/final_report.md) | RGB | AdamW lr 0.0003, weight decay 0.0001, dropout 0.5 | 5 seeds × 5 folds | 0.8780 | 0.691 ± 0.009 | 0.375 ± 0.021 |
+| [small ResNet + CBAM, mean pool](../disease_classification/cnn/results/all998_rgb_lr0.0003_wd0.1_small_resnet_cbam/final_report.md) | RGB | AdamW lr 0.0003, weight decay 0.1, dropout 0.5 | 5 seeds × 5 folds | 0.8781 | 0.700 ± 0.009 | 0.401 ± 0.028 |
+| [small ResNet + CBAM, mean pool](../disease_classification/cnn/results/all998_rgb_lr0.0003_small_resnet_cbam/final_report.md) | RGB | AdamW lr 0.0003, weight decay 0.01, dropout 0.5 | 5 seeds × 5 folds | 0.8793 | 0.693 ± 0.010 | 0.384 ± 0.023 |
+| [small ResNet + ECA, attention pool](../disease_classification/cnn/results/all998_rgb_dropout0.25_lr0.003_small_resnet_eca/final_report.md) | RGB | AdamW lr 0.003, weight decay 0.01, dropout 0.25 | 5 seeds × 5 folds | 0.8584 | 0.686 ± 0.013 | 0.411 ± 0.021 |
+| [small ResNet + ECA, attention pool](../disease_classification/cnn/results/all998_rgb_dropout0.25_lr0.003_wd0.0001_small_resnet_eca/final_report.md) | RGB | AdamW lr 0.003, weight decay 0.0001, dropout 0.25 | 5 seeds × 5 folds | 0.8603 | 0.698 ± 0.006 | 0.394 ± 0.010 |
+| [small ResNet + ECA, attention pool](../disease_classification/cnn/results/all998_rgb_dropout0.25_lr0.003_wd0.1_small_resnet_eca/final_report.md) | RGB | AdamW lr 0.003, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 0.8605 | 0.692 ± 0.006 | 0.395 ± 0.028 |
+| [small ResNet + ECA, attention pool](../disease_classification/cnn/results/all998_rgb_lr0.003_wd0.1_small_resnet_eca/final_report.md) | RGB | AdamW lr 0.003, weight decay 0.1, dropout 0.5 | 5 seeds × 5 folds | 0.8611 | 0.677 ± 0.015 | 0.417 ± 0.016 |
+| [small ResNet + ECA, attention pool](../disease_classification/cnn/results/all998_rgb_lr0.003_wd0.0001_small_resnet_eca/final_report.md) | RGB | AdamW lr 0.003, weight decay 0.0001, dropout 0.5 | 5 seeds × 5 folds | 0.8646 | 0.689 ± 0.013 | 0.404 ± 0.022 |
+| [small ResNet + ECA, attention pool](../disease_classification/cnn/results/all998_rgb_lr0.003_small_resnet_eca/final_report.md) | RGB | AdamW lr 0.003, weight decay 0.01, dropout 0.5 | 5 seeds × 5 folds | 0.8668 | 0.675 ± 0.017 | 0.401 ± 0.026 |
+| [small ResNet + ECA, attention pool](../disease_classification/cnn/results/all998_rgb_dropout0.25_wd0.1_small_resnet_eca/final_report.md) | RGB | AdamW lr 0.001, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 0.8733 | 0.682 ± 0.012 | 0.384 ± 0.019 |
+| [small ResNet + ECA, attention pool](../disease_classification/cnn/results/all998_rgb_wd0.1_small_resnet_eca/final_report.md) | RGB | AdamW lr 0.001, weight decay 0.1, dropout 0.5 | 5 seeds × 5 folds | 0.8735 | 0.682 ± 0.006 | 0.382 ± 0.023 |
+| [small ResNet + ECA, attention pool](../disease_classification/cnn/results/all998_rgb_dropout0.25_small_resnet_eca/final_report.md) | RGB | AdamW lr 0.001, weight decay 0.01, dropout 0.25 | 5 seeds × 5 folds | 0.8740 | 0.685 ± 0.014 | 0.410 ± 0.020 |
+| [small ResNet + ECA, attention pool](../disease_classification/cnn/results/all998_rgb_small_resnet_eca/final_report.md) | RGB | AdamW lr 0.001, weight decay 0.01, dropout 0.5 | 5 seeds × 5 folds | 0.8741 | 0.684 ± 0.008 | 0.380 ± 0.023 |
+| [small ResNet + ECA, attention pool](../disease_classification/cnn/results/all998_rgb_lr0.0003_small_resnet_eca/final_report.md) | RGB | AdamW lr 0.0003, weight decay 0.01, dropout 0.5 | 5 seeds × 5 folds | 0.8750 | 0.692 ± 0.011 | 0.404 ± 0.032 |
+| [small ResNet + ECA, attention pool](../disease_classification/cnn/results/all998_rgb_dropout0.25_wd0.0001_small_resnet_eca/final_report.md) | RGB | AdamW lr 0.001, weight decay 0.0001, dropout 0.25 | 5 seeds × 5 folds | 0.8753 | 0.690 ± 0.007 | 0.390 ± 0.025 |
+| [small ResNet + ECA, attention pool](../disease_classification/cnn/results/all998_rgb_lr0.0003_wd0.1_small_resnet_eca/final_report.md) | RGB | AdamW lr 0.0003, weight decay 0.1, dropout 0.5 | 5 seeds × 5 folds | 0.8757 | 0.697 ± 0.005 | 0.414 ± 0.024 |
+| [small ResNet + ECA, attention pool](../disease_classification/cnn/results/all998_rgb_dropout0.25_lr0.0003_wd0.1_small_resnet_eca/final_report.md) | RGB | AdamW lr 0.0003, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 0.8759 | 0.693 ± 0.012 | 0.389 ± 0.016 |
+| [small ResNet + ECA, attention pool](../disease_classification/cnn/results/all998_rgb_wd0.0001_small_resnet_eca/final_report.md) | RGB | AdamW lr 0.001, weight decay 0.0001, dropout 0.5 | 5 seeds × 5 folds | 0.8761 | 0.684 ± 0.006 | 0.395 ± 0.024 |
+| [small ResNet + ECA, attention pool](../disease_classification/cnn/results/all998_rgb_dropout0.25_lr0.0003_small_resnet_eca/final_report.md) | RGB | AdamW lr 0.0003, weight decay 0.01, dropout 0.25 | 5 seeds × 5 folds | 0.8761 | 0.692 ± 0.007 | 0.387 ± 0.017 |
+| [small ResNet + ECA, attention pool](../disease_classification/cnn/results/all998_rgb_lr0.0003_wd0.0001_small_resnet_eca/final_report.md) | RGB | AdamW lr 0.0003, weight decay 0.0001, dropout 0.5 | 5 seeds × 5 folds | 0.8767 | 0.698 ± 0.008 | 0.403 ± 0.018 |
+| [small ResNet + ECA, attention pool](../disease_classification/cnn/results/all998_rgb_dropout0.25_lr0.0003_wd0.0001_small_resnet_eca/final_report.md) | RGB | AdamW lr 0.0003, weight decay 0.0001, dropout 0.25 | 5 seeds × 5 folds | 0.8772 | 0.693 ± 0.009 | 0.404 ± 0.033 |
+| [small ResNet + ECA, mean pool](../disease_classification/cnn/results/all998_rgb_lr0.003_wd0.0001_small_resnet_eca/final_report.md) | RGB | AdamW lr 0.003, weight decay 0.0001, dropout 0.5 | 5 seeds × 5 folds | 0.8588 | 0.692 ± 0.013 | 0.408 ± 0.020 |
+| [small ResNet + ECA, mean pool](../disease_classification/cnn/results/all998_rgb_lr0.003_small_resnet_eca/final_report.md) | RGB | AdamW lr 0.003, weight decay 0.01, dropout 0.5 | 5 seeds × 5 folds | 0.8639 | 0.690 ± 0.009 | 0.415 ± 0.021 |
+| [small ResNet + ECA, mean pool](../disease_classification/cnn/results/all998_rgb_dropout0.25_wd0.0001_small_resnet_eca/final_report.md) | RGB | AdamW lr 0.001, weight decay 0.0001, dropout 0.25 | 5 seeds × 5 folds | 0.8649 | 0.691 ± 0.007 | 0.406 ± 0.016 |
+| [small ResNet + ECA, mean pool](../disease_classification/cnn/results/all998_rgb_dropout0.25_lr0.003_small_resnet_eca/final_report.md) | RGB | AdamW lr 0.003, weight decay 0.01, dropout 0.25 | 5 seeds × 5 folds | 0.8678 | 0.682 ± 0.012 | 0.403 ± 0.015 |
+| [small ResNet + ECA, mean pool](../disease_classification/cnn/results/all998_rgb_dropout0.25_lr0.003_wd0.0001_small_resnet_eca/final_report.md) | RGB | AdamW lr 0.003, weight decay 0.0001, dropout 0.25 | 5 seeds × 5 folds | 0.8691 | 0.685 ± 0.013 | 0.405 ± 0.014 |
+| [small ResNet + ECA, mean pool](../disease_classification/cnn/results/all998_rgb_lr0.003_wd0.1_small_resnet_eca/final_report.md) | RGB | AdamW lr 0.003, weight decay 0.1, dropout 0.5 | 5 seeds × 5 folds | 0.8694 | 0.682 ± 0.012 | 0.415 ± 0.022 |
+| [small ResNet + ECA, mean pool](../disease_classification/cnn/results/all998_rgb_lr0.0003_small_resnet_eca/final_report.md) | RGB | AdamW lr 0.0003, weight decay 0.01, dropout 0.5 | 5 seeds × 5 folds | 0.8705 | 0.691 ± 0.012 | 0.401 ± 0.017 |
+| [small ResNet + ECA, mean pool](../disease_classification/cnn/results/all998_rgb_lr0.0003_wd0.1_small_resnet_eca/final_report.md) | RGB | AdamW lr 0.0003, weight decay 0.1, dropout 0.5 | 5 seeds × 5 folds | 0.8705 | 0.695 ± 0.012 | 0.403 ± 0.020 |
+| [small ResNet + ECA, mean pool](../disease_classification/cnn/results/all998_rgb_dropout0.25_lr0.0003_small_resnet_eca/final_report.md) | RGB | AdamW lr 0.0003, weight decay 0.01, dropout 0.25 | 5 seeds × 5 folds | 0.8714 | 0.691 ± 0.011 | 0.410 ± 0.017 |
+| [small ResNet + ECA, mean pool](../disease_classification/cnn/results/all998_rgb_wd0.0001_small_resnet_eca/final_report.md) | RGB | AdamW lr 0.001, weight decay 0.0001, dropout 0.5 | 5 seeds × 5 folds | 0.8718 | 0.690 ± 0.019 | 0.398 ± 0.029 |
+| [small ResNet + ECA, mean pool](../disease_classification/cnn/results/all998_rgb_dropout0.25_lr0.003_wd0.1_small_resnet_eca/final_report.md) | RGB | AdamW lr 0.003, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 0.8723 | 0.678 ± 0.009 | 0.396 ± 0.027 |
+| [small ResNet + ECA, mean pool](../disease_classification/cnn/results/all998_rgb_lr0.0003_wd0.0001_small_resnet_eca/final_report.md) | RGB | AdamW lr 0.0003, weight decay 0.0001, dropout 0.5 | 5 seeds × 5 folds | 0.8734 | 0.693 ± 0.014 | 0.401 ± 0.014 |
+| [small ResNet + ECA, mean pool](../disease_classification/cnn/results/all998_rgb_dropout0.25_wd0.1_small_resnet_eca/final_report.md) | RGB | AdamW lr 0.001, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 0.8740 | 0.692 ± 0.008 | 0.397 ± 0.032 |
+| [small ResNet + ECA, mean pool](../disease_classification/cnn/results/all998_rgb_small_resnet_eca/final_report.md) | RGB | AdamW lr 0.001, weight decay 0.01, dropout 0.5 | 5 seeds × 5 folds | 0.8740 | 0.688 ± 0.015 | 0.397 ± 0.023 |
+| [small ResNet + ECA, mean pool](../disease_classification/cnn/results/all998_rgb_dropout0.25_lr0.0003_wd0.0001_small_resnet_eca/final_report.md) | RGB | AdamW lr 0.0003, weight decay 0.0001, dropout 0.25 | 5 seeds × 5 folds | 0.8750 | 0.696 ± 0.013 | 0.408 ± 0.018 |
+| [small ResNet + ECA, mean pool](../disease_classification/cnn/results/all998_rgb_dropout0.25_lr0.0003_wd0.1_small_resnet_eca/final_report.md) | RGB | AdamW lr 0.0003, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 0.8754 | 0.697 ± 0.007 | 0.420 ± 0.025 |
+| [small ResNet + ECA, mean pool](../disease_classification/cnn/results/all998_rgb_dropout0.25_small_resnet_eca/final_report.md) | RGB | AdamW lr 0.001, weight decay 0.01, dropout 0.25 | 5 seeds × 5 folds | 0.8758 | 0.689 ± 0.008 | 0.402 ± 0.022 |
+| [small ResNet + ECA, mean pool](../disease_classification/cnn/results/all998_rgb_wd0.1_small_resnet_eca/final_report.md) | RGB | AdamW lr 0.001, weight decay 0.1, dropout 0.5 | 5 seeds × 5 folds | 0.8769 | 0.687 ± 0.012 | 0.397 ± 0.017 |
+| [small ResNet, attention pool](../disease_classification/cnn/results/all998_rgb_dropout0.25_lr0.003_wd0.1_small_resnet/final_report.md) | RGB | AdamW lr 0.003, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 0.8532 | 0.683 ± 0.004 | 0.411 ± 0.030 |
+| [small ResNet, attention pool](../disease_classification/cnn/results/all998_rgb_lr0.003_small_resnet/final_report.md) | RGB | AdamW lr 0.003, weight decay 0.01, dropout 0.5 | 5 seeds × 5 folds | 0.8568 | 0.672 ± 0.018 | 0.417 ± 0.020 |
+| [small ResNet, attention pool](../disease_classification/cnn/results/all998_rgb_lr0.003_wd0.1_small_resnet/final_report.md) | RGB | AdamW lr 0.003, weight decay 0.1, dropout 0.5 | 5 seeds × 5 folds | 0.8580 | 0.677 ± 0.008 | 0.404 ± 0.016 |
+| [small ResNet, attention pool](../disease_classification/cnn/results/all998_rgb_lr0.003_wd0.0001_small_resnet/final_report.md) | RGB | AdamW lr 0.003, weight decay 0.0001, dropout 0.5 | 5 seeds × 5 folds | 0.8593 | 0.675 ± 0.013 | 0.407 ± 0.030 |
+| [small ResNet, attention pool](../disease_classification/cnn/results/all998_rgb_dropout0.25_lr0.003_small_resnet/final_report.md) | RGB | AdamW lr 0.003, weight decay 0.01, dropout 0.25 | 5 seeds × 5 folds | 0.8604 | 0.683 ± 0.027 | 0.393 ± 0.030 |
+| [small ResNet, attention pool](../disease_classification/cnn/results/all998_rgb_dropout0.25_wd0.0001_small_resnet/final_report.md) | RGB | AdamW lr 0.001, weight decay 0.0001, dropout 0.25 | 5 seeds × 5 folds | 0.8629 | 0.693 ± 0.013 | 0.371 ± 0.018 |
+| [small ResNet, attention pool](../disease_classification/cnn/results/all998_rgb_small_resnet/final_report.md) | RGB | AdamW lr 0.001, weight decay 0.01, dropout 0.5 | 5 seeds × 5 folds | 0.8636 | 0.684 ± 0.012 | 0.396 ± 0.032 |
+| [small ResNet, attention pool](../disease_classification/cnn/results/all998_rgb_dropout0.25_wd0.1_small_resnet/final_report.md) | RGB | AdamW lr 0.001, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 0.8641 | 0.685 ± 0.009 | 0.383 ± 0.026 |
+| [small ResNet, attention pool](../disease_classification/cnn/results/all998_rgb_dropout0.25_small_resnet/final_report.md) | RGB | AdamW lr 0.001, weight decay 0.01, dropout 0.25 | 5 seeds × 5 folds | 0.8659 | 0.680 ± 0.016 | 0.390 ± 0.013 |
+| [small ResNet, attention pool](../disease_classification/cnn/results/all998_rgb_wd0.1_small_resnet/final_report.md) | RGB | AdamW lr 0.001, weight decay 0.1, dropout 0.5 | 5 seeds × 5 folds | 0.8671 | 0.678 ± 0.015 | 0.403 ± 0.020 |
+| [small ResNet, attention pool](../disease_classification/cnn/results/all998_rgb_wd0.0001_small_resnet/final_report.md) | RGB | AdamW lr 0.001, weight decay 0.0001, dropout 0.5 | 5 seeds × 5 folds | 0.8673 | 0.675 ± 0.021 | 0.409 ± 0.021 |
+| [small ResNet, attention pool](../disease_classification/cnn/results/all998_rgb_dropout0.25_lr0.003_wd0.0001_small_resnet/final_report.md) | RGB | AdamW lr 0.003, weight decay 0.0001, dropout 0.25 | 5 seeds × 5 folds | 0.8698 | 0.672 ± 0.017 | 0.401 ± 0.027 |
+| [small ResNet, attention pool](../disease_classification/cnn/results/all998_rgb_dropout0.25_lr0.0003_small_resnet/final_report.md) | RGB | AdamW lr 0.0003, weight decay 0.01, dropout 0.25 | 5 seeds × 5 folds | 0.8706 | 0.683 ± 0.010 | 0.399 ± 0.022 |
+| [small ResNet, attention pool](../disease_classification/cnn/results/all998_rgb_dropout0.25_lr0.0003_wd0.1_small_resnet/final_report.md) | RGB | AdamW lr 0.0003, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 0.8730 | 0.677 ± 0.017 | 0.394 ± 0.026 |
+| [small ResNet, attention pool](../disease_classification/cnn/results/all998_rgb_lr0.0003_small_resnet/final_report.md) | RGB | AdamW lr 0.0003, weight decay 0.01, dropout 0.5 | 5 seeds × 5 folds | 0.8740 | 0.683 ± 0.018 | 0.401 ± 0.030 |
+| [small ResNet, attention pool](../disease_classification/cnn/results/all998_rgb_dropout0.25_lr0.0003_wd0.0001_small_resnet/final_report.md) | RGB | AdamW lr 0.0003, weight decay 0.0001, dropout 0.25 | 5 seeds × 5 folds | 0.8743 | 0.685 ± 0.013 | 0.395 ± 0.018 |
+| [small ResNet, attention pool](../disease_classification/cnn/results/all998_rgb_lr0.0003_wd0.1_small_resnet/final_report.md) | RGB | AdamW lr 0.0003, weight decay 0.1, dropout 0.5 | 5 seeds × 5 folds | 0.8767 | 0.683 ± 0.021 | 0.384 ± 0.023 |
+| [small ResNet, attention pool](../disease_classification/cnn/results/all998_rgb_lr0.0003_wd0.0001_small_resnet/final_report.md) | RGB | AdamW lr 0.0003, weight decay 0.0001, dropout 0.5 | 5 seeds × 5 folds | 0.8770 | 0.682 ± 0.016 | 0.386 ± 0.031 |
+| [small ResNet, mean pool](../disease_classification/cnn/results/all998_rgb_lr0.003_wd0.1_small_resnet/final_report.md) | RGB | AdamW lr 0.003, weight decay 0.1, dropout 0.5 | 5 seeds × 5 folds | 0.8619 | 0.684 ± 0.016 | 0.414 ± 0.016 |
+| [small ResNet, mean pool](../disease_classification/cnn/results/all998_rgb_dropout0.25_lr0.0003_wd0.0001_small_resnet/final_report.md) | RGB | AdamW lr 0.0003, weight decay 0.0001, dropout 0.25 | 5 seeds × 5 folds | 0.8626 | 0.685 ± 0.008 | 0.394 ± 0.027 |
+| [small ResNet, mean pool](../disease_classification/cnn/results/all998_rgb_dropout0.25_lr0.003_small_resnet/final_report.md) | RGB | AdamW lr 0.003, weight decay 0.01, dropout 0.25 | 5 seeds × 5 folds | 0.8626 | 0.680 ± 0.005 | 0.415 ± 0.018 |
+| [small ResNet, mean pool](../disease_classification/cnn/results/all998_rgb_wd0.1_small_resnet/final_report.md) | RGB | AdamW lr 0.001, weight decay 0.1, dropout 0.5 | 5 seeds × 5 folds | 0.8627 | 0.678 ± 0.004 | 0.408 ± 0.012 |
+| [small ResNet, mean pool](../disease_classification/cnn/results/all998_rgb_lr0.003_wd0.0001_small_resnet/final_report.md) | RGB | AdamW lr 0.003, weight decay 0.0001, dropout 0.5 | 5 seeds × 5 folds | 0.8636 | 0.684 ± 0.009 | 0.414 ± 0.025 |
+| [small ResNet, mean pool](../disease_classification/cnn/results/all998_rgb_dropout0.25_wd0.1_small_resnet/final_report.md) | RGB | AdamW lr 0.001, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 0.8638 | 0.683 ± 0.009 | 0.413 ± 0.011 |
+| [small ResNet, mean pool](../disease_classification/cnn/results/all998_rgb_lr0.003_small_resnet/final_report.md) | RGB | AdamW lr 0.003, weight decay 0.01, dropout 0.5 | 5 seeds × 5 folds | 0.8641 | 0.674 ± 0.013 | 0.422 ± 0.010 |
+| [small ResNet, mean pool](../disease_classification/cnn/results/all998_rgb_small_resnet/final_report.md) | RGB | AdamW lr 0.001, weight decay 0.01, dropout 0.5 | 5 seeds × 5 folds | 0.8641 | 0.686 ± 0.009 | 0.399 ± 0.024 |
+| [small ResNet, mean pool](../disease_classification/cnn/results/all998_rgb_dropout0.25_lr0.003_wd0.1_small_resnet/final_report.md) | RGB | AdamW lr 0.003, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 0.8642 | 0.674 ± 0.014 | 0.412 ± 0.020 |
+| [small ResNet, mean pool](../disease_classification/cnn/results/all998_rgb_wd0.0001_small_resnet/final_report.md) | RGB | AdamW lr 0.001, weight decay 0.0001, dropout 0.5 | 5 seeds × 5 folds | 0.8648 | 0.677 ± 0.011 | 0.409 ± 0.013 |
+| [small ResNet, mean pool](../disease_classification/cnn/results/all998_rgb_dropout0.25_lr0.0003_wd0.1_small_resnet/final_report.md) | RGB | AdamW lr 0.0003, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 0.8656 | 0.686 ± 0.008 | 0.413 ± 0.026 |
+| [small ResNet, mean pool](../disease_classification/cnn/results/all998_rgb_dropout0.25_lr0.003_wd0.0001_small_resnet/final_report.md) | RGB | AdamW lr 0.003, weight decay 0.0001, dropout 0.25 | 5 seeds × 5 folds | 0.8663 | 0.677 ± 0.010 | 0.409 ± 0.015 |
+| [small ResNet, mean pool](../disease_classification/cnn/results/all998_rgb_dropout0.25_lr0.0003_small_resnet/final_report.md) | RGB | AdamW lr 0.0003, weight decay 0.01, dropout 0.25 | 5 seeds × 5 folds | 0.8665 | 0.685 ± 0.010 | 0.400 ± 0.024 |
+| [small ResNet, mean pool](../disease_classification/cnn/results/all998_rgb_lr0.0003_small_resnet/final_report.md) | RGB | AdamW lr 0.0003, weight decay 0.01, dropout 0.5 | 5 seeds × 5 folds | 0.8694 | 0.690 ± 0.007 | 0.394 ± 0.018 |
+| [small ResNet, mean pool](../disease_classification/cnn/results/all998_rgb_lr0.0003_wd0.1_small_resnet/final_report.md) | RGB | AdamW lr 0.0003, weight decay 0.1, dropout 0.5 | 5 seeds × 5 folds | 0.8697 | 0.684 ± 0.008 | 0.401 ± 0.018 |
+| [small ResNet, mean pool](../disease_classification/cnn/results/all998_rgb_lr0.0003_wd0.0001_small_resnet/final_report.md) | RGB | AdamW lr 0.0003, weight decay 0.0001, dropout 0.5 | 5 seeds × 5 folds | 0.8713 | 0.688 ± 0.013 | 0.411 ± 0.027 |
+| [small ResNet, mean pool](../disease_classification/cnn/results/all998_rgb_dropout0.25_wd0.0001_small_resnet/final_report.md) | RGB | AdamW lr 0.001, weight decay 0.0001, dropout 0.25 | 5 seeds × 5 folds | 0.8716 | 0.681 ± 0.007 | 0.412 ± 0.023 |
+| [small ResNet, mean pool](../disease_classification/cnn/results/all998_rgb_dropout0.25_small_resnet/final_report.md) | RGB | AdamW lr 0.001, weight decay 0.01, dropout 0.25 | 5 seeds × 5 folds | 0.8759 | 0.684 ± 0.012 | 0.406 ± 0.017 |
 
 ### Red blotch, Baco
 
@@ -3291,8 +3835,42 @@ AdamW:
 | [CNN + CBAM, mean pool](../disease_classification/cnn/results/all_lr0.003_small_cnn_cbam/final_report.md) | 204 bands | AdamW lr 0.003, weight decay 0.01, dropout 0.5 | 5 seeds × 5 folds | 0.4270 | 0.662 ± 0.020 | 0.821 ± 0.021 |
 | [CNN + CBAM, mean pool](../disease_classification/cnn/results/all_lr0.003_wd0.1_small_cnn_cbam/final_report.md) | 204 bands | AdamW lr 0.003, weight decay 0.1, dropout 0.5 | 5 seeds × 5 folds | 0.4279 | 0.660 ± 0.010 | 0.825 ± 0.013 |
 | [CNN + CBAM, mean pool](../disease_classification/cnn/results/all_lr0.003_wd0.0001_small_cnn_cbam/final_report.md) | 204 bands | AdamW lr 0.003, weight decay 0.0001, dropout 0.5 | 5 seeds × 5 folds | 0.4284 | 0.666 ± 0.019 | 0.815 ± 0.012 |
+| [CNN + ECA, attention pool](../disease_classification/cnn/results/all_dropout0.25_lr0.0003_wd0.1_small_cnn_eca/final_report.md) | 204 bands | AdamW lr 0.0003, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 0.4237 | 0.677 ± 0.010 | 0.826 ± 0.012 |
+| [CNN + ECA, attention pool](../disease_classification/cnn/results/all_lr0.0003_wd0.1_small_cnn_eca/final_report.md) | 204 bands | AdamW lr 0.0003, weight decay 0.1, dropout 0.5 | 5 seeds × 5 folds | 0.4240 | 0.671 ± 0.007 | 0.830 ± 0.004 |
+| [CNN + ECA, attention pool](../disease_classification/cnn/results/all_dropout0.25_lr0.0003_wd0.0001_small_cnn_eca/final_report.md) | 204 bands | AdamW lr 0.0003, weight decay 0.0001, dropout 0.25 | 5 seeds × 5 folds | 0.4242 | 0.675 ± 0.015 | 0.826 ± 0.007 |
+| [CNN + ECA, attention pool](../disease_classification/cnn/results/all_lr0.003_small_cnn_eca/final_report.md) | 204 bands | AdamW lr 0.003, weight decay 0.01, dropout 0.5 | 5 seeds × 5 folds | 0.4242 | 0.666 ± 0.010 | 0.822 ± 0.006 |
+| [CNN + ECA, attention pool](../disease_classification/cnn/results/all_lr0.0003_small_cnn_eca/final_report.md) | 204 bands | AdamW lr 0.0003, weight decay 0.01, dropout 0.5 | 5 seeds × 5 folds | 0.4243 | 0.672 ± 0.009 | 0.827 ± 0.007 |
+| [CNN + ECA, attention pool](../disease_classification/cnn/results/all_lr0.0003_wd0.0001_small_cnn_eca/final_report.md) | 204 bands | AdamW lr 0.0003, weight decay 0.0001, dropout 0.5 | 5 seeds × 5 folds | 0.4244 | 0.677 ± 0.014 | 0.830 ± 0.005 |
+| [CNN + ECA, attention pool](../disease_classification/cnn/results/all_dropout0.25_lr0.003_small_cnn_eca/final_report.md) | 204 bands | AdamW lr 0.003, weight decay 0.01, dropout 0.25 | 5 seeds × 5 folds | 0.4245 | 0.659 ± 0.013 | 0.816 ± 0.008 |
+| [CNN + ECA, attention pool](../disease_classification/cnn/results/all_dropout0.25_wd0.0001_small_cnn_eca/final_report.md) | 204 bands | AdamW lr 0.001, weight decay 0.0001, dropout 0.25 | 5 seeds × 5 folds | 0.4248 | 0.668 ± 0.013 | 0.823 ± 0.004 |
+| [CNN + ECA, attention pool](../disease_classification/cnn/results/all_dropout0.25_lr0.0003_small_cnn_eca/final_report.md) | 204 bands | AdamW lr 0.0003, weight decay 0.01, dropout 0.25 | 5 seeds × 5 folds | 0.4249 | 0.671 ± 0.011 | 0.823 ± 0.008 |
+| [CNN + ECA, attention pool](../disease_classification/cnn/results/all_lr0.003_wd0.0001_small_cnn_eca/final_report.md) | 204 bands | AdamW lr 0.003, weight decay 0.0001, dropout 0.5 | 5 seeds × 5 folds | 0.4250 | 0.669 ± 0.026 | 0.810 ± 0.015 |
+| [CNN + ECA, attention pool](../disease_classification/cnn/results/all_dropout0.25_lr0.003_wd0.1_small_cnn_eca/final_report.md) | 204 bands | AdamW lr 0.003, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 0.4250 | 0.668 ± 0.008 | 0.816 ± 0.003 |
+| [CNN + ECA, attention pool](../disease_classification/cnn/results/all_dropout0.25_small_cnn_eca/final_report.md) | 204 bands | AdamW lr 0.001, weight decay 0.01, dropout 0.25 | 5 seeds × 5 folds | 0.4251 | 0.675 ± 0.004 | 0.822 ± 0.006 |
+| [CNN + ECA, attention pool](../disease_classification/cnn/results/all_dropout0.25_wd0.1_small_cnn_eca/final_report.md) | 204 bands | AdamW lr 0.001, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 0.4252 | 0.666 ± 0.010 | 0.820 ± 0.010 |
+| [CNN + ECA, attention pool](../disease_classification/cnn/results/all_wd0.0001_small_cnn_eca/final_report.md) | 204 bands | AdamW lr 0.001, weight decay 0.0001, dropout 0.5 | 5 seeds × 5 folds | 0.4265 | 0.666 ± 0.014 | 0.815 ± 0.012 |
+| [CNN + ECA, attention pool](../disease_classification/cnn/results/all_dropout0.25_lr0.003_wd0.0001_small_cnn_eca/final_report.md) | 204 bands | AdamW lr 0.003, weight decay 0.0001, dropout 0.25 | 5 seeds × 5 folds | 0.4269 | 0.658 ± 0.019 | 0.819 ± 0.009 |
+| [CNN + ECA, attention pool](../disease_classification/cnn/results/all_wd0.1_small_cnn_eca/final_report.md) | 204 bands | AdamW lr 0.001, weight decay 0.1, dropout 0.5 | 5 seeds × 5 folds | 0.4270 | 0.666 ± 0.011 | 0.820 ± 0.005 |
+| [CNN + ECA, attention pool](../disease_classification/cnn/results/all_lr0.003_wd0.1_small_cnn_eca/final_report.md) | 204 bands | AdamW lr 0.003, weight decay 0.1, dropout 0.5 | 5 seeds × 5 folds | 0.4272 | 0.665 ± 0.014 | 0.814 ± 0.011 |
 | [CNN + ECA, attention pool](../disease_classification/cnn/results/all_small_cnn_eca/final_report.md) | 204 bands | AdamW lr 0.001, weight decay 0.01, dropout 0.5 | 5 seeds × 5 folds | 0.4282 | 0.664 ± 0.013 | 0.815 ± 0.009 |
+| [CNN + ECA, mean pool](../disease_classification/cnn/results/all_dropout0.25_lr0.0003_wd0.1_small_cnn_eca/final_report.md) | 204 bands | AdamW lr 0.0003, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 0.4226 | 0.678 ± 0.007 | 0.831 ± 0.006 |
+| [CNN + ECA, mean pool](../disease_classification/cnn/results/all_dropout0.25_lr0.0003_wd0.0001_small_cnn_eca/final_report.md) | 204 bands | AdamW lr 0.0003, weight decay 0.0001, dropout 0.25 | 5 seeds × 5 folds | 0.4231 | 0.675 ± 0.011 | 0.838 ± 0.010 |
+| [CNN + ECA, mean pool](../disease_classification/cnn/results/all_lr0.003_wd0.0001_small_cnn_eca/final_report.md) | 204 bands | AdamW lr 0.003, weight decay 0.0001, dropout 0.5 | 5 seeds × 5 folds | 0.4237 | 0.663 ± 0.009 | 0.813 ± 0.015 |
+| [CNN + ECA, mean pool](../disease_classification/cnn/results/all_wd0.0001_small_cnn_eca/final_report.md) | 204 bands | AdamW lr 0.001, weight decay 0.0001, dropout 0.5 | 5 seeds × 5 folds | 0.4240 | 0.662 ± 0.015 | 0.820 ± 0.008 |
+| [CNN + ECA, mean pool](../disease_classification/cnn/results/all_lr0.0003_small_cnn_eca/final_report.md) | 204 bands | AdamW lr 0.0003, weight decay 0.01, dropout 0.5 | 5 seeds × 5 folds | 0.4243 | 0.688 ± 0.015 | 0.829 ± 0.014 |
+| [CNN + ECA, mean pool](../disease_classification/cnn/results/all_dropout0.25_lr0.003_small_cnn_eca/final_report.md) | 204 bands | AdamW lr 0.003, weight decay 0.01, dropout 0.25 | 5 seeds × 5 folds | 0.4245 | 0.671 ± 0.004 | 0.820 ± 0.008 |
+| [CNN + ECA, mean pool](../disease_classification/cnn/results/all_lr0.0003_wd0.0001_small_cnn_eca/final_report.md) | 204 bands | AdamW lr 0.0003, weight decay 0.0001, dropout 0.5 | 5 seeds × 5 folds | 0.4252 | 0.680 ± 0.017 | 0.824 ± 0.010 |
+| [CNN + ECA, mean pool](../disease_classification/cnn/results/all_dropout0.25_lr0.003_wd0.1_small_cnn_eca/final_report.md) | 204 bands | AdamW lr 0.003, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 0.4253 | 0.666 ± 0.008 | 0.815 ± 0.005 |
+| [CNN + ECA, mean pool](../disease_classification/cnn/results/all_lr0.003_small_cnn_eca/final_report.md) | 204 bands | AdamW lr 0.003, weight decay 0.01, dropout 0.5 | 5 seeds × 5 folds | 0.4254 | 0.667 ± 0.013 | 0.816 ± 0.008 |
+| [CNN + ECA, mean pool](../disease_classification/cnn/results/all_dropout0.25_lr0.0003_small_cnn_eca/final_report.md) | 204 bands | AdamW lr 0.0003, weight decay 0.01, dropout 0.25 | 5 seeds × 5 folds | 0.4257 | 0.667 ± 0.007 | 0.829 ± 0.009 |
+| [CNN + ECA, mean pool](../disease_classification/cnn/results/all_lr0.0003_wd0.1_small_cnn_eca/final_report.md) | 204 bands | AdamW lr 0.0003, weight decay 0.1, dropout 0.5 | 5 seeds × 5 folds | 0.4258 | 0.677 ± 0.011 | 0.830 ± 0.009 |
+| [CNN + ECA, mean pool](../disease_classification/cnn/results/all_dropout0.25_lr0.003_wd0.0001_small_cnn_eca/final_report.md) | 204 bands | AdamW lr 0.003, weight decay 0.0001, dropout 0.25 | 5 seeds × 5 folds | 0.4259 | 0.665 ± 0.016 | 0.813 ± 0.016 |
+| [CNN + ECA, mean pool](../disease_classification/cnn/results/all_dropout0.25_small_cnn_eca/final_report.md) | 204 bands | AdamW lr 0.001, weight decay 0.01, dropout 0.25 | 5 seeds × 5 folds | 0.4263 | 0.671 ± 0.011 | 0.828 ± 0.005 |
+| [CNN + ECA, mean pool](../disease_classification/cnn/results/all_wd0.1_small_cnn_eca/final_report.md) | 204 bands | AdamW lr 0.001, weight decay 0.1, dropout 0.5 | 5 seeds × 5 folds | 0.4268 | 0.665 ± 0.011 | 0.822 ± 0.014 |
 | [CNN + ECA, mean pool](../disease_classification/cnn/results/all_small_cnn_eca/final_report.md) | 204 bands | AdamW lr 0.001, weight decay 0.01, dropout 0.5 | 5 seeds × 5 folds | 0.4282 | 0.663 ± 0.018 | 0.825 ± 0.009 |
+| [CNN + ECA, mean pool](../disease_classification/cnn/results/all_dropout0.25_wd0.0001_small_cnn_eca/final_report.md) | 204 bands | AdamW lr 0.001, weight decay 0.0001, dropout 0.25 | 5 seeds × 5 folds | 0.4285 | 0.664 ± 0.011 | 0.820 ± 0.003 |
+| [CNN + ECA, mean pool](../disease_classification/cnn/results/all_dropout0.25_wd0.1_small_cnn_eca/final_report.md) | 204 bands | AdamW lr 0.001, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 0.4287 | 0.673 ± 0.015 | 0.821 ± 0.007 |
+| [CNN + ECA, mean pool](../disease_classification/cnn/results/all_lr0.003_wd0.1_small_cnn_eca/final_report.md) | 204 bands | AdamW lr 0.003, weight decay 0.1, dropout 0.5 | 5 seeds × 5 folds | 0.4312 | 0.669 ± 0.013 | 0.810 ± 0.016 |
 | [CNN, attention pool](../disease_classification/cnn/results/all_dropout0.25_lr0.0003_wd0.0001/final_report.md) | 204 bands | AdamW lr 0.0003, weight decay 0.0001, dropout 0.25 | 5 seeds × 5 folds | 0.4242 | 0.671 ± 0.013 | 0.827 ± 0.012 |
 | [CNN, attention pool](../disease_classification/cnn/results/all_dropout0.25_lr0.0003_wd0.1/final_report.md) | 204 bands | AdamW lr 0.0003, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 0.4255 | 0.670 ± 0.014 | 0.830 ± 0.012 |
 | [CNN, attention pool](../disease_classification/cnn/results/all_dropout0.25_lr0.0003/final_report.md) | 204 bands | AdamW lr 0.0003, weight decay 0.01, dropout 0.25 | 5 seeds × 5 folds | 0.4257 | 0.674 ± 0.015 | 0.828 ± 0.012 |
@@ -3365,8 +3943,42 @@ AdamW:
 | [small ResNet + CBAM, mean pool](../disease_classification/cnn/results/all_dropout0.25_lr0.003_wd0.1_small_resnet_cbam/final_report.md) | 204 bands | AdamW lr 0.003, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 0.4272 | 0.676 ± 0.009 | 0.834 ± 0.006 |
 | [small ResNet + CBAM, mean pool](../disease_classification/cnn/results/all_lr0.003_small_resnet_cbam/final_report.md) | 204 bands | AdamW lr 0.003, weight decay 0.01, dropout 0.5 | 5 seeds × 5 folds | 0.4292 | 0.672 ± 0.005 | 0.826 ± 0.003 |
 | [small ResNet + CBAM, mean pool](../disease_classification/cnn/results/all_dropout0.25_lr0.003_wd0.0001_small_resnet_cbam/final_report.md) | 204 bands | AdamW lr 0.003, weight decay 0.0001, dropout 0.25 | 5 seeds × 5 folds | 0.4313 | 0.674 ± 0.009 | 0.826 ± 0.007 |
+| [small ResNet + ECA, attention pool](../disease_classification/cnn/results/all_dropout0.25_lr0.003_wd0.1_small_resnet_eca/final_report.md) | 204 bands | AdamW lr 0.003, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 0.4199 | 0.672 ± 0.009 | 0.827 ± 0.005 |
+| [small ResNet + ECA, attention pool](../disease_classification/cnn/results/all_dropout0.25_wd0.1_small_resnet_eca/final_report.md) | 204 bands | AdamW lr 0.001, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 0.4231 | 0.670 ± 0.009 | 0.828 ± 0.009 |
+| [small ResNet + ECA, attention pool](../disease_classification/cnn/results/all_lr0.0003_wd0.1_small_resnet_eca/final_report.md) | 204 bands | AdamW lr 0.0003, weight decay 0.1, dropout 0.5 | 5 seeds × 5 folds | 0.4234 | 0.672 ± 0.010 | 0.827 ± 0.009 |
+| [small ResNet + ECA, attention pool](../disease_classification/cnn/results/all_wd0.1_small_resnet_eca/final_report.md) | 204 bands | AdamW lr 0.001, weight decay 0.1, dropout 0.5 | 5 seeds × 5 folds | 0.4241 | 0.672 ± 0.015 | 0.829 ± 0.007 |
+| [small ResNet + ECA, attention pool](../disease_classification/cnn/results/all_lr0.0003_wd0.0001_small_resnet_eca/final_report.md) | 204 bands | AdamW lr 0.0003, weight decay 0.0001, dropout 0.5 | 5 seeds × 5 folds | 0.4242 | 0.670 ± 0.010 | 0.829 ± 0.004 |
+| [small ResNet + ECA, attention pool](../disease_classification/cnn/results/all_lr0.0003_small_resnet_eca/final_report.md) | 204 bands | AdamW lr 0.0003, weight decay 0.01, dropout 0.5 | 5 seeds × 5 folds | 0.4248 | 0.676 ± 0.011 | 0.831 ± 0.006 |
+| [small ResNet + ECA, attention pool](../disease_classification/cnn/results/all_wd0.0001_small_resnet_eca/final_report.md) | 204 bands | AdamW lr 0.001, weight decay 0.0001, dropout 0.5 | 5 seeds × 5 folds | 0.4252 | 0.661 ± 0.011 | 0.820 ± 0.007 |
+| [small ResNet + ECA, attention pool](../disease_classification/cnn/results/all_dropout0.25_lr0.0003_small_resnet_eca/final_report.md) | 204 bands | AdamW lr 0.0003, weight decay 0.01, dropout 0.25 | 5 seeds × 5 folds | 0.4253 | 0.667 ± 0.017 | 0.823 ± 0.008 |
+| [small ResNet + ECA, attention pool](../disease_classification/cnn/results/all_dropout0.25_lr0.003_wd0.0001_small_resnet_eca/final_report.md) | 204 bands | AdamW lr 0.003, weight decay 0.0001, dropout 0.25 | 5 seeds × 5 folds | 0.4255 | 0.668 ± 0.012 | 0.824 ± 0.009 |
+| [small ResNet + ECA, attention pool](../disease_classification/cnn/results/all_dropout0.25_lr0.003_small_resnet_eca/final_report.md) | 204 bands | AdamW lr 0.003, weight decay 0.01, dropout 0.25 | 5 seeds × 5 folds | 0.4255 | 0.666 ± 0.012 | 0.824 ± 0.007 |
+| [small ResNet + ECA, attention pool](../disease_classification/cnn/results/all_dropout0.25_small_resnet_eca/final_report.md) | 204 bands | AdamW lr 0.001, weight decay 0.01, dropout 0.25 | 5 seeds × 5 folds | 0.4258 | 0.671 ± 0.013 | 0.825 ± 0.010 |
+| [small ResNet + ECA, attention pool](../disease_classification/cnn/results/all_dropout0.25_wd0.0001_small_resnet_eca/final_report.md) | 204 bands | AdamW lr 0.001, weight decay 0.0001, dropout 0.25 | 5 seeds × 5 folds | 0.4261 | 0.673 ± 0.009 | 0.828 ± 0.003 |
+| [small ResNet + ECA, attention pool](../disease_classification/cnn/results/all_dropout0.25_lr0.0003_wd0.0001_small_resnet_eca/final_report.md) | 204 bands | AdamW lr 0.0003, weight decay 0.0001, dropout 0.25 | 5 seeds × 5 folds | 0.4263 | 0.660 ± 0.017 | 0.821 ± 0.007 |
+| [small ResNet + ECA, attention pool](../disease_classification/cnn/results/all_dropout0.25_lr0.0003_wd0.1_small_resnet_eca/final_report.md) | 204 bands | AdamW lr 0.0003, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 0.4265 | 0.669 ± 0.015 | 0.823 ± 0.009 |
+| [small ResNet + ECA, attention pool](../disease_classification/cnn/results/all_lr0.003_wd0.1_small_resnet_eca/final_report.md) | 204 bands | AdamW lr 0.003, weight decay 0.1, dropout 0.5 | 5 seeds × 5 folds | 0.4266 | 0.666 ± 0.014 | 0.823 ± 0.007 |
 | [small ResNet + ECA, attention pool](../disease_classification/cnn/results/all_small_resnet_eca/final_report.md) | 204 bands | AdamW lr 0.001, weight decay 0.01, dropout 0.5 | 5 seeds × 5 folds | 0.4268 | 0.664 ± 0.014 | 0.821 ± 0.010 |
+| [small ResNet + ECA, attention pool](../disease_classification/cnn/results/all_lr0.003_wd0.0001_small_resnet_eca/final_report.md) | 204 bands | AdamW lr 0.003, weight decay 0.0001, dropout 0.5 | 5 seeds × 5 folds | 0.4271 | 0.673 ± 0.018 | 0.822 ± 0.014 |
+| [small ResNet + ECA, attention pool](../disease_classification/cnn/results/all_lr0.003_small_resnet_eca/final_report.md) | 204 bands | AdamW lr 0.003, weight decay 0.01, dropout 0.5 | 5 seeds × 5 folds | 0.4273 | 0.673 ± 0.014 | 0.829 ± 0.012 |
+| [small ResNet + ECA, mean pool](../disease_classification/cnn/results/all_lr0.003_wd0.0001_small_resnet_eca/final_report.md) | 204 bands | AdamW lr 0.003, weight decay 0.0001, dropout 0.5 | 5 seeds × 5 folds | 0.4236 | 0.675 ± 0.016 | 0.823 ± 0.006 |
+| [small ResNet + ECA, mean pool](../disease_classification/cnn/results/all_wd0.0001_small_resnet_eca/final_report.md) | 204 bands | AdamW lr 0.001, weight decay 0.0001, dropout 0.5 | 5 seeds × 5 folds | 0.4241 | 0.682 ± 0.013 | 0.833 ± 0.008 |
+| [small ResNet + ECA, mean pool](../disease_classification/cnn/results/all_lr0.003_wd0.1_small_resnet_eca/final_report.md) | 204 bands | AdamW lr 0.003, weight decay 0.1, dropout 0.5 | 5 seeds × 5 folds | 0.4244 | 0.673 ± 0.011 | 0.824 ± 0.005 |
+| [small ResNet + ECA, mean pool](../disease_classification/cnn/results/all_dropout0.25_wd0.1_small_resnet_eca/final_report.md) | 204 bands | AdamW lr 0.001, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 0.4246 | 0.680 ± 0.008 | 0.829 ± 0.011 |
+| [small ResNet + ECA, mean pool](../disease_classification/cnn/results/all_dropout0.25_lr0.003_wd0.0001_small_resnet_eca/final_report.md) | 204 bands | AdamW lr 0.003, weight decay 0.0001, dropout 0.25 | 5 seeds × 5 folds | 0.4248 | 0.671 ± 0.017 | 0.823 ± 0.007 |
+| [small ResNet + ECA, mean pool](../disease_classification/cnn/results/all_dropout0.25_lr0.003_small_resnet_eca/final_report.md) | 204 bands | AdamW lr 0.003, weight decay 0.01, dropout 0.25 | 5 seeds × 5 folds | 0.4253 | 0.666 ± 0.018 | 0.827 ± 0.010 |
+| [small ResNet + ECA, mean pool](../disease_classification/cnn/results/all_lr0.0003_small_resnet_eca/final_report.md) | 204 bands | AdamW lr 0.0003, weight decay 0.01, dropout 0.5 | 5 seeds × 5 folds | 0.4256 | 0.680 ± 0.016 | 0.832 ± 0.007 |
 | [small ResNet + ECA, mean pool](../disease_classification/cnn/results/all_small_resnet_eca/final_report.md) | 204 bands | AdamW lr 0.001, weight decay 0.01, dropout 0.5 | 5 seeds × 5 folds | 0.4257 | 0.682 ± 0.015 | 0.831 ± 0.015 |
+| [small ResNet + ECA, mean pool](../disease_classification/cnn/results/all_lr0.003_small_resnet_eca/final_report.md) | 204 bands | AdamW lr 0.003, weight decay 0.01, dropout 0.5 | 5 seeds × 5 folds | 0.4262 | 0.675 ± 0.010 | 0.825 ± 0.007 |
+| [small ResNet + ECA, mean pool](../disease_classification/cnn/results/all_lr0.0003_wd0.0001_small_resnet_eca/final_report.md) | 204 bands | AdamW lr 0.0003, weight decay 0.0001, dropout 0.5 | 5 seeds × 5 folds | 0.4269 | 0.674 ± 0.009 | 0.827 ± 0.007 |
+| [small ResNet + ECA, mean pool](../disease_classification/cnn/results/all_wd0.1_small_resnet_eca/final_report.md) | 204 bands | AdamW lr 0.001, weight decay 0.1, dropout 0.5 | 5 seeds × 5 folds | 0.4275 | 0.675 ± 0.005 | 0.828 ± 0.006 |
+| [small ResNet + ECA, mean pool](../disease_classification/cnn/results/all_dropout0.25_lr0.003_wd0.1_small_resnet_eca/final_report.md) | 204 bands | AdamW lr 0.003, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 0.4278 | 0.669 ± 0.013 | 0.824 ± 0.005 |
+| [small ResNet + ECA, mean pool](../disease_classification/cnn/results/all_dropout0.25_small_resnet_eca/final_report.md) | 204 bands | AdamW lr 0.001, weight decay 0.01, dropout 0.25 | 5 seeds × 5 folds | 0.4279 | 0.670 ± 0.006 | 0.825 ± 0.008 |
+| [small ResNet + ECA, mean pool](../disease_classification/cnn/results/all_dropout0.25_lr0.0003_wd0.1_small_resnet_eca/final_report.md) | 204 bands | AdamW lr 0.0003, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 0.4282 | 0.675 ± 0.014 | 0.829 ± 0.004 |
+| [small ResNet + ECA, mean pool](../disease_classification/cnn/results/all_lr0.0003_wd0.1_small_resnet_eca/final_report.md) | 204 bands | AdamW lr 0.0003, weight decay 0.1, dropout 0.5 | 5 seeds × 5 folds | 0.4287 | 0.666 ± 0.010 | 0.826 ± 0.006 |
+| [small ResNet + ECA, mean pool](../disease_classification/cnn/results/all_dropout0.25_lr0.0003_wd0.0001_small_resnet_eca/final_report.md) | 204 bands | AdamW lr 0.0003, weight decay 0.0001, dropout 0.25 | 5 seeds × 5 folds | 0.4288 | 0.674 ± 0.015 | 0.828 ± 0.004 |
+| [small ResNet + ECA, mean pool](../disease_classification/cnn/results/all_dropout0.25_lr0.0003_small_resnet_eca/final_report.md) | 204 bands | AdamW lr 0.0003, weight decay 0.01, dropout 0.25 | 5 seeds × 5 folds | 0.4295 | 0.676 ± 0.011 | 0.829 ± 0.007 |
+| [small ResNet + ECA, mean pool](../disease_classification/cnn/results/all_dropout0.25_wd0.0001_small_resnet_eca/final_report.md) | 204 bands | AdamW lr 0.001, weight decay 0.0001, dropout 0.25 | 5 seeds × 5 folds | 0.4298 | 0.681 ± 0.011 | 0.834 ± 0.006 |
 | [small ResNet, attention pool](../disease_classification/cnn/results/all_dropout0.25_lr0.003_wd0.0001_small_resnet/final_report.md) | 204 bands | AdamW lr 0.003, weight decay 0.0001, dropout 0.25 | 5 seeds × 5 folds | 0.4214 | 0.678 ± 0.013 | 0.822 ± 0.010 |
 | [small ResNet, attention pool](../disease_classification/cnn/results/all_dropout0.25_lr0.003_small_resnet/final_report.md) | 204 bands | AdamW lr 0.003, weight decay 0.01, dropout 0.25 | 5 seeds × 5 folds | 0.4250 | 0.666 ± 0.011 | 0.824 ± 0.008 |
 | [small ResNet, attention pool](../disease_classification/cnn/results/all_dropout0.25_lr0.003_wd0.1_small_resnet/final_report.md) | 204 bands | AdamW lr 0.003, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 0.4263 | 0.673 ± 0.012 | 0.821 ± 0.009 |
@@ -3403,15 +4015,219 @@ AdamW:
 | [small ResNet, mean pool](../disease_classification/cnn/results/all_dropout0.25_lr0.003_small_resnet/final_report.md) | 204 bands | AdamW lr 0.003, weight decay 0.01, dropout 0.25 | 5 seeds × 5 folds | 0.4259 | 0.656 ± 0.007 | 0.818 ± 0.010 |
 | [small ResNet, mean pool](../disease_classification/cnn/results/all_dropout0.25_lr0.0003_small_resnet/final_report.md) | 204 bands | AdamW lr 0.0003, weight decay 0.01, dropout 0.25 | 5 seeds × 5 folds | 0.4260 | 0.672 ± 0.008 | 0.821 ± 0.009 |
 | [small ResNet, mean pool](../disease_classification/cnn/results/all_dropout0.25_lr0.003_wd0.0001_small_resnet/final_report.md) | 204 bands | AdamW lr 0.003, weight decay 0.0001, dropout 0.25 | 5 seeds × 5 folds | 0.4271 | 0.658 ± 0.014 | 0.816 ± 0.013 |
+| [CNN + CBAM, attention pool](../disease_classification/cnn/results/all_rgb_lr0.0003_wd0.1_small_cnn_cbam/final_report.md) | RGB | AdamW lr 0.0003, weight decay 0.1, dropout 0.5 | 5 seeds × 5 folds | 0.4083 | 0.677 ± 0.011 | 0.838 ± 0.007 |
+| [CNN + CBAM, attention pool](../disease_classification/cnn/results/all_rgb_dropout0.25_lr0.0003_wd0.0001_small_cnn_cbam/final_report.md) | RGB | AdamW lr 0.0003, weight decay 0.0001, dropout 0.25 | 5 seeds × 5 folds | 0.4083 | 0.678 ± 0.006 | 0.838 ± 0.010 |
+| [CNN + CBAM, attention pool](../disease_classification/cnn/results/all_rgb_dropout0.25_lr0.0003_wd0.1_small_cnn_cbam/final_report.md) | RGB | AdamW lr 0.0003, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 0.4085 | 0.685 ± 0.010 | 0.839 ± 0.007 |
+| [CNN + CBAM, attention pool](../disease_classification/cnn/results/all_rgb_dropout0.25_lr0.0003_small_cnn_cbam/final_report.md) | RGB | AdamW lr 0.0003, weight decay 0.01, dropout 0.25 | 5 seeds × 5 folds | 0.4087 | 0.686 ± 0.006 | 0.840 ± 0.006 |
 | [CNN + CBAM, attention pool](../disease_classification/cnn/results/all_rgb_small_cnn_cbam/final_report.md) | RGB | AdamW lr 0.001, weight decay 0.01, dropout 0.5 | 5 seeds × 5 folds | 0.4090 | 0.668 ± 0.020 | 0.834 ± 0.011 |
+| [CNN + CBAM, attention pool](../disease_classification/cnn/results/all_rgb_dropout0.25_wd0.0001_small_cnn_cbam/final_report.md) | RGB | AdamW lr 0.001, weight decay 0.0001, dropout 0.25 | 5 seeds × 5 folds | 0.4091 | 0.667 ± 0.008 | 0.830 ± 0.005 |
+| [CNN + CBAM, attention pool](../disease_classification/cnn/results/all_rgb_dropout0.25_wd0.1_small_cnn_cbam/final_report.md) | RGB | AdamW lr 0.001, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 0.4095 | 0.661 ± 0.006 | 0.831 ± 0.010 |
+| [CNN + CBAM, attention pool](../disease_classification/cnn/results/all_rgb_lr0.0003_small_cnn_cbam/final_report.md) | RGB | AdamW lr 0.0003, weight decay 0.01, dropout 0.5 | 5 seeds × 5 folds | 0.4096 | 0.680 ± 0.012 | 0.838 ± 0.014 |
+| [CNN + CBAM, attention pool](../disease_classification/cnn/results/all_rgb_lr0.0003_wd0.0001_small_cnn_cbam/final_report.md) | RGB | AdamW lr 0.0003, weight decay 0.0001, dropout 0.5 | 5 seeds × 5 folds | 0.4099 | 0.682 ± 0.007 | 0.836 ± 0.006 |
+| [CNN + CBAM, attention pool](../disease_classification/cnn/results/all_rgb_dropout0.25_small_cnn_cbam/final_report.md) | RGB | AdamW lr 0.001, weight decay 0.01, dropout 0.25 | 5 seeds × 5 folds | 0.4102 | 0.674 ± 0.010 | 0.833 ± 0.006 |
+| [CNN + CBAM, attention pool](../disease_classification/cnn/results/all_rgb_wd0.1_small_cnn_cbam/final_report.md) | RGB | AdamW lr 0.001, weight decay 0.1, dropout 0.5 | 5 seeds × 5 folds | 0.4107 | 0.676 ± 0.011 | 0.833 ± 0.008 |
+| [CNN + CBAM, attention pool](../disease_classification/cnn/results/all_rgb_lr0.003_wd0.1_small_cnn_cbam/final_report.md) | RGB | AdamW lr 0.003, weight decay 0.1, dropout 0.5 | 5 seeds × 5 folds | 0.4114 | 0.663 ± 0.010 | 0.827 ± 0.006 |
+| [CNN + CBAM, attention pool](../disease_classification/cnn/results/all_rgb_lr0.003_small_cnn_cbam/final_report.md) | RGB | AdamW lr 0.003, weight decay 0.01, dropout 0.5 | 5 seeds × 5 folds | 0.4117 | 0.661 ± 0.013 | 0.820 ± 0.013 |
+| [CNN + CBAM, attention pool](../disease_classification/cnn/results/all_rgb_dropout0.25_lr0.003_wd0.0001_small_cnn_cbam/final_report.md) | RGB | AdamW lr 0.003, weight decay 0.0001, dropout 0.25 | 5 seeds × 5 folds | 0.4118 | 0.661 ± 0.010 | 0.825 ± 0.006 |
+| [CNN + CBAM, attention pool](../disease_classification/cnn/results/all_rgb_wd0.0001_small_cnn_cbam/final_report.md) | RGB | AdamW lr 0.001, weight decay 0.0001, dropout 0.5 | 5 seeds × 5 folds | 0.4122 | 0.668 ± 0.014 | 0.828 ± 0.014 |
+| [CNN + CBAM, attention pool](../disease_classification/cnn/results/all_rgb_lr0.003_wd0.0001_small_cnn_cbam/final_report.md) | RGB | AdamW lr 0.003, weight decay 0.0001, dropout 0.5 | 5 seeds × 5 folds | 0.4132 | 0.652 ± 0.008 | 0.822 ± 0.005 |
+| [CNN + CBAM, attention pool](../disease_classification/cnn/results/all_rgb_dropout0.25_lr0.003_wd0.1_small_cnn_cbam/final_report.md) | RGB | AdamW lr 0.003, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 0.4148 | 0.657 ± 0.009 | 0.823 ± 0.004 |
+| [CNN + CBAM, attention pool](../disease_classification/cnn/results/all_rgb_dropout0.25_lr0.003_small_cnn_cbam/final_report.md) | RGB | AdamW lr 0.003, weight decay 0.01, dropout 0.25 | 5 seeds × 5 folds | 0.4179 | 0.667 ± 0.007 | 0.827 ± 0.009 |
+| [CNN + CBAM, mean pool](../disease_classification/cnn/results/all_rgb_dropout0.25_lr0.003_wd0.0001_small_cnn_cbam/final_report.md) | RGB | AdamW lr 0.003, weight decay 0.0001, dropout 0.25 | 5 seeds × 5 folds | 0.4091 | 0.650 ± 0.009 | 0.815 ± 0.014 |
+| [CNN + CBAM, mean pool](../disease_classification/cnn/results/all_rgb_lr0.003_small_cnn_cbam/final_report.md) | RGB | AdamW lr 0.003, weight decay 0.01, dropout 0.5 | 5 seeds × 5 folds | 0.4098 | 0.660 ± 0.005 | 0.824 ± 0.009 |
+| [CNN + CBAM, mean pool](../disease_classification/cnn/results/all_rgb_dropout0.25_small_cnn_cbam/final_report.md) | RGB | AdamW lr 0.001, weight decay 0.01, dropout 0.25 | 5 seeds × 5 folds | 0.4100 | 0.676 ± 0.011 | 0.834 ± 0.009 |
+| [CNN + CBAM, mean pool](../disease_classification/cnn/results/all_rgb_wd0.0001_small_cnn_cbam/final_report.md) | RGB | AdamW lr 0.001, weight decay 0.0001, dropout 0.5 | 5 seeds × 5 folds | 0.4102 | 0.672 ± 0.022 | 0.832 ± 0.014 |
+| [CNN + CBAM, mean pool](../disease_classification/cnn/results/all_rgb_dropout0.25_lr0.0003_small_cnn_cbam/final_report.md) | RGB | AdamW lr 0.0003, weight decay 0.01, dropout 0.25 | 5 seeds × 5 folds | 0.4104 | 0.677 ± 0.002 | 0.841 ± 0.006 |
+| [CNN + CBAM, mean pool](../disease_classification/cnn/results/all_rgb_dropout0.25_lr0.0003_wd0.1_small_cnn_cbam/final_report.md) | RGB | AdamW lr 0.0003, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 0.4104 | 0.680 ± 0.012 | 0.837 ± 0.008 |
+| [CNN + CBAM, mean pool](../disease_classification/cnn/results/all_rgb_dropout0.25_wd0.0001_small_cnn_cbam/final_report.md) | RGB | AdamW lr 0.001, weight decay 0.0001, dropout 0.25 | 5 seeds × 5 folds | 0.4105 | 0.682 ± 0.024 | 0.838 ± 0.015 |
+| [CNN + CBAM, mean pool](../disease_classification/cnn/results/all_rgb_lr0.003_wd0.1_small_cnn_cbam/final_report.md) | RGB | AdamW lr 0.003, weight decay 0.1, dropout 0.5 | 5 seeds × 5 folds | 0.4111 | 0.663 ± 0.017 | 0.826 ± 0.014 |
+| [CNN + CBAM, mean pool](../disease_classification/cnn/results/all_rgb_dropout0.25_wd0.1_small_cnn_cbam/final_report.md) | RGB | AdamW lr 0.001, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 0.4112 | 0.667 ± 0.007 | 0.830 ± 0.009 |
 | [CNN + CBAM, mean pool](../disease_classification/cnn/results/all_rgb_small_cnn_cbam/final_report.md) | RGB | AdamW lr 0.001, weight decay 0.01, dropout 0.5 | 5 seeds × 5 folds | 0.4112 | 0.666 ± 0.007 | 0.829 ± 0.009 |
+| [CNN + CBAM, mean pool](../disease_classification/cnn/results/all_rgb_lr0.0003_small_cnn_cbam/final_report.md) | RGB | AdamW lr 0.0003, weight decay 0.01, dropout 0.5 | 5 seeds × 5 folds | 0.4113 | 0.674 ± 0.009 | 0.836 ± 0.006 |
+| [CNN + CBAM, mean pool](../disease_classification/cnn/results/all_rgb_lr0.0003_wd0.0001_small_cnn_cbam/final_report.md) | RGB | AdamW lr 0.0003, weight decay 0.0001, dropout 0.5 | 5 seeds × 5 folds | 0.4115 | 0.685 ± 0.004 | 0.838 ± 0.009 |
+| [CNN + CBAM, mean pool](../disease_classification/cnn/results/all_rgb_dropout0.25_lr0.0003_wd0.0001_small_cnn_cbam/final_report.md) | RGB | AdamW lr 0.0003, weight decay 0.0001, dropout 0.25 | 5 seeds × 5 folds | 0.4116 | 0.684 ± 0.005 | 0.841 ± 0.009 |
+| [CNN + CBAM, mean pool](../disease_classification/cnn/results/all_rgb_dropout0.25_lr0.003_small_cnn_cbam/final_report.md) | RGB | AdamW lr 0.003, weight decay 0.01, dropout 0.25 | 5 seeds × 5 folds | 0.4121 | 0.660 ± 0.006 | 0.823 ± 0.008 |
+| [CNN + CBAM, mean pool](../disease_classification/cnn/results/all_rgb_wd0.1_small_cnn_cbam/final_report.md) | RGB | AdamW lr 0.001, weight decay 0.1, dropout 0.5 | 5 seeds × 5 folds | 0.4129 | 0.672 ± 0.008 | 0.831 ± 0.008 |
+| [CNN + CBAM, mean pool](../disease_classification/cnn/results/all_rgb_lr0.0003_wd0.1_small_cnn_cbam/final_report.md) | RGB | AdamW lr 0.0003, weight decay 0.1, dropout 0.5 | 5 seeds × 5 folds | 0.4139 | 0.679 ± 0.010 | 0.838 ± 0.003 |
+| [CNN + CBAM, mean pool](../disease_classification/cnn/results/all_rgb_dropout0.25_lr0.003_wd0.1_small_cnn_cbam/final_report.md) | RGB | AdamW lr 0.003, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 0.4139 | 0.666 ± 0.015 | 0.831 ± 0.009 |
+| [CNN + CBAM, mean pool](../disease_classification/cnn/results/all_rgb_lr0.003_wd0.0001_small_cnn_cbam/final_report.md) | RGB | AdamW lr 0.003, weight decay 0.0001, dropout 0.5 | 5 seeds × 5 folds | 0.4143 | 0.660 ± 0.016 | 0.827 ± 0.016 |
+| [CNN + ECA, attention pool](../disease_classification/cnn/results/all_rgb_dropout0.25_lr0.0003_wd0.1_small_cnn_eca/final_report.md) | RGB | AdamW lr 0.0003, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 0.4171 | 0.673 ± 0.009 | 0.833 ± 0.007 |
+| [CNN + ECA, attention pool](../disease_classification/cnn/results/all_rgb_dropout0.25_lr0.0003_small_cnn_eca/final_report.md) | RGB | AdamW lr 0.0003, weight decay 0.01, dropout 0.25 | 5 seeds × 5 folds | 0.4192 | 0.674 ± 0.006 | 0.833 ± 0.005 |
+| [CNN + ECA, attention pool](../disease_classification/cnn/results/all_rgb_dropout0.25_wd0.0001_small_cnn_eca/final_report.md) | RGB | AdamW lr 0.001, weight decay 0.0001, dropout 0.25 | 5 seeds × 5 folds | 0.4192 | 0.665 ± 0.007 | 0.828 ± 0.010 |
+| [CNN + ECA, attention pool](../disease_classification/cnn/results/all_rgb_lr0.0003_wd0.0001_small_cnn_eca/final_report.md) | RGB | AdamW lr 0.0003, weight decay 0.0001, dropout 0.5 | 5 seeds × 5 folds | 0.4194 | 0.673 ± 0.015 | 0.837 ± 0.007 |
+| [CNN + ECA, attention pool](../disease_classification/cnn/results/all_rgb_wd0.1_small_cnn_eca/final_report.md) | RGB | AdamW lr 0.001, weight decay 0.1, dropout 0.5 | 5 seeds × 5 folds | 0.4195 | 0.664 ± 0.012 | 0.829 ± 0.011 |
+| [CNN + ECA, attention pool](../disease_classification/cnn/results/all_rgb_dropout0.25_lr0.0003_wd0.0001_small_cnn_eca/final_report.md) | RGB | AdamW lr 0.0003, weight decay 0.0001, dropout 0.25 | 5 seeds × 5 folds | 0.4196 | 0.673 ± 0.010 | 0.832 ± 0.004 |
+| [CNN + ECA, attention pool](../disease_classification/cnn/results/all_rgb_lr0.0003_wd0.1_small_cnn_eca/final_report.md) | RGB | AdamW lr 0.0003, weight decay 0.1, dropout 0.5 | 5 seeds × 5 folds | 0.4197 | 0.673 ± 0.011 | 0.837 ± 0.007 |
+| [CNN + ECA, attention pool](../disease_classification/cnn/results/all_rgb_lr0.003_wd0.1_small_cnn_eca/final_report.md) | RGB | AdamW lr 0.003, weight decay 0.1, dropout 0.5 | 5 seeds × 5 folds | 0.4199 | 0.659 ± 0.008 | 0.820 ± 0.003 |
+| [CNN + ECA, attention pool](../disease_classification/cnn/results/all_rgb_dropout0.25_wd0.1_small_cnn_eca/final_report.md) | RGB | AdamW lr 0.001, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 0.4200 | 0.662 ± 0.007 | 0.829 ± 0.004 |
+| [CNN + ECA, attention pool](../disease_classification/cnn/results/all_rgb_lr0.0003_small_cnn_eca/final_report.md) | RGB | AdamW lr 0.0003, weight decay 0.01, dropout 0.5 | 5 seeds × 5 folds | 0.4201 | 0.672 ± 0.014 | 0.836 ± 0.006 |
+| [CNN + ECA, attention pool](../disease_classification/cnn/results/all_rgb_dropout0.25_lr0.003_small_cnn_eca/final_report.md) | RGB | AdamW lr 0.003, weight decay 0.01, dropout 0.25 | 5 seeds × 5 folds | 0.4202 | 0.658 ± 0.003 | 0.822 ± 0.004 |
+| [CNN + ECA, attention pool](../disease_classification/cnn/results/all_rgb_lr0.003_wd0.0001_small_cnn_eca/final_report.md) | RGB | AdamW lr 0.003, weight decay 0.0001, dropout 0.5 | 5 seeds × 5 folds | 0.4204 | 0.656 ± 0.006 | 0.820 ± 0.010 |
+| [CNN + ECA, attention pool](../disease_classification/cnn/results/all_rgb_dropout0.25_small_cnn_eca/final_report.md) | RGB | AdamW lr 0.001, weight decay 0.01, dropout 0.25 | 5 seeds × 5 folds | 0.4205 | 0.660 ± 0.017 | 0.823 ± 0.012 |
+| [CNN + ECA, attention pool](../disease_classification/cnn/results/all_rgb_wd0.0001_small_cnn_eca/final_report.md) | RGB | AdamW lr 0.001, weight decay 0.0001, dropout 0.5 | 5 seeds × 5 folds | 0.4206 | 0.670 ± 0.014 | 0.833 ± 0.009 |
 | [CNN + ECA, attention pool](../disease_classification/cnn/results/all_rgb_small_cnn_eca/final_report.md) | RGB | AdamW lr 0.001, weight decay 0.01, dropout 0.5 | 5 seeds × 5 folds | 0.4209 | 0.666 ± 0.010 | 0.828 ± 0.008 |
+| [CNN + ECA, attention pool](../disease_classification/cnn/results/all_rgb_lr0.003_small_cnn_eca/final_report.md) | RGB | AdamW lr 0.003, weight decay 0.01, dropout 0.5 | 5 seeds × 5 folds | 0.4214 | 0.657 ± 0.008 | 0.818 ± 0.014 |
+| [CNN + ECA, attention pool](../disease_classification/cnn/results/all_rgb_dropout0.25_lr0.003_wd0.1_small_cnn_eca/final_report.md) | RGB | AdamW lr 0.003, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 0.4217 | 0.657 ± 0.009 | 0.822 ± 0.011 |
+| [CNN + ECA, attention pool](../disease_classification/cnn/results/all_rgb_dropout0.25_lr0.003_wd0.0001_small_cnn_eca/final_report.md) | RGB | AdamW lr 0.003, weight decay 0.0001, dropout 0.25 | 5 seeds × 5 folds | 0.4220 | 0.664 ± 0.011 | 0.823 ± 0.009 |
+| [CNN + ECA, mean pool](../disease_classification/cnn/results/all_rgb_lr0.003_small_cnn_eca/final_report.md) | RGB | AdamW lr 0.003, weight decay 0.01, dropout 0.5 | 5 seeds × 5 folds | 0.4200 | 0.666 ± 0.010 | 0.831 ± 0.006 |
+| [CNN + ECA, mean pool](../disease_classification/cnn/results/all_rgb_dropout0.25_lr0.003_small_cnn_eca/final_report.md) | RGB | AdamW lr 0.003, weight decay 0.01, dropout 0.25 | 5 seeds × 5 folds | 0.4201 | 0.660 ± 0.009 | 0.826 ± 0.004 |
+| [CNN + ECA, mean pool](../disease_classification/cnn/results/all_rgb_wd0.0001_small_cnn_eca/final_report.md) | RGB | AdamW lr 0.001, weight decay 0.0001, dropout 0.5 | 5 seeds × 5 folds | 0.4202 | 0.660 ± 0.027 | 0.826 ± 0.017 |
 | [CNN + ECA, mean pool](../disease_classification/cnn/results/all_rgb_small_cnn_eca/final_report.md) | RGB | AdamW lr 0.001, weight decay 0.01, dropout 0.5 | 5 seeds × 5 folds | 0.4207 | 0.661 ± 0.015 | 0.830 ± 0.011 |
+| [CNN + ECA, mean pool](../disease_classification/cnn/results/all_rgb_dropout0.25_small_cnn_eca/final_report.md) | RGB | AdamW lr 0.001, weight decay 0.01, dropout 0.25 | 5 seeds × 5 folds | 0.4207 | 0.662 ± 0.011 | 0.829 ± 0.006 |
+| [CNN + ECA, mean pool](../disease_classification/cnn/results/all_rgb_dropout0.25_lr0.003_wd0.1_small_cnn_eca/final_report.md) | RGB | AdamW lr 0.003, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 0.4208 | 0.661 ± 0.013 | 0.825 ± 0.011 |
+| [CNN + ECA, mean pool](../disease_classification/cnn/results/all_rgb_dropout0.25_wd0.1_small_cnn_eca/final_report.md) | RGB | AdamW lr 0.001, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 0.4211 | 0.663 ± 0.009 | 0.831 ± 0.007 |
+| [CNN + ECA, mean pool](../disease_classification/cnn/results/all_rgb_dropout0.25_wd0.0001_small_cnn_eca/final_report.md) | RGB | AdamW lr 0.001, weight decay 0.0001, dropout 0.25 | 5 seeds × 5 folds | 0.4214 | 0.659 ± 0.020 | 0.829 ± 0.008 |
+| [CNN + ECA, mean pool](../disease_classification/cnn/results/all_rgb_lr0.003_wd0.0001_small_cnn_eca/final_report.md) | RGB | AdamW lr 0.003, weight decay 0.0001, dropout 0.5 | 5 seeds × 5 folds | 0.4215 | 0.669 ± 0.014 | 0.832 ± 0.006 |
+| [CNN + ECA, mean pool](../disease_classification/cnn/results/all_rgb_lr0.003_wd0.1_small_cnn_eca/final_report.md) | RGB | AdamW lr 0.003, weight decay 0.1, dropout 0.5 | 5 seeds × 5 folds | 0.4217 | 0.672 ± 0.012 | 0.827 ± 0.012 |
+| [CNN + ECA, mean pool](../disease_classification/cnn/results/all_rgb_dropout0.25_lr0.0003_wd0.1_small_cnn_eca/final_report.md) | RGB | AdamW lr 0.0003, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 0.4217 | 0.673 ± 0.006 | 0.832 ± 0.005 |
+| [CNN + ECA, mean pool](../disease_classification/cnn/results/all_rgb_dropout0.25_lr0.003_wd0.0001_small_cnn_eca/final_report.md) | RGB | AdamW lr 0.003, weight decay 0.0001, dropout 0.25 | 5 seeds × 5 folds | 0.4222 | 0.660 ± 0.009 | 0.824 ± 0.002 |
+| [CNN + ECA, mean pool](../disease_classification/cnn/results/all_rgb_wd0.1_small_cnn_eca/final_report.md) | RGB | AdamW lr 0.001, weight decay 0.1, dropout 0.5 | 5 seeds × 5 folds | 0.4224 | 0.662 ± 0.011 | 0.833 ± 0.008 |
+| [CNN + ECA, mean pool](../disease_classification/cnn/results/all_rgb_lr0.0003_small_cnn_eca/final_report.md) | RGB | AdamW lr 0.0003, weight decay 0.01, dropout 0.5 | 5 seeds × 5 folds | 0.4235 | 0.663 ± 0.012 | 0.831 ± 0.007 |
+| [CNN + ECA, mean pool](../disease_classification/cnn/results/all_rgb_dropout0.25_lr0.0003_wd0.0001_small_cnn_eca/final_report.md) | RGB | AdamW lr 0.0003, weight decay 0.0001, dropout 0.25 | 5 seeds × 5 folds | 0.4236 | 0.670 ± 0.012 | 0.830 ± 0.009 |
+| [CNN + ECA, mean pool](../disease_classification/cnn/results/all_rgb_dropout0.25_lr0.0003_small_cnn_eca/final_report.md) | RGB | AdamW lr 0.0003, weight decay 0.01, dropout 0.25 | 5 seeds × 5 folds | 0.4239 | 0.671 ± 0.015 | 0.829 ± 0.009 |
+| [CNN + ECA, mean pool](../disease_classification/cnn/results/all_rgb_lr0.0003_wd0.1_small_cnn_eca/final_report.md) | RGB | AdamW lr 0.0003, weight decay 0.1, dropout 0.5 | 5 seeds × 5 folds | 0.4242 | 0.662 ± 0.014 | 0.829 ± 0.008 |
+| [CNN + ECA, mean pool](../disease_classification/cnn/results/all_rgb_lr0.0003_wd0.0001_small_cnn_eca/final_report.md) | RGB | AdamW lr 0.0003, weight decay 0.0001, dropout 0.5 | 5 seeds × 5 folds | 0.4247 | 0.668 ± 0.010 | 0.832 ± 0.002 |
+| [CNN, attention pool](../disease_classification/cnn/results/all_rgb_lr0.003_wd0.1/final_report.md) | RGB | AdamW lr 0.003, weight decay 0.1, dropout 0.5 | 5 seeds × 5 folds | 0.4194 | 0.665 ± 0.005 | 0.827 ± 0.007 |
+| [CNN, attention pool](../disease_classification/cnn/results/all_rgb_dropout0.25_lr0.0003_wd0.1/final_report.md) | RGB | AdamW lr 0.0003, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 0.4203 | 0.668 ± 0.009 | 0.832 ± 0.008 |
+| [CNN, attention pool](../disease_classification/cnn/results/all_rgb_dropout0.25_lr0.003_wd0.1/final_report.md) | RGB | AdamW lr 0.003, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 0.4204 | 0.654 ± 0.013 | 0.819 ± 0.007 |
+| [CNN, attention pool](../disease_classification/cnn/results/all_rgb_dropout0.25_wd0.0001/final_report.md) | RGB | AdamW lr 0.001, weight decay 0.0001, dropout 0.25 | 5 seeds × 5 folds | 0.4205 | 0.671 ± 0.009 | 0.830 ± 0.007 |
+| [CNN, attention pool](../disease_classification/cnn/results/all_rgb_dropout0.25/final_report.md) | RGB | AdamW lr 0.001, weight decay 0.01, dropout 0.25 | 5 seeds × 5 folds | 0.4214 | 0.669 ± 0.006 | 0.827 ± 0.005 |
+| [CNN, attention pool](../disease_classification/cnn/results/all_rgb_wd0.1/final_report.md) | RGB | AdamW lr 0.001, weight decay 0.1, dropout 0.5 | 5 seeds × 5 folds | 0.4214 | 0.666 ± 0.007 | 0.833 ± 0.007 |
+| [CNN, attention pool](../disease_classification/cnn/results/all_rgb_dropout0.25_wd0.1/final_report.md) | RGB | AdamW lr 0.001, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 0.4218 | 0.661 ± 0.007 | 0.827 ± 0.007 |
+| [CNN, attention pool](../disease_classification/cnn/results/all_rgb_dropout0.25_lr0.0003_wd0.0001/final_report.md) | RGB | AdamW lr 0.0003, weight decay 0.0001, dropout 0.25 | 5 seeds × 5 folds | 0.4219 | 0.668 ± 0.004 | 0.831 ± 0.007 |
+| [CNN, attention pool](../disease_classification/cnn/results/all_rgb_dropout0.25_lr0.0003/final_report.md) | RGB | AdamW lr 0.0003, weight decay 0.01, dropout 0.25 | 5 seeds × 5 folds | 0.4221 | 0.670 ± 0.006 | 0.832 ± 0.006 |
+| [CNN, attention pool](../disease_classification/cnn/results/all_rgb_lr0.0003_wd0.1/final_report.md) | RGB | AdamW lr 0.0003, weight decay 0.1, dropout 0.5 | 5 seeds × 5 folds | 0.4223 | 0.673 ± 0.009 | 0.834 ± 0.004 |
+| [CNN, attention pool](../disease_classification/cnn/results/all_rgb_dropout0.25_lr0.003/final_report.md) | RGB | AdamW lr 0.003, weight decay 0.01, dropout 0.25 | 5 seeds × 5 folds | 0.4223 | 0.656 ± 0.008 | 0.825 ± 0.007 |
+| [CNN, attention pool](../disease_classification/cnn/results/all_rgb_lr0.003/final_report.md) | RGB | AdamW lr 0.003, weight decay 0.01, dropout 0.5 | 5 seeds × 5 folds | 0.4223 | 0.665 ± 0.007 | 0.826 ± 0.008 |
+| [CNN, attention pool](../disease_classification/cnn/results/all_rgb_dropout0.25_lr0.003_wd0.0001/final_report.md) | RGB | AdamW lr 0.003, weight decay 0.0001, dropout 0.25 | 5 seeds × 5 folds | 0.4233 | 0.653 ± 0.011 | 0.816 ± 0.013 |
+| [CNN, attention pool](../disease_classification/cnn/results/all_rgb_lr0.0003_wd0.0001/final_report.md) | RGB | AdamW lr 0.0003, weight decay 0.0001, dropout 0.5 | 5 seeds × 5 folds | 0.4245 | 0.674 ± 0.005 | 0.838 ± 0.003 |
+| [CNN, attention pool](../disease_classification/cnn/results/all_rgb_wd0.0001/final_report.md) | RGB | AdamW lr 0.001, weight decay 0.0001, dropout 0.5 | 5 seeds × 5 folds | 0.4246 | 0.670 ± 0.006 | 0.829 ± 0.006 |
 | [CNN, attention pool](../disease_classification/cnn/results/all_rgb/final_report.md) | RGB | AdamW lr 0.001, weight decay 0.01, dropout 0.5 | 5 seeds × 5 folds | 0.4250 | 0.665 ± 0.006 | 0.830 ± 0.005 |
+| [CNN, attention pool](../disease_classification/cnn/results/all_rgb_lr0.003_wd0.0001/final_report.md) | RGB | AdamW lr 0.003, weight decay 0.0001, dropout 0.5 | 5 seeds × 5 folds | 0.4257 | 0.662 ± 0.010 | 0.823 ± 0.008 |
+| [CNN, attention pool](../disease_classification/cnn/results/all_rgb_lr0.0003/final_report.md) | RGB | AdamW lr 0.0003, weight decay 0.01, dropout 0.5 | 5 seeds × 5 folds | 0.4258 | 0.675 ± 0.006 | 0.839 ± 0.008 |
+| [CNN, mean pool](../disease_classification/cnn/results/all_rgb_dropout0.25_lr0.003/final_report.md) | RGB | AdamW lr 0.003, weight decay 0.01, dropout 0.25 | 5 seeds × 5 folds | 0.4139 | 0.658 ± 0.009 | 0.823 ± 0.007 |
+| [CNN, mean pool](../disease_classification/cnn/results/all_rgb_dropout0.25_lr0.003_wd0.0001/final_report.md) | RGB | AdamW lr 0.003, weight decay 0.0001, dropout 0.25 | 5 seeds × 5 folds | 0.4143 | 0.657 ± 0.011 | 0.826 ± 0.008 |
+| [CNN, mean pool](../disease_classification/cnn/results/all_rgb_dropout0.25_lr0.003_wd0.1/final_report.md) | RGB | AdamW lr 0.003, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 0.4146 | 0.652 ± 0.010 | 0.817 ± 0.009 |
+| [CNN, mean pool](../disease_classification/cnn/results/all_rgb_lr0.003/final_report.md) | RGB | AdamW lr 0.003, weight decay 0.01, dropout 0.5 | 5 seeds × 5 folds | 0.4149 | 0.663 ± 0.006 | 0.826 ± 0.008 |
 | [CNN, mean pool](../disease_classification/cnn/results/all_rgb/final_report.md) | RGB | AdamW lr 0.001, weight decay 0.01, dropout 0.5 | 5 seeds × 5 folds | 0.4151 | 0.662 ± 0.001 | 0.826 ± 0.006 |
+| [CNN, mean pool](../disease_classification/cnn/results/all_rgb_dropout0.25_wd0.0001/final_report.md) | RGB | AdamW lr 0.001, weight decay 0.0001, dropout 0.25 | 5 seeds × 5 folds | 0.4156 | 0.652 ± 0.007 | 0.821 ± 0.008 |
+| [CNN, mean pool](../disease_classification/cnn/results/all_rgb_dropout0.25_lr0.0003_wd0.0001/final_report.md) | RGB | AdamW lr 0.0003, weight decay 0.0001, dropout 0.25 | 5 seeds × 5 folds | 0.4158 | 0.669 ± 0.008 | 0.832 ± 0.011 |
+| [CNN, mean pool](../disease_classification/cnn/results/all_rgb_lr0.003_wd0.0001/final_report.md) | RGB | AdamW lr 0.003, weight decay 0.0001, dropout 0.5 | 5 seeds × 5 folds | 0.4167 | 0.660 ± 0.006 | 0.825 ± 0.005 |
+| [CNN, mean pool](../disease_classification/cnn/results/all_rgb_dropout0.25_lr0.0003/final_report.md) | RGB | AdamW lr 0.0003, weight decay 0.01, dropout 0.25 | 5 seeds × 5 folds | 0.4170 | 0.672 ± 0.011 | 0.833 ± 0.010 |
+| [CNN, mean pool](../disease_classification/cnn/results/all_rgb_lr0.003_wd0.1/final_report.md) | RGB | AdamW lr 0.003, weight decay 0.1, dropout 0.5 | 5 seeds × 5 folds | 0.4176 | 0.666 ± 0.012 | 0.827 ± 0.010 |
+| [CNN, mean pool](../disease_classification/cnn/results/all_rgb_dropout0.25_wd0.1/final_report.md) | RGB | AdamW lr 0.001, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 0.4180 | 0.663 ± 0.008 | 0.825 ± 0.012 |
+| [CNN, mean pool](../disease_classification/cnn/results/all_rgb_dropout0.25/final_report.md) | RGB | AdamW lr 0.001, weight decay 0.01, dropout 0.25 | 5 seeds × 5 folds | 0.4183 | 0.670 ± 0.010 | 0.831 ± 0.008 |
+| [CNN, mean pool](../disease_classification/cnn/results/all_rgb_dropout0.25_lr0.0003_wd0.1/final_report.md) | RGB | AdamW lr 0.0003, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 0.4185 | 0.667 ± 0.011 | 0.832 ± 0.012 |
+| [CNN, mean pool](../disease_classification/cnn/results/all_rgb_wd0.1/final_report.md) | RGB | AdamW lr 0.001, weight decay 0.1, dropout 0.5 | 5 seeds × 5 folds | 0.4187 | 0.662 ± 0.013 | 0.826 ± 0.011 |
+| [CNN, mean pool](../disease_classification/cnn/results/all_rgb_lr0.0003_wd0.1/final_report.md) | RGB | AdamW lr 0.0003, weight decay 0.1, dropout 0.5 | 5 seeds × 5 folds | 0.4202 | 0.666 ± 0.011 | 0.829 ± 0.002 |
+| [CNN, mean pool](../disease_classification/cnn/results/all_rgb_lr0.0003/final_report.md) | RGB | AdamW lr 0.0003, weight decay 0.01, dropout 0.5 | 5 seeds × 5 folds | 0.4210 | 0.665 ± 0.017 | 0.830 ± 0.009 |
+| [CNN, mean pool](../disease_classification/cnn/results/all_rgb_lr0.0003_wd0.0001/final_report.md) | RGB | AdamW lr 0.0003, weight decay 0.0001, dropout 0.5 | 5 seeds × 5 folds | 0.4214 | 0.664 ± 0.016 | 0.828 ± 0.005 |
+| [CNN, mean pool](../disease_classification/cnn/results/all_rgb_wd0.0001/final_report.md) | RGB | AdamW lr 0.001, weight decay 0.0001, dropout 0.5 | 5 seeds × 5 folds | 0.4239 | 0.665 ± 0.009 | 0.829 ± 0.006 |
+| [small ResNet + CBAM, attention pool](../disease_classification/cnn/results/all_rgb_dropout0.25_lr0.003_wd0.1_small_resnet_cbam/final_report.md) | RGB | AdamW lr 0.003, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 0.4207 | 0.674 ± 0.008 | 0.831 ± 0.004 |
+| [small ResNet + CBAM, attention pool](../disease_classification/cnn/results/all_rgb_dropout0.25_lr0.0003_wd0.1_small_resnet_cbam/final_report.md) | RGB | AdamW lr 0.0003, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 0.4213 | 0.670 ± 0.009 | 0.838 ± 0.002 |
+| [small ResNet + CBAM, attention pool](../disease_classification/cnn/results/all_rgb_dropout0.25_lr0.0003_small_resnet_cbam/final_report.md) | RGB | AdamW lr 0.0003, weight decay 0.01, dropout 0.25 | 5 seeds × 5 folds | 0.4220 | 0.673 ± 0.011 | 0.839 ± 0.002 |
+| [small ResNet + CBAM, attention pool](../disease_classification/cnn/results/all_rgb_lr0.0003_wd0.1_small_resnet_cbam/final_report.md) | RGB | AdamW lr 0.0003, weight decay 0.1, dropout 0.5 | 5 seeds × 5 folds | 0.4222 | 0.672 ± 0.019 | 0.838 ± 0.006 |
+| [small ResNet + CBAM, attention pool](../disease_classification/cnn/results/all_rgb_dropout0.25_lr0.0003_wd0.0001_small_resnet_cbam/final_report.md) | RGB | AdamW lr 0.0003, weight decay 0.0001, dropout 0.25 | 5 seeds × 5 folds | 0.4224 | 0.680 ± 0.016 | 0.840 ± 0.005 |
+| [small ResNet + CBAM, attention pool](../disease_classification/cnn/results/all_rgb_dropout0.25_small_resnet_cbam/final_report.md) | RGB | AdamW lr 0.001, weight decay 0.01, dropout 0.25 | 5 seeds × 5 folds | 0.4224 | 0.675 ± 0.008 | 0.834 ± 0.005 |
+| [small ResNet + CBAM, attention pool](../disease_classification/cnn/results/all_rgb_lr0.003_wd0.1_small_resnet_cbam/final_report.md) | RGB | AdamW lr 0.003, weight decay 0.1, dropout 0.5 | 5 seeds × 5 folds | 0.4226 | 0.660 ± 0.012 | 0.821 ± 0.007 |
+| [small ResNet + CBAM, attention pool](../disease_classification/cnn/results/all_rgb_lr0.0003_wd0.0001_small_resnet_cbam/final_report.md) | RGB | AdamW lr 0.0003, weight decay 0.0001, dropout 0.5 | 5 seeds × 5 folds | 0.4226 | 0.676 ± 0.016 | 0.836 ± 0.005 |
+| [small ResNet + CBAM, attention pool](../disease_classification/cnn/results/all_rgb_lr0.0003_small_resnet_cbam/final_report.md) | RGB | AdamW lr 0.0003, weight decay 0.01, dropout 0.5 | 5 seeds × 5 folds | 0.4229 | 0.672 ± 0.015 | 0.836 ± 0.004 |
+| [small ResNet + CBAM, attention pool](../disease_classification/cnn/results/all_rgb_wd0.1_small_resnet_cbam/final_report.md) | RGB | AdamW lr 0.001, weight decay 0.1, dropout 0.5 | 5 seeds × 5 folds | 0.4239 | 0.675 ± 0.009 | 0.834 ± 0.005 |
+| [small ResNet + CBAM, attention pool](../disease_classification/cnn/results/all_rgb_dropout0.25_wd0.0001_small_resnet_cbam/final_report.md) | RGB | AdamW lr 0.001, weight decay 0.0001, dropout 0.25 | 5 seeds × 5 folds | 0.4245 | 0.677 ± 0.007 | 0.833 ± 0.004 |
 | [small ResNet + CBAM, attention pool](../disease_classification/cnn/results/all_rgb_small_resnet_cbam/final_report.md) | RGB | AdamW lr 0.001, weight decay 0.01, dropout 0.5 | 5 seeds × 5 folds | 0.4249 | 0.668 ± 0.014 | 0.834 ± 0.003 |
+| [small ResNet + CBAM, attention pool](../disease_classification/cnn/results/all_rgb_dropout0.25_wd0.1_small_resnet_cbam/final_report.md) | RGB | AdamW lr 0.001, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 0.4250 | 0.674 ± 0.009 | 0.836 ± 0.004 |
+| [small ResNet + CBAM, attention pool](../disease_classification/cnn/results/all_rgb_wd0.0001_small_resnet_cbam/final_report.md) | RGB | AdamW lr 0.001, weight decay 0.0001, dropout 0.5 | 5 seeds × 5 folds | 0.4250 | 0.673 ± 0.010 | 0.831 ± 0.005 |
+| [small ResNet + CBAM, attention pool](../disease_classification/cnn/results/all_rgb_lr0.003_small_resnet_cbam/final_report.md) | RGB | AdamW lr 0.003, weight decay 0.01, dropout 0.5 | 5 seeds × 5 folds | 0.4260 | 0.660 ± 0.008 | 0.825 ± 0.004 |
+| [small ResNet + CBAM, attention pool](../disease_classification/cnn/results/all_rgb_dropout0.25_lr0.003_wd0.0001_small_resnet_cbam/final_report.md) | RGB | AdamW lr 0.003, weight decay 0.0001, dropout 0.25 | 5 seeds × 5 folds | 0.4265 | 0.659 ± 0.014 | 0.827 ± 0.005 |
+| [small ResNet + CBAM, attention pool](../disease_classification/cnn/results/all_rgb_dropout0.25_lr0.003_small_resnet_cbam/final_report.md) | RGB | AdamW lr 0.003, weight decay 0.01, dropout 0.25 | 5 seeds × 5 folds | 0.4265 | 0.661 ± 0.009 | 0.827 ± 0.009 |
+| [small ResNet + CBAM, attention pool](../disease_classification/cnn/results/all_rgb_lr0.003_wd0.0001_small_resnet_cbam/final_report.md) | RGB | AdamW lr 0.003, weight decay 0.0001, dropout 0.5 | 5 seeds × 5 folds | 0.4284 | 0.659 ± 0.011 | 0.825 ± 0.005 |
+| [small ResNet + CBAM, mean pool](../disease_classification/cnn/results/all_rgb_lr0.003_wd0.0001_small_resnet_cbam/final_report.md) | RGB | AdamW lr 0.003, weight decay 0.0001, dropout 0.5 | 5 seeds × 5 folds | 0.4191 | 0.660 ± 0.008 | 0.824 ± 0.011 |
+| [small ResNet + CBAM, mean pool](../disease_classification/cnn/results/all_rgb_dropout0.25_lr0.0003_wd0.1_small_resnet_cbam/final_report.md) | RGB | AdamW lr 0.0003, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 0.4200 | 0.679 ± 0.008 | 0.841 ± 0.006 |
+| [small ResNet + CBAM, mean pool](../disease_classification/cnn/results/all_rgb_dropout0.25_lr0.003_wd0.0001_small_resnet_cbam/final_report.md) | RGB | AdamW lr 0.003, weight decay 0.0001, dropout 0.25 | 5 seeds × 5 folds | 0.4209 | 0.667 ± 0.005 | 0.830 ± 0.005 |
+| [small ResNet + CBAM, mean pool](../disease_classification/cnn/results/all_rgb_lr0.003_wd0.1_small_resnet_cbam/final_report.md) | RGB | AdamW lr 0.003, weight decay 0.1, dropout 0.5 | 5 seeds × 5 folds | 0.4210 | 0.659 ± 0.011 | 0.828 ± 0.008 |
+| [small ResNet + CBAM, mean pool](../disease_classification/cnn/results/all_rgb_dropout0.25_lr0.0003_small_resnet_cbam/final_report.md) | RGB | AdamW lr 0.0003, weight decay 0.01, dropout 0.25 | 5 seeds × 5 folds | 0.4211 | 0.678 ± 0.016 | 0.839 ± 0.008 |
+| [small ResNet + CBAM, mean pool](../disease_classification/cnn/results/all_rgb_dropout0.25_lr0.003_small_resnet_cbam/final_report.md) | RGB | AdamW lr 0.003, weight decay 0.01, dropout 0.25 | 5 seeds × 5 folds | 0.4212 | 0.673 ± 0.013 | 0.831 ± 0.005 |
+| [small ResNet + CBAM, mean pool](../disease_classification/cnn/results/all_rgb_dropout0.25_lr0.0003_wd0.0001_small_resnet_cbam/final_report.md) | RGB | AdamW lr 0.0003, weight decay 0.0001, dropout 0.25 | 5 seeds × 5 folds | 0.4213 | 0.684 ± 0.006 | 0.841 ± 0.007 |
+| [small ResNet + CBAM, mean pool](../disease_classification/cnn/results/all_rgb_wd0.1_small_resnet_cbam/final_report.md) | RGB | AdamW lr 0.001, weight decay 0.1, dropout 0.5 | 5 seeds × 5 folds | 0.4214 | 0.675 ± 0.005 | 0.834 ± 0.003 |
+| [small ResNet + CBAM, mean pool](../disease_classification/cnn/results/all_rgb_lr0.0003_wd0.0001_small_resnet_cbam/final_report.md) | RGB | AdamW lr 0.0003, weight decay 0.0001, dropout 0.5 | 5 seeds × 5 folds | 0.4214 | 0.678 ± 0.011 | 0.836 ± 0.007 |
+| [small ResNet + CBAM, mean pool](../disease_classification/cnn/results/all_rgb_dropout0.25_wd0.1_small_resnet_cbam/final_report.md) | RGB | AdamW lr 0.001, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 0.4214 | 0.667 ± 0.007 | 0.830 ± 0.006 |
+| [small ResNet + CBAM, mean pool](../disease_classification/cnn/results/all_rgb_lr0.003_small_resnet_cbam/final_report.md) | RGB | AdamW lr 0.003, weight decay 0.01, dropout 0.5 | 5 seeds × 5 folds | 0.4215 | 0.662 ± 0.013 | 0.825 ± 0.013 |
+| [small ResNet + CBAM, mean pool](../disease_classification/cnn/results/all_rgb_dropout0.25_lr0.003_wd0.1_small_resnet_cbam/final_report.md) | RGB | AdamW lr 0.003, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 0.4218 | 0.667 ± 0.004 | 0.827 ± 0.003 |
+| [small ResNet + CBAM, mean pool](../disease_classification/cnn/results/all_rgb_lr0.0003_wd0.1_small_resnet_cbam/final_report.md) | RGB | AdamW lr 0.0003, weight decay 0.1, dropout 0.5 | 5 seeds × 5 folds | 0.4221 | 0.678 ± 0.010 | 0.841 ± 0.004 |
+| [small ResNet + CBAM, mean pool](../disease_classification/cnn/results/all_rgb_wd0.0001_small_resnet_cbam/final_report.md) | RGB | AdamW lr 0.001, weight decay 0.0001, dropout 0.5 | 5 seeds × 5 folds | 0.4227 | 0.673 ± 0.005 | 0.834 ± 0.003 |
+| [small ResNet + CBAM, mean pool](../disease_classification/cnn/results/all_rgb_lr0.0003_small_resnet_cbam/final_report.md) | RGB | AdamW lr 0.0003, weight decay 0.01, dropout 0.5 | 5 seeds × 5 folds | 0.4233 | 0.677 ± 0.008 | 0.837 ± 0.007 |
+| [small ResNet + CBAM, mean pool](../disease_classification/cnn/results/all_rgb_dropout0.25_small_resnet_cbam/final_report.md) | RGB | AdamW lr 0.001, weight decay 0.01, dropout 0.25 | 5 seeds × 5 folds | 0.4235 | 0.671 ± 0.007 | 0.830 ± 0.004 |
 | [small ResNet + CBAM, mean pool](../disease_classification/cnn/results/all_rgb_small_resnet_cbam/final_report.md) | RGB | AdamW lr 0.001, weight decay 0.01, dropout 0.5 | 5 seeds × 5 folds | 0.4238 | 0.670 ± 0.004 | 0.829 ± 0.006 |
+| [small ResNet + CBAM, mean pool](../disease_classification/cnn/results/all_rgb_dropout0.25_wd0.0001_small_resnet_cbam/final_report.md) | RGB | AdamW lr 0.001, weight decay 0.0001, dropout 0.25 | 5 seeds × 5 folds | 0.4248 | 0.671 ± 0.006 | 0.831 ± 0.003 |
+| [small ResNet + ECA, attention pool](../disease_classification/cnn/results/all_rgb_dropout0.25_lr0.003_wd0.1_small_resnet_eca/final_report.md) | RGB | AdamW lr 0.003, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 0.4239 | 0.658 ± 0.008 | 0.824 ± 0.009 |
+| [small ResNet + ECA, attention pool](../disease_classification/cnn/results/all_rgb_dropout0.25_lr0.003_wd0.0001_small_resnet_eca/final_report.md) | RGB | AdamW lr 0.003, weight decay 0.0001, dropout 0.25 | 5 seeds × 5 folds | 0.4250 | 0.671 ± 0.010 | 0.831 ± 0.005 |
+| [small ResNet + ECA, attention pool](../disease_classification/cnn/results/all_rgb_lr0.003_wd0.1_small_resnet_eca/final_report.md) | RGB | AdamW lr 0.003, weight decay 0.1, dropout 0.5 | 5 seeds × 5 folds | 0.4263 | 0.657 ± 0.008 | 0.823 ± 0.009 |
+| [small ResNet + ECA, attention pool](../disease_classification/cnn/results/all_rgb_dropout0.25_lr0.003_small_resnet_eca/final_report.md) | RGB | AdamW lr 0.003, weight decay 0.01, dropout 0.25 | 5 seeds × 5 folds | 0.4266 | 0.672 ± 0.010 | 0.829 ± 0.007 |
+| [small ResNet + ECA, attention pool](../disease_classification/cnn/results/all_rgb_dropout0.25_wd0.1_small_resnet_eca/final_report.md) | RGB | AdamW lr 0.001, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 0.4267 | 0.668 ± 0.008 | 0.830 ± 0.010 |
+| [small ResNet + ECA, attention pool](../disease_classification/cnn/results/all_rgb_dropout0.25_wd0.0001_small_resnet_eca/final_report.md) | RGB | AdamW lr 0.001, weight decay 0.0001, dropout 0.25 | 5 seeds × 5 folds | 0.4276 | 0.670 ± 0.009 | 0.832 ± 0.004 |
+| [small ResNet + ECA, attention pool](../disease_classification/cnn/results/all_rgb_dropout0.25_small_resnet_eca/final_report.md) | RGB | AdamW lr 0.001, weight decay 0.01, dropout 0.25 | 5 seeds × 5 folds | 0.4283 | 0.661 ± 0.004 | 0.828 ± 0.007 |
+| [small ResNet + ECA, attention pool](../disease_classification/cnn/results/all_rgb_lr0.003_wd0.0001_small_resnet_eca/final_report.md) | RGB | AdamW lr 0.003, weight decay 0.0001, dropout 0.5 | 5 seeds × 5 folds | 0.4285 | 0.662 ± 0.005 | 0.827 ± 0.007 |
+| [small ResNet + ECA, attention pool](../disease_classification/cnn/results/all_rgb_lr0.003_small_resnet_eca/final_report.md) | RGB | AdamW lr 0.003, weight decay 0.01, dropout 0.5 | 5 seeds × 5 folds | 0.4286 | 0.660 ± 0.013 | 0.823 ± 0.010 |
+| [small ResNet + ECA, attention pool](../disease_classification/cnn/results/all_rgb_dropout0.25_lr0.0003_wd0.1_small_resnet_eca/final_report.md) | RGB | AdamW lr 0.0003, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 0.4294 | 0.671 ± 0.008 | 0.838 ± 0.004 |
+| [small ResNet + ECA, attention pool](../disease_classification/cnn/results/all_rgb_dropout0.25_lr0.0003_wd0.0001_small_resnet_eca/final_report.md) | RGB | AdamW lr 0.0003, weight decay 0.0001, dropout 0.25 | 5 seeds × 5 folds | 0.4295 | 0.672 ± 0.023 | 0.833 ± 0.015 |
+| [small ResNet + ECA, attention pool](../disease_classification/cnn/results/all_rgb_dropout0.25_lr0.0003_small_resnet_eca/final_report.md) | RGB | AdamW lr 0.0003, weight decay 0.01, dropout 0.25 | 5 seeds × 5 folds | 0.4304 | 0.671 ± 0.021 | 0.835 ± 0.015 |
 | [small ResNet + ECA, attention pool](../disease_classification/cnn/results/all_rgb_small_resnet_eca/final_report.md) | RGB | AdamW lr 0.001, weight decay 0.01, dropout 0.5 | 5 seeds × 5 folds | 0.4308 | 0.671 ± 0.007 | 0.830 ± 0.004 |
+| [small ResNet + ECA, attention pool](../disease_classification/cnn/results/all_rgb_lr0.0003_wd0.1_small_resnet_eca/final_report.md) | RGB | AdamW lr 0.0003, weight decay 0.1, dropout 0.5 | 5 seeds × 5 folds | 0.4312 | 0.669 ± 0.006 | 0.832 ± 0.004 |
+| [small ResNet + ECA, attention pool](../disease_classification/cnn/results/all_rgb_wd0.1_small_resnet_eca/final_report.md) | RGB | AdamW lr 0.001, weight decay 0.1, dropout 0.5 | 5 seeds × 5 folds | 0.4319 | 0.666 ± 0.012 | 0.830 ± 0.008 |
+| [small ResNet + ECA, attention pool](../disease_classification/cnn/results/all_rgb_lr0.0003_small_resnet_eca/final_report.md) | RGB | AdamW lr 0.0003, weight decay 0.01, dropout 0.5 | 5 seeds × 5 folds | 0.4333 | 0.670 ± 0.009 | 0.830 ± 0.006 |
+| [small ResNet + ECA, attention pool](../disease_classification/cnn/results/all_rgb_lr0.0003_wd0.0001_small_resnet_eca/final_report.md) | RGB | AdamW lr 0.0003, weight decay 0.0001, dropout 0.5 | 5 seeds × 5 folds | 0.4334 | 0.665 ± 0.012 | 0.831 ± 0.008 |
+| [small ResNet + ECA, attention pool](../disease_classification/cnn/results/all_rgb_wd0.0001_small_resnet_eca/final_report.md) | RGB | AdamW lr 0.001, weight decay 0.0001, dropout 0.5 | 5 seeds × 5 folds | 0.4356 | 0.668 ± 0.007 | 0.831 ± 0.004 |
+| [small ResNet + ECA, mean pool](../disease_classification/cnn/results/all_rgb_lr0.003_wd0.1_small_resnet_eca/final_report.md) | RGB | AdamW lr 0.003, weight decay 0.1, dropout 0.5 | 5 seeds × 5 folds | 0.4219 | 0.660 ± 0.011 | 0.825 ± 0.008 |
+| [small ResNet + ECA, mean pool](../disease_classification/cnn/results/all_rgb_dropout0.25_lr0.003_wd0.1_small_resnet_eca/final_report.md) | RGB | AdamW lr 0.003, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 0.4252 | 0.660 ± 0.019 | 0.822 ± 0.013 |
+| [small ResNet + ECA, mean pool](../disease_classification/cnn/results/all_rgb_dropout0.25_lr0.003_small_resnet_eca/final_report.md) | RGB | AdamW lr 0.003, weight decay 0.01, dropout 0.25 | 5 seeds × 5 folds | 0.4261 | 0.674 ± 0.008 | 0.829 ± 0.004 |
+| [small ResNet + ECA, mean pool](../disease_classification/cnn/results/all_rgb_lr0.003_wd0.0001_small_resnet_eca/final_report.md) | RGB | AdamW lr 0.003, weight decay 0.0001, dropout 0.5 | 5 seeds × 5 folds | 0.4261 | 0.663 ± 0.010 | 0.827 ± 0.007 |
+| [small ResNet + ECA, mean pool](../disease_classification/cnn/results/all_rgb_wd0.1_small_resnet_eca/final_report.md) | RGB | AdamW lr 0.001, weight decay 0.1, dropout 0.5 | 5 seeds × 5 folds | 0.4261 | 0.664 ± 0.014 | 0.825 ± 0.009 |
+| [small ResNet + ECA, mean pool](../disease_classification/cnn/results/all_rgb_dropout0.25_lr0.003_wd0.0001_small_resnet_eca/final_report.md) | RGB | AdamW lr 0.003, weight decay 0.0001, dropout 0.25 | 5 seeds × 5 folds | 0.4262 | 0.675 ± 0.011 | 0.830 ± 0.004 |
+| [small ResNet + ECA, mean pool](../disease_classification/cnn/results/all_rgb_wd0.0001_small_resnet_eca/final_report.md) | RGB | AdamW lr 0.001, weight decay 0.0001, dropout 0.5 | 5 seeds × 5 folds | 0.4270 | 0.661 ± 0.010 | 0.829 ± 0.008 |
 | [small ResNet + ECA, mean pool](../disease_classification/cnn/results/all_rgb_small_resnet_eca/final_report.md) | RGB | AdamW lr 0.001, weight decay 0.01, dropout 0.5 | 5 seeds × 5 folds | 0.4276 | 0.670 ± 0.008 | 0.829 ± 0.006 |
+| [small ResNet + ECA, mean pool](../disease_classification/cnn/results/all_rgb_dropout0.25_lr0.0003_wd0.0001_small_resnet_eca/final_report.md) | RGB | AdamW lr 0.0003, weight decay 0.0001, dropout 0.25 | 5 seeds × 5 folds | 0.4282 | 0.675 ± 0.014 | 0.836 ± 0.010 |
+| [small ResNet + ECA, mean pool](../disease_classification/cnn/results/all_rgb_lr0.003_small_resnet_eca/final_report.md) | RGB | AdamW lr 0.003, weight decay 0.01, dropout 0.5 | 5 seeds × 5 folds | 0.4284 | 0.662 ± 0.011 | 0.825 ± 0.005 |
+| [small ResNet + ECA, mean pool](../disease_classification/cnn/results/all_rgb_dropout0.25_lr0.0003_wd0.1_small_resnet_eca/final_report.md) | RGB | AdamW lr 0.0003, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 0.4287 | 0.672 ± 0.012 | 0.832 ± 0.008 |
+| [small ResNet + ECA, mean pool](../disease_classification/cnn/results/all_rgb_lr0.0003_wd0.1_small_resnet_eca/final_report.md) | RGB | AdamW lr 0.0003, weight decay 0.1, dropout 0.5 | 5 seeds × 5 folds | 0.4293 | 0.668 ± 0.008 | 0.831 ± 0.007 |
+| [small ResNet + ECA, mean pool](../disease_classification/cnn/results/all_rgb_lr0.0003_small_resnet_eca/final_report.md) | RGB | AdamW lr 0.0003, weight decay 0.01, dropout 0.5 | 5 seeds × 5 folds | 0.4294 | 0.669 ± 0.019 | 0.831 ± 0.009 |
+| [small ResNet + ECA, mean pool](../disease_classification/cnn/results/all_rgb_dropout0.25_wd0.0001_small_resnet_eca/final_report.md) | RGB | AdamW lr 0.001, weight decay 0.0001, dropout 0.25 | 5 seeds × 5 folds | 0.4297 | 0.664 ± 0.018 | 0.825 ± 0.014 |
+| [small ResNet + ECA, mean pool](../disease_classification/cnn/results/all_rgb_dropout0.25_lr0.0003_small_resnet_eca/final_report.md) | RGB | AdamW lr 0.0003, weight decay 0.01, dropout 0.25 | 5 seeds × 5 folds | 0.4298 | 0.679 ± 0.004 | 0.837 ± 0.007 |
+| [small ResNet + ECA, mean pool](../disease_classification/cnn/results/all_rgb_dropout0.25_wd0.1_small_resnet_eca/final_report.md) | RGB | AdamW lr 0.001, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 0.4300 | 0.668 ± 0.014 | 0.831 ± 0.009 |
+| [small ResNet + ECA, mean pool](../disease_classification/cnn/results/all_rgb_lr0.0003_wd0.0001_small_resnet_eca/final_report.md) | RGB | AdamW lr 0.0003, weight decay 0.0001, dropout 0.5 | 5 seeds × 5 folds | 0.4301 | 0.662 ± 0.013 | 0.829 ± 0.007 |
+| [small ResNet + ECA, mean pool](../disease_classification/cnn/results/all_rgb_dropout0.25_small_resnet_eca/final_report.md) | RGB | AdamW lr 0.001, weight decay 0.01, dropout 0.25 | 5 seeds × 5 folds | 0.4305 | 0.662 ± 0.016 | 0.822 ± 0.010 |
+| [small ResNet, attention pool](../disease_classification/cnn/results/all_rgb_dropout0.25_lr0.003_wd0.0001_small_resnet/final_report.md) | RGB | AdamW lr 0.003, weight decay 0.0001, dropout 0.25 | 5 seeds × 5 folds | 0.4224 | 0.659 ± 0.013 | 0.822 ± 0.008 |
+| [small ResNet, attention pool](../disease_classification/cnn/results/all_rgb_dropout0.25_lr0.003_wd0.1_small_resnet/final_report.md) | RGB | AdamW lr 0.003, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 0.4227 | 0.657 ± 0.017 | 0.823 ± 0.010 |
+| [small ResNet, attention pool](../disease_classification/cnn/results/all_rgb_dropout0.25_lr0.003_small_resnet/final_report.md) | RGB | AdamW lr 0.003, weight decay 0.01, dropout 0.25 | 5 seeds × 5 folds | 0.4230 | 0.654 ± 0.012 | 0.822 ± 0.008 |
+| [small ResNet, attention pool](../disease_classification/cnn/results/all_rgb_lr0.003_wd0.0001_small_resnet/final_report.md) | RGB | AdamW lr 0.003, weight decay 0.0001, dropout 0.5 | 5 seeds × 5 folds | 0.4259 | 0.661 ± 0.010 | 0.824 ± 0.008 |
+| [small ResNet, attention pool](../disease_classification/cnn/results/all_rgb_lr0.003_wd0.1_small_resnet/final_report.md) | RGB | AdamW lr 0.003, weight decay 0.1, dropout 0.5 | 5 seeds × 5 folds | 0.4277 | 0.654 ± 0.008 | 0.823 ± 0.011 |
+| [small ResNet, attention pool](../disease_classification/cnn/results/all_rgb_dropout0.25_lr0.0003_wd0.1_small_resnet/final_report.md) | RGB | AdamW lr 0.0003, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 0.4307 | 0.669 ± 0.008 | 0.831 ± 0.004 |
+| [small ResNet, attention pool](../disease_classification/cnn/results/all_rgb_dropout0.25_small_resnet/final_report.md) | RGB | AdamW lr 0.001, weight decay 0.01, dropout 0.25 | 5 seeds × 5 folds | 0.4312 | 0.665 ± 0.010 | 0.824 ± 0.006 |
+| [small ResNet, attention pool](../disease_classification/cnn/results/all_rgb_dropout0.25_wd0.0001_small_resnet/final_report.md) | RGB | AdamW lr 0.001, weight decay 0.0001, dropout 0.25 | 5 seeds × 5 folds | 0.4315 | 0.657 ± 0.011 | 0.826 ± 0.010 |
+| [small ResNet, attention pool](../disease_classification/cnn/results/all_rgb_dropout0.25_wd0.1_small_resnet/final_report.md) | RGB | AdamW lr 0.001, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 0.4316 | 0.661 ± 0.011 | 0.825 ± 0.008 |
+| [small ResNet, attention pool](../disease_classification/cnn/results/all_rgb_dropout0.25_lr0.0003_small_resnet/final_report.md) | RGB | AdamW lr 0.0003, weight decay 0.01, dropout 0.25 | 5 seeds × 5 folds | 0.4331 | 0.670 ± 0.008 | 0.832 ± 0.003 |
+| [small ResNet, attention pool](../disease_classification/cnn/results/all_rgb_wd0.1_small_resnet/final_report.md) | RGB | AdamW lr 0.001, weight decay 0.1, dropout 0.5 | 5 seeds × 5 folds | 0.4332 | 0.663 ± 0.017 | 0.827 ± 0.009 |
+| [small ResNet, attention pool](../disease_classification/cnn/results/all_rgb_lr0.003_small_resnet/final_report.md) | RGB | AdamW lr 0.003, weight decay 0.01, dropout 0.5 | 5 seeds × 5 folds | 0.4341 | 0.650 ± 0.018 | 0.819 ± 0.010 |
+| [small ResNet, attention pool](../disease_classification/cnn/results/all_rgb_dropout0.25_lr0.0003_wd0.0001_small_resnet/final_report.md) | RGB | AdamW lr 0.0003, weight decay 0.0001, dropout 0.25 | 5 seeds × 5 folds | 0.4343 | 0.664 ± 0.012 | 0.827 ± 0.008 |
 | [small ResNet, attention pool](../disease_classification/cnn/results/all_rgb_small_resnet/final_report.md) | RGB | AdamW lr 0.001, weight decay 0.01, dropout 0.5 | 5 seeds × 5 folds | 0.4344 | 0.666 ± 0.018 | 0.828 ± 0.009 |
+| [small ResNet, attention pool](../disease_classification/cnn/results/all_rgb_wd0.0001_small_resnet/final_report.md) | RGB | AdamW lr 0.001, weight decay 0.0001, dropout 0.5 | 5 seeds × 5 folds | 0.4352 | 0.662 ± 0.021 | 0.826 ± 0.015 |
+| [small ResNet, attention pool](../disease_classification/cnn/results/all_rgb_lr0.0003_wd0.1_small_resnet/final_report.md) | RGB | AdamW lr 0.0003, weight decay 0.1, dropout 0.5 | 5 seeds × 5 folds | 0.4374 | 0.668 ± 0.003 | 0.833 ± 0.003 |
+| [small ResNet, attention pool](../disease_classification/cnn/results/all_rgb_lr0.0003_wd0.0001_small_resnet/final_report.md) | RGB | AdamW lr 0.0003, weight decay 0.0001, dropout 0.5 | 5 seeds × 5 folds | 0.4411 | 0.668 ± 0.006 | 0.828 ± 0.008 |
+| [small ResNet, attention pool](../disease_classification/cnn/results/all_rgb_lr0.0003_small_resnet/final_report.md) | RGB | AdamW lr 0.0003, weight decay 0.01, dropout 0.5 | 5 seeds × 5 folds | 0.4435 | 0.659 ± 0.002 | 0.830 ± 0.007 |
+| [small ResNet, mean pool](../disease_classification/cnn/results/all_rgb_dropout0.25_small_resnet/final_report.md) | RGB | AdamW lr 0.001, weight decay 0.01, dropout 0.25 | 5 seeds × 5 folds | 0.4119 | 0.653 ± 0.017 | 0.816 ± 0.012 |
+| [small ResNet, mean pool](../disease_classification/cnn/results/all_rgb_wd0.0001_small_resnet/final_report.md) | RGB | AdamW lr 0.001, weight decay 0.0001, dropout 0.5 | 5 seeds × 5 folds | 0.4119 | 0.662 ± 0.010 | 0.824 ± 0.007 |
+| [small ResNet, mean pool](../disease_classification/cnn/results/all_rgb_wd0.1_small_resnet/final_report.md) | RGB | AdamW lr 0.001, weight decay 0.1, dropout 0.5 | 5 seeds × 5 folds | 0.4129 | 0.652 ± 0.008 | 0.821 ± 0.011 |
+| [small ResNet, mean pool](../disease_classification/cnn/results/all_rgb_lr0.003_small_resnet/final_report.md) | RGB | AdamW lr 0.003, weight decay 0.01, dropout 0.5 | 5 seeds × 5 folds | 0.4136 | 0.654 ± 0.011 | 0.820 ± 0.009 |
+| [small ResNet, mean pool](../disease_classification/cnn/results/all_rgb_dropout0.25_wd0.1_small_resnet/final_report.md) | RGB | AdamW lr 0.001, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 0.4137 | 0.654 ± 0.012 | 0.817 ± 0.009 |
+| [small ResNet, mean pool](../disease_classification/cnn/results/all_rgb_dropout0.25_lr0.003_wd0.0001_small_resnet/final_report.md) | RGB | AdamW lr 0.003, weight decay 0.0001, dropout 0.25 | 5 seeds × 5 folds | 0.4138 | 0.654 ± 0.007 | 0.823 ± 0.006 |
+| [small ResNet, mean pool](../disease_classification/cnn/results/all_rgb_lr0.003_wd0.1_small_resnet/final_report.md) | RGB | AdamW lr 0.003, weight decay 0.1, dropout 0.5 | 5 seeds × 5 folds | 0.4144 | 0.663 ± 0.006 | 0.827 ± 0.008 |
+| [small ResNet, mean pool](../disease_classification/cnn/results/all_rgb_dropout0.25_lr0.0003_small_resnet/final_report.md) | RGB | AdamW lr 0.0003, weight decay 0.01, dropout 0.25 | 5 seeds × 5 folds | 0.4147 | 0.669 ± 0.012 | 0.829 ± 0.008 |
+| [small ResNet, mean pool](../disease_classification/cnn/results/all_rgb_lr0.003_wd0.0001_small_resnet/final_report.md) | RGB | AdamW lr 0.003, weight decay 0.0001, dropout 0.5 | 5 seeds × 5 folds | 0.4148 | 0.661 ± 0.016 | 0.818 ± 0.011 |
 | [small ResNet, mean pool](../disease_classification/cnn/results/all_rgb_small_resnet/final_report.md) | RGB | AdamW lr 0.001, weight decay 0.01, dropout 0.5 | 5 seeds × 5 folds | 0.4149 | 0.656 ± 0.011 | 0.825 ± 0.010 |
+| [small ResNet, mean pool](../disease_classification/cnn/results/all_rgb_dropout0.25_wd0.0001_small_resnet/final_report.md) | RGB | AdamW lr 0.001, weight decay 0.0001, dropout 0.25 | 5 seeds × 5 folds | 0.4151 | 0.653 ± 0.013 | 0.821 ± 0.009 |
+| [small ResNet, mean pool](../disease_classification/cnn/results/all_rgb_dropout0.25_lr0.003_small_resnet/final_report.md) | RGB | AdamW lr 0.003, weight decay 0.01, dropout 0.25 | 5 seeds × 5 folds | 0.4153 | 0.655 ± 0.006 | 0.820 ± 0.007 |
+| [small ResNet, mean pool](../disease_classification/cnn/results/all_rgb_dropout0.25_lr0.003_wd0.1_small_resnet/final_report.md) | RGB | AdamW lr 0.003, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 0.4162 | 0.664 ± 0.010 | 0.824 ± 0.009 |
+| [small ResNet, mean pool](../disease_classification/cnn/results/all_rgb_dropout0.25_lr0.0003_wd0.1_small_resnet/final_report.md) | RGB | AdamW lr 0.0003, weight decay 0.1, dropout 0.25 | 5 seeds × 5 folds | 0.4163 | 0.663 ± 0.011 | 0.830 ± 0.006 |
+| [small ResNet, mean pool](../disease_classification/cnn/results/all_rgb_dropout0.25_lr0.0003_wd0.0001_small_resnet/final_report.md) | RGB | AdamW lr 0.0003, weight decay 0.0001, dropout 0.25 | 5 seeds × 5 folds | 0.4164 | 0.668 ± 0.014 | 0.831 ± 0.011 |
+| [small ResNet, mean pool](../disease_classification/cnn/results/all_rgb_lr0.0003_wd0.1_small_resnet/final_report.md) | RGB | AdamW lr 0.0003, weight decay 0.1, dropout 0.5 | 5 seeds × 5 folds | 0.4186 | 0.668 ± 0.017 | 0.834 ± 0.007 |
+| [small ResNet, mean pool](../disease_classification/cnn/results/all_rgb_lr0.0003_wd0.0001_small_resnet/final_report.md) | RGB | AdamW lr 0.0003, weight decay 0.0001, dropout 0.5 | 5 seeds × 5 folds | 0.4198 | 0.666 ± 0.013 | 0.836 ± 0.007 |
+| [small ResNet, mean pool](../disease_classification/cnn/results/all_rgb_lr0.0003_small_resnet/final_report.md) | RGB | AdamW lr 0.0003, weight decay 0.01, dropout 0.5 | 5 seeds × 5 folds | 0.4211 | 0.669 ± 0.014 | 0.833 ± 0.005 |
