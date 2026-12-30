@@ -1,0 +1,30 @@
+[2026-12-29 04:51:24] small_resnet_adamw_rgb_dropout0.25_wd0.1_all998 mgda_ln: 998 leaves, 3 bands, canvas 212, padding check 6.7e-16
+[2026-12-29 05:09:36] mgda_ln seed 0 fold 4: best epochs variety 10, red_blotch 5, leafroll 19, all 10 of 34, 1091 s
+[2026-12-29 05:30:12] mgda_ln seed 1 fold 4: best epochs variety 5, red_blotch 24, leafroll 20, all 5 of 39, 1236 s
+[2026-12-29 05:18:05] small_resnet_adamw_rgb_dropout0.25_wd0.1_all998 mgda_ln: 998 leaves, 3 bands, canvas 212, padding check 6.7e-16
+[2026-12-29 05:35:54] mgda_ln seed 0 fold 3: best epochs variety 6, red_blotch 17, leafroll 18, all 6 of 33, 1069 s
+[2026-12-29 05:42:59] mgda_ln seed 2 fold 4: best epochs variety 2, red_blotch 2, leafroll 9, all 2 of 24, 767 s
+[2026-12-29 05:30:25] small_resnet_adamw_rgb_dropout0.25_wd0.1_all998 mgda_ln: 998 leaves, 3 bands, canvas 212, padding check 6.7e-16
+[2026-12-29 05:46:35] mgda_ln seed 0 fold 2: best epochs variety 15, red_blotch 13, leafroll 6, all 15 of 30, 970 s
+[2026-12-29 05:54:50] mgda_ln seed 1 fold 3: best epochs variety 8, red_blotch 21, leafroll 19, all 8 of 36, 1136 s
+[2026-12-29 05:58:52] mgda_ln seed 3 fold 4: best epochs variety 2, red_blotch 4, leafroll 15, all 5 of 30, 953 s
+[2026-12-29 06:12:28] mgda_ln seed 2 fold 3: best epochs variety 5, red_blotch 16, leafroll 18, all 5 of 33, 1058 s
+[2026-12-29 06:18:50] mgda_ln seed 1 fold 2: best epochs variety 14, red_blotch 32, leafroll 45, all 14 of 60, 1935 s
+[2026-12-29 06:20:39] mgda_ln seed 4 fold 4: best epochs variety 6, red_blotch 5, leafroll 27, all 6 of 42, 1307 s
+[2026-12-29 06:41:01] mgda_ln seed 3 fold 3: best epochs variety 5, red_blotch 31, leafroll 40, all 5 of 55, 1713 s
+[2026-12-29 06:21:25] small_resnet_adamw_rgb_dropout0.25_wd0.1_all998 mgda_ln: 998 leaves, 3 bands, canvas 212, padding check 6.7e-16
+[2026-12-29 06:53:31] mgda_ln seed 0 fold 1: best epochs variety 31, red_blotch 45, leafroll 44, all 31 of 60, 1926 s
+[2026-12-29 07:00:37] mgda_ln seed 4 fold 3: best epochs variety 21, red_blotch 17, leafroll 21, all 21 of 36, 1176 s
+[2026-12-29 07:00:47] mgda_ln seed 2 fold 2: best epochs variety 19, red_blotch 59, leafroll 72, all 22 of 80, 2518 s
+[2026-12-29 07:25:16] mgda_ln seed 1 fold 1: best epochs variety 43, red_blotch 6, leafroll 7, all 43 of 58, 1906 s
+[2026-12-29 07:01:25] small_resnet_adamw_rgb_dropout0.25_wd0.1_all998 mgda_ln: 998 leaves, 3 bands, canvas 212, padding check 6.7e-16
+[2026-12-29 07:28:27] mgda_ln seed 0 fold 0: best epochs variety 2, red_blotch 19, leafroll 44, all 2 of 59, 1622 s
+[2026-12-29 07:32:46] mgda_ln seed 3 fold 2: best epochs variety 16, red_blotch 44, leafroll 42, all 16 of 59, 1918 s
+[2026-12-29 07:39:17] mgda_ln seed 1 fold 0: best epochs variety 4, red_blotch 4, leafroll 5, all 4 of 20, 650 s
+[2026-12-29 07:51:30] mgda_ln seed 4 fold 2: best epochs variety 18, red_blotch 19, leafroll 9, all 18 of 34, 1124 s
+[2026-12-29 08:01:46] mgda_ln seed 2 fold 1: best epochs variety 48, red_blotch 45, leafroll 38, all 48 of 63, 2190 s
+[2026-12-29 08:08:48] mgda_ln seed 2 fold 0: best epochs variety 2, red_blotch 42, leafroll 36, all 2 of 57, 1771 s
+[2026-12-29 08:46:59] mgda_ln seed 3 fold 0: best epochs variety 6, red_blotch 31, leafroll 51, all 6 of 66, 2291 s
+[2026-12-29 08:48:09] mgda_ln seed 3 fold 1: best epochs variety 43, red_blotch 2, leafroll 52, all 43 of 67, 2783 s
+[2026-12-29 09:08:51] mgda_ln seed 4 fold 1: best epochs variety 15, red_blotch 9, leafroll 7, all 15 of 30, 1242 s
+[2026-12-29 09:09:33] mgda_ln seed 4 fold 0: best epochs variety 2, red_blotch 9, leafroll 22, all 2 of 37, 1354 s
