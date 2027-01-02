@@ -63,6 +63,12 @@
   },
   "upgrad": {
    "sgd_lr": null
+  },
+  "svdpga": {
+   "sgd_lr": null
+  },
+  "osnmfpga": {
+   "sgd_lr": null
   }
  }
 }

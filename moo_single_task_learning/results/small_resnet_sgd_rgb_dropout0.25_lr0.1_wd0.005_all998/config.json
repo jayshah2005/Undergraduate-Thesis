@@ -63,6 +63,12 @@
   },
   "ls": {
    "sgd_lr": 0.1
+  },
+  "osnmfpga": {
+   "sgd_lr": 0.1
+  },
+  "svdpga": {
+   "sgd_lr": 0.1
   }
  }
 }

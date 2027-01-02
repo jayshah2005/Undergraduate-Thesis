@@ -51,6 +51,15 @@
   },
   "mgda_lgn": {
    "sgd_lr": 0.003
+  },
+  "mgda_ln": {
+   "sgd_lr": 0.003
+  },
+  "mgda_gn": {
+   "sgd_lr": 0.003
+  },
+  "mgda": {
+   "sgd_lr": 0.003
   }
  }
 }
